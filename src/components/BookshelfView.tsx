@@ -3,7 +3,6 @@ import {
   BookOpen,
   Clock,
   FileText,
-  Plus,
   RotateCcw,
   Sparkles,
   Trash2,
@@ -19,7 +18,6 @@ interface BookshelfViewProps {
   onOpenBook: (bookId: string) => void;
   onExportPdf: (bookId: string) => void;
   onStartReviews: () => void;
-  onOpenImportModal: () => void;
   onRemoveCustomBook: (bookId: string) => void;
 }
 
@@ -32,7 +30,6 @@ export const BookshelfView: React.FC<BookshelfViewProps> = ({
   onOpenBook,
   onExportPdf,
   onStartReviews,
-  onOpenImportModal,
   onRemoveCustomBook,
 }) => {
   return (
@@ -75,11 +72,6 @@ export const BookshelfView: React.FC<BookshelfViewProps> = ({
               <strong>prática de recordação ativa</strong> no final.
             </p>
           </div>
-
-          <button className="btn btn-primary" onClick={onOpenImportModal}>
-            <Plus size={16} />
-            Novo Livro / Tema
-          </button>
         </div>
       </section>
 

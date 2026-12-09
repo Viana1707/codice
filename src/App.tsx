@@ -1,10 +1,10 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { BookOpen, FolderGit2, Moon, Plus, Sun, FileText } from 'lucide-react';
+import { BookOpen, FolderGit2, Moon, DatabaseBackup, Sun, FileText } from 'lucide-react';
 import { BUILT_IN_BOOKS } from './books';
 import { BookPrintExport } from './components/BookPrintExport';
 import { BookReaderView } from './components/BookReaderView';
 import { BookshelfView } from './components/BookshelfView';
-import { ImportBookModal } from './components/ImportBookModal';
+import { BackupModal } from './components/BackupModal';
 import { ObsidianModal } from './components/ObsidianModal';
 import { PracticeNotebook } from './components/PracticeNotebook';
 import { RoadmapView } from './components/RoadmapView';
@@ -21,7 +21,6 @@ import {
 import { getBookCanvasPath } from './engine/obsidianExporter';
 import { getDueReviews, scheduleNextReview } from './engine/spacedRepetition';
 import {
-  addOrUpdateCustomBook,
   completeChapterPractice,
   getChapterProgress,
   loadCustomBooks,
@@ -242,8 +241,8 @@ export function App() {
               className="btn btn-sm"
               onClick={() => setShowImportModal(true)}
             >
-              <Plus size={14} />
-              Novo Tema
+              <DatabaseBackup size={14} />
+              Backup
             </button>
           </div>
         </div>
@@ -259,7 +258,6 @@ export function App() {
           onOpenBook={(bookId) => setRoute({ view: 'roadmap', bookId })}
           onExportPdf={(bookId) => setRoute({ view: 'print', bookId })}
           onStartReviews={() => setRoute({ view: 'review' })}
-          onOpenImportModal={() => setShowImportModal(true)}
           onRemoveCustomBook={(bookId) => {
             const book = findBook(bookId);
             const ok = window.confirm(
@@ -404,14 +402,8 @@ export function App() {
       )}
 
       {showImportModal && (
-        <ImportBookModal
+        <BackupModal
           onClose={() => setShowImportModal(false)}
-          onBookImported={(book) => {
-            const nextCustom = addOrUpdateCustomBook(book);
-            setCustomBooks(nextCustom);
-            setRoute({ view: 'roadmap', bookId: book.id });
-            scheduleAutoSync(mergeBooks(nextCustom), progress, reviews);
-          }}
           onBackupRestored={handleRefreshAfterRestore}
         />
       )}
