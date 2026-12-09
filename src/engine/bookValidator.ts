@@ -1,0 +1,229 @@
+import { Book, BookPhase } from '../types/book';
+import { playLine, squareIndex } from './chess';
+
+const VALID_PHASES: BookPhase[] = ['Fundamentos', 'Mecanismos', 'Aplicação', 'Domínio'];
+
+export type BookValidationResult =
+  | { ok: true; book: Book }
+  | { ok: false; errors: string[] };
+
+function isNonEmptyString(value: unknown): value is string {
+  return typeof value === 'string' && value.trim().length > 0;
+}
+
+export function containsUnsafeSvgScript(svg: string): boolean {
+  return /<script[\s/>]|[\s/"']on[a-z]+\s*=|javascript:|<foreignObject|<iframe|<object|<embed/i.test(svg);
+}
+
+const BOARD_MODES = ['replay', 'explore', 'puzzle'];
+
+/** Checks an interactive chess board: shape, FEN and that every scripted move is legal. */
+function validateBoard(raw: unknown, where: string): string[] {
+  const errors: string[] = [];
+  const b = raw as Record<string, unknown> | null;
+  if (!b || typeof b !== 'object') return [`${where}: tabuleiro deve ser um objeto.`];
+  const label = isNonEmptyString(b.id) ? `${where}, tabuleiro "${b.id}"` : where;
+  if (!isNonEmptyString(b.id)) errors.push(`${where}: tabuleiro sem id.`);
+  if (!isNonEmptyString(b.title)) errors.push(`${label}: title obrigatório.`);
+  if (!BOARD_MODES.includes(b.mode as string)) {
+    errors.push(`${label}: mode deve ser replay, explore ou puzzle.`);
+  }
+  if (!isNonEmptyString(b.fen)) {
+    errors.push(`${label}: fen obrigatório (FEN completa ou "start").`);
+    return errors;
+  }
+  if (b.orientation !== undefined && b.orientation !== 'white' && b.orientation !== 'black') {
+    errors.push(`${label}: orientation deve ser "white" ou "black".`);
+  }
+  if (b.highlights !== undefined) {
+    if (!Array.isArray(b.highlights) || b.highlights.some((h) => typeof h !== 'string' || squareIndex(h) < 0)) {
+      errors.push(`${label}: highlights deve ser uma lista de casas como "e4".`);
+    }
+  }
+  const moves = b.moves;
+  if (moves !== undefined && !Array.isArray(moves)) {
+    errors.push(`${label}: moves deve ser uma lista.`);
+    return errors;
+  }
+  const steps = (moves ?? []) as Record<string, unknown>[];
+  if ((b.mode === 'replay' || b.mode === 'puzzle') && steps.length === 0) {
+    errors.push(`${label}: modo ${b.mode as string} precisa de ao menos 1 lance em moves.`);
+  }
+  if (steps.some((m) => !m || !isNonEmptyString(m.uci))) {
+    errors.push(`${label}: todo lance precisa de "uci" (ex.: "e2e4").`);
+    return errors;
+  }
+  const line = playLine(b.fen, steps.map((m) => m.uci as string));
+  if (line.error) errors.push(`${label}: ${line.error}`);
+  return errors;
+}
+
+/**
+ * Structural consistency checks that only make sense once every required field exists:
+ * slug format, unique ids (they key progress, review cards and Obsidian file names),
+ * chapter order, and roadmap/prerequisite references.
+ */
+function checkCrossReferences(book: Book): string[] {
+  const errors: string[] = [];
+
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(book.slug)) {
+    errors.push('slug deve ser kebab-case (minúsculas, números e hífens), ex.: "banco-de-dados".');
+  }
+
+  const seen = new Set<string>();
+  const claim = (id: string, where: string) => {
+    if (seen.has(id)) errors.push(`id duplicado "${id}" (${where}).`);
+    seen.add(id);
+  };
+
+  const chapterIds = new Set(book.chapters.map((c) => c.id));
+  book.chapters.forEach((ch, idx) => {
+    claim(ch.id, `capítulo ${idx + 1}`);
+    if (ch.order !== idx + 1) {
+      errors.push(`Capítulo "${ch.id}": order deve ser ${idx + 1} (sequencial a partir de 1).`);
+    }
+    ch.sections.forEach((s) => {
+      claim(s.id, `seção do capítulo ${ch.id}`);
+      for (const b of s.boards ?? []) claim(b.id, `tabuleiro da seção ${s.id}`);
+    });
+    for (const item of [
+      ...ch.practice.activeRecall,
+      ...ch.practice.elaboration,
+      ...ch.practice.interleavedQuiz,
+    ]) {
+      if (!isNonEmptyString(item?.id)) {
+        errors.push(`Capítulo "${ch.id}": todo item de practice precisa de id.`);
+      } else {
+        claim(item.id, `prática do capítulo ${ch.id}`);
+      }
+    }
+    for (const pre of ch.prerequisites ?? []) {
+      if (!chapterIds.has(pre)) {
+        errors.push(`Capítulo "${ch.id}": pré-requisito "${pre}" não existe.`);
+      }
+    }
+  });
+
+  for (const node of book.roadmap) {
+    if (!chapterIds.has(node.chapterId)) {
+      errors.push(`roadmap aponta para capítulo inexistente "${node.chapterId}".`);
+    }
+  }
+
+  return errors;
+}
+
+/**
+ * Validates that an imported or generated JSON payload conforms to the Códice Book schema.
+ */
+export function validateBook(input: unknown): BookValidationResult {
+  const errors: string[] = [];
+
+  if (!input || typeof input !== 'object') {
+    return { ok: false, errors: ['O livro precisa ser um objeto JSON válido.'] };
+  }
+
+  const raw = input as Record<string, unknown>;
+
+  if (!isNonEmptyString(raw.id)) errors.push('Campo obrigatório ausente: id.');
+  if (!isNonEmptyString(raw.slug)) errors.push('Campo obrigatório ausente: slug.');
+  if (!isNonEmptyString(raw.title)) errors.push('Campo obrigatório ausente: title.');
+  if (!isNonEmptyString(raw.subtitle)) errors.push('Campo obrigatório ausente: subtitle.');
+  if (!isNonEmptyString(raw.topic)) errors.push('Campo obrigatório ausente: topic.');
+
+  if (!Array.isArray(raw.roadmap) || raw.roadmap.length === 0) {
+    errors.push('O livro precisa conter ao menos 1 item no roadmap.');
+  }
+
+  if (!Array.isArray(raw.chapters) || raw.chapters.length === 0) {
+    errors.push('O livro precisa conter ao menos 1 capítulo.');
+  } else {
+    raw.chapters.forEach((chapterRaw, cIdx) => {
+      const ch = chapterRaw as Record<string, unknown>;
+      const prefix = `Capítulo ${cIdx + 1}`;
+      if (!isNonEmptyString(ch?.id)) errors.push(`${prefix}: id obrigatório.`);
+      if (!isNonEmptyString(ch?.title)) errors.push(`${prefix}: title obrigatório.`);
+      if (!isNonEmptyString(ch?.objective)) errors.push(`${prefix}: objective obrigatório.`);
+      if (!VALID_PHASES.includes(ch?.phase as BookPhase)) {
+        errors.push(`${prefix}: phase deve ser Fundamentos, Mecanismos, Aplicação ou Domínio.`);
+      }
+
+      if (!Array.isArray(ch?.sections) || ch.sections.length === 0) {
+        errors.push(`${prefix}: precisa de ao menos 1 seção de leitura.`);
+      } else {
+        ch.sections.forEach((secRaw, sIdx) => {
+          const sec = secRaw as Record<string, unknown>;
+          const sPrefix = `${prefix}, Seção ${sIdx + 1}`;
+          if (!isNonEmptyString(sec?.id)) errors.push(`${sPrefix}: id obrigatório.`);
+          if (!isNonEmptyString(sec?.heading)) errors.push(`${sPrefix}: heading obrigatório.`);
+          if (!isNonEmptyString(sec?.essence)) errors.push(`${sPrefix}: essence obrigatório.`);
+
+          const check = sec?.microCheck as Record<string, unknown> | undefined;
+          if (!check || !isNonEmptyString(check.question) || !isNonEmptyString(check.answer)) {
+            errors.push(`${sPrefix}: microCheck (question e answer) obrigatório.`);
+          }
+
+          if (sec?.boards !== undefined) {
+            if (!Array.isArray(sec.boards)) {
+              errors.push(`${sPrefix}: boards deve ser uma lista.`);
+            } else {
+              sec.boards.forEach((b) => errors.push(...validateBoard(b, sPrefix)));
+            }
+          }
+
+          const ill = sec?.illustration as Record<string, unknown> | undefined;
+          if (ill) {
+            if (!isNonEmptyString(ill.svg) || !ill.svg.includes('<svg')) {
+              errors.push(`${sPrefix}: illustration.svg deve conter um SVG válido.`);
+            } else if (containsUnsafeSvgScript(ill.svg)) {
+              errors.push(`${sPrefix}: illustration.svg contém conteúdo potencialmente inseguro.`);
+            }
+          }
+        });
+      }
+
+      const practice = ch?.practice as Record<string, unknown> | undefined;
+      if (!practice) {
+        errors.push(`${prefix}: practice obrigatório.`);
+      } else {
+        if (!Array.isArray(practice.activeRecall) || practice.activeRecall.length === 0) {
+          errors.push(`${prefix}: practice.activeRecall precisa ter ao menos 1 item.`);
+        }
+        if (!Array.isArray(practice.elaboration) || practice.elaboration.length === 0) {
+          errors.push(`${prefix}: practice.elaboration precisa ter ao menos 1 item.`);
+        }
+        if (!Array.isArray(practice.interleavedQuiz) || practice.interleavedQuiz.length === 0) {
+          errors.push(`${prefix}: practice.interleavedQuiz precisa ter ao menos 1 questão.`);
+        } else {
+          practice.interleavedQuiz.forEach((qRaw, qIdx) => {
+            const q = qRaw as Record<string, unknown>;
+            const options = q?.options;
+            const correct = q?.correctIndex;
+            if (
+              !Array.isArray(options) ||
+              options.length < 2 ||
+              typeof correct !== 'number' ||
+              !Number.isInteger(correct) ||
+              correct < 0 ||
+              correct >= options.length
+            ) {
+              errors.push(
+                `${prefix}, Quiz ${qIdx + 1}: precisa de ao menos 2 options e correctIndex válido.`
+              );
+            }
+          });
+        }
+      }
+    });
+  }
+
+  if (errors.length === 0) {
+    errors.push(...checkCrossReferences(raw as unknown as Book));
+  }
+
+  if (errors.length > 0) {
+    return { ok: false, errors };
+  }
+
+  return { ok: true, book: input as Book };
+}

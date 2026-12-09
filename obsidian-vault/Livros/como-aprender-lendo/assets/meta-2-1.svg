@@ -1,0 +1,17 @@
+<svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg">
+  <line x1="55" y1="175" x2="600" y2="175" stroke="#64748b" stroke-width="1.5"></line>
+  <line x1="55" y1="25" x2="55" y2="175" stroke="#64748b" stroke-width="1.5"></line>
+  <text x="28" y="100" text-anchor="middle" font-size="11" fill="#475569" transform="rotate(-90 28 100)">Retenção (%)</text>
+  <text x="330" y="198" text-anchor="middle" font-size="11" fill="#475569">Tempo (dias após a leitura)</text>
+
+  <path d="M 60 38 Q 130 140 280 165 T 580 172" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="6 4"></path>
+  <text x="415" y="156" font-size="11" fill="#dc2626">Sem revisão espaçada</text>
+
+  <path d="M 60 38 Q 95 95 130 105 L 130 42 Q 190 80 250 88 L 250 40 Q 350 64 430 68 L 430 38 Q 510 50 580 54" fill="none" stroke="#15803d" stroke-width="3"></path>
+  <circle cx="130" cy="42" r="4.5" fill="#15803d"></circle>
+  <circle cx="250" cy="40" r="4.5" fill="#15803d"></circle>
+  <circle cx="430" cy="38" r="4.5" fill="#15803d"></circle>
+  <text x="132" y="28" font-size="11" font-weight="700" fill="#15803d">Dia 1</text>
+  <text x="252" y="28" font-size="11" font-weight="700" fill="#15803d">Dia 3</text>
+  <text x="432" y="28" font-size="11" font-weight="700" fill="#15803d">Dia 7+</text>
+</svg>

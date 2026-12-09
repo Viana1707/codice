@@ -1,0 +1,88 @@
+---
+name: learn-system
+description: Gera um livro de estudo completo do Códice sobre qualquer tema e o coloca na estante do app (src/books/generated/<slug>.json), com roadmap progressivo, analogias simples, exemplos técnicos, diagramas SVG, checkpoints e caderno de prática. Use quando o usuário chamar /learn-system <tema> ou pedir para estudar, aprender ou gerar um livro/material sobre um tema neste projeto.
+argument-hint: <tema do livro>
+---
+
+# Gerar Livro para o Códice
+
+Tema pedido: **$ARGUMENTS**
+
+Se o tema acima estiver vazio, pergunte ao usuário qual tema ele quer estudar antes de qualquer outra coisa. Se o pedido trouxer nível ou foco (ex.: "PostgreSQL para quem já sabe SQL"), respeite isso no roadmap.
+
+Escreva todo o conteúdo em português do Brasil, direto ao ponto, sem enrolação.
+
+## 1. Preparar
+
+1. Escolha um `slug` kebab-case curto (ex.: `postgresql-indices`) e um prefixo curto para ids (ex.: `pg`).
+2. Confira que `src/books/generated/<slug>.json` ainda não existe e que o `id` (`book-<slug>`) e o slug não estão em uso em `src/books/`. Se já existir, pergunte se deve sobrescrever ou criar outro slug.
+3. Leia `src/types/book.ts` (é o contrato exato). Para ver o formato concreto, leia só o começo de `src/books/generated/ai-engineering.json` (o arquivo é grande; não precisa ler inteiro).
+4. Se o tema muda rápido (ferramentas, versões, preços, APIs, leis), confirme os fatos atuais com uma busca antes de escrever. Nunca invente estatísticas, citações ou referências; prefira afirmações que você consegue sustentar.
+
+## 2. Planejar o roadmap (Carga Cognitiva — Sweller)
+
+- 4 a 6 capítulos, do zero ao domínio, usando as fases na ordem: `Fundamentos` → `Mecanismos` → `Aplicação` → `Domínio` (uma fase pode ter mais de um capítulo; não pule para trás).
+- Cada capítulo: `objective` claro e verificável, 2 a 3 seções, `estimatedMinutes` realista (~4 min por seção + ~3 min de prática).
+- `prerequisites`: ids de capítulos anteriores (normalmente o imediatamente anterior; vazio no capítulo 1).
+- `roadmap`: um item por capítulo, com o mesmo `chapterId`, `phase`, `title`, `estimatedMinutes` e um `summary` de uma frase.
+- `estimatedTotalMinutes` = soma dos `estimatedMinutes` dos capítulos.
+
+## 3. Escrever cada seção (Codificação Dupla + duas lentes)
+
+- `heading`: título curto da página.
+- `essence`: 150–300 palavras, explicação rigorosa. Formatação aceita: parágrafos separados por linha em branco, listas `- item` ou `1. item`, `**negrito**` e `` `código` ``. Nada além disso (sem títulos `#`, tabelas ou links).
+- `eli5`: `{ title, analogy }` — analogia cotidiana, "como para uma criança", ligando o conceito novo a algo familiar.
+- `technicalExample`: `{ title, language, codeOrCase, walkthrough }` — código real, caso arquitetural ou conta resolvida; `walkthrough` explica passo a passo por que funciona.
+- `illustration`: obrigatória em pelo menos 1 seção por capítulo (ver regras de SVG abaixo). `caption` no formato "Figura N.M — ...".
+- `microCheck`: `{ question, answer }` — pergunta curta que só quem leu de verdade responde; resposta-chave em 1–2 frases.
+- `concepts`: 2 a 4 nomes curtos (no máximo 4 palavras; nomes maiores são descartados) de conceitos atômicos, com inicial maiúscula (ex.: `["Índice B-Tree", "Plano de Execução"]`). Eles viram as notas do grafo do Obsidian; reuse nomes que já existem em outros livros quando for o mesmo conceito (veja `obsidian-vault/Conceitos/`). Negrito em minúsculas não vira conceito.
+
+### Tabuleiros interativos (temas de xadrez)
+
+Se o tema for xadrez (ou envolver posições de xadrez), acrescente às seções um campo `boards` com tabuleiros clicáveis; o motor do app valida cada lance. Use em quase toda seção que fala de lances ou posições:
+
+- `{ "id": "<id-da-seção>-t1", "title": "...", "mode": "replay" | "explore" | "puzzle", "fen": "start" ou FEN completa, "prompt": "instrução curta", "moves": [{ "uci": "e2e4", "comment": "..." }], "highlights": ["d4", "e4"] }`.
+- `replay`: a linha em `moves` é percorrida com ◀ ▶; comente os lances importantes. `explore`: tabuleiro livre a partir da FEN (sem `moves`), bom para "clique na peça e veja como ela anda". `puzzle`: o leitor joga os lances de índice par; os ímpares são respostas automáticas. Qualquer lance que dê mate também é aceito.
+- Lances em coordenadas: `e2e4`, roque `e1g1`, promoção `e7e8q`. Não escreva a notação: o app gera a notação em português (Cf3, O-O, Dxf7#).
+- Na FEN, informe a vez (`w`/`b`) e os direitos de roque corretos. O validador recusa lance ilegal, FEN inválida e ids repetidos.
+
+### Regras dos diagramas SVG
+
+O app sanitiza e o validador recusa SVG inseguro, então siga à risca:
+
+- `<svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg" role="img">` (altura entre 160 e 240 se precisar).
+- Use só `rect`, `circle`, `ellipse`, `line`, `polyline`, `polygon`, `path`, `text`, `tspan`, `g`, `defs`, `marker`.
+- Proibido: `<script>`, atributos `on...=`, `javascript:`, `<foreignObject>`, `<use>`, `<iframe>`, `<image>` e qualquer recurso externo.
+- Escape texto dentro do SVG: `&lt;`, `&gt;`, `&amp;`. Dentro do JSON, aspas viram `\"`.
+- Didático e legível: no máximo ~8 caixas, fonte 10–13, setas com `line`/`path`. Paleta que combina com o app: `#9a4a24` (destaque), `#faefd9`/`#a46313`, `#e0eaff`/`#1d4ed8`, `#dcfce7`/`#15803d`, texto `#24211d`.
+
+## 4. Fechar cada capítulo com prática (Dunlosky et al., 2013)
+
+- `activeRecall`: 2 a 3 perguntas abertas para responder sem olhar o texto, cada uma com `idealAnswer` completa (elas viram cartões de revisão espaçada).
+- `elaboration`: 1 a 2 itens com `whyQuestion` ("Por que...?"), `feynmanPrompt` (desafio para explicar com palavras simples) e `modelAnswer`.
+- `interleavedQuiz`: 2 a 3 questões de múltipla escolha com 4 `options`, `correctIndex` (0–3) e `explanation`. Varie a posição da resposta correta. Do capítulo 2 em diante, pelo menos 1 questão com `"reviewsPreviousChapter": true` cobrando um capítulo anterior.
+
+## 5. Ids (todos únicos no livro)
+
+- Livro: `"id": "book-<slug>"`.
+- Capítulos: `<prefixo>-cap-1`, `<prefixo>-cap-2`… com `order` 1, 2, 3… sequencial.
+- Seções: `<prefixo>-<cap>-<n>` (ex.: `pg-2-1`). O id da seção vira o nome do arquivo SVG no vault.
+- Prática: `<prefixo><cap>-ar-<n>`, `<prefixo><cap>-el-<n>`, `<prefixo><cap>-q-<n>`.
+- `createdAt`: data/hora atual em ISO 8601.
+- Opcional: `authorNote` de uma frase sobre a abordagem.
+
+## 6. Salvar e validar
+
+1. Grave o JSON em `src/books/generated/<slug>.json` (UTF-8, indentado com 2 espaços). Ele entra na estante sozinho via `import.meta.glob`.
+2. Rode a validação e corrija até passar:
+   ```
+   npx vitest run src/engine/__tests__/bookValidator.test.ts
+   ```
+   Se falhar, a mensagem lista cada erro (campo ausente, id duplicado, pré-requisito inexistente, SVG inseguro, `correctIndex` fora do intervalo…). Corrija no JSON e rode de novo.
+3. Depois rode tudo: `npm test` e `npx tsc -b`.
+
+## 7. Mostrar ao usuário
+
+- Se o servidor de desenvolvimento estiver rodando (ou se o usuário pedir para ver), abra/recarregue `http://localhost:5173` no navegador do painel (configuração `codice-dev` em `.claude/launch.json`) e confira que o livro aparece na estante e que o capítulo 1 abre com o diagrama renderizado.
+- Recarregar o app com a sincronização automática ligada também gera as notas do livro no vault do Obsidian (`obsidian-vault/Livros/<slug>/`) e as notas de conceito.
+- Termine com um resumo curto: título, número de capítulos e fases, tempo total estimado e o caminho do arquivo.

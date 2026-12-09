@@ -1,0 +1,134 @@
+{
+  "nodes": [
+    {
+      "id": "header-ai-engineering",
+      "type": "text",
+      "x": 0,
+      "y": -150,
+      "width": 680,
+      "height": 110,
+      "color": "2",
+      "text": "# AI Engineering: Do Token à Produção Confiável\nUm roadmap direto ao ponto para dominar LLMs por dentro, Structured Outputs, RAG, Agentes, Evals e arquitetura de IA em produção — sem hype."
+    },
+    {
+      "id": "phase-Fundamentos",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "width": 300,
+      "height": 54,
+      "color": "5",
+      "text": "### Fundamentos"
+    },
+    {
+      "id": "ai-cap-1",
+      "type": "file",
+      "file": "Livros/ai-engineering/Capítulos/Cap 01 - Como um LLM Realmente Gera Texto.md",
+      "x": 0,
+      "y": 80,
+      "width": 300,
+      "height": 150,
+      "color": "1"
+    },
+    {
+      "id": "phase-Mecanismos",
+      "type": "text",
+      "x": 360,
+      "y": 0,
+      "width": 300,
+      "height": 54,
+      "color": "5",
+      "text": "### Mecanismos"
+    },
+    {
+      "id": "ai-cap-2",
+      "type": "file",
+      "file": "Livros/ai-engineering/Capítulos/Cap 02 - Prompt Estrutural, JSON Schema e Tool Calling.md",
+      "x": 360,
+      "y": 80,
+      "width": 300,
+      "height": 150,
+      "color": "1"
+    },
+    {
+      "id": "phase-Aplicação",
+      "type": "text",
+      "x": 720,
+      "y": 0,
+      "width": 300,
+      "height": 54,
+      "color": "5",
+      "text": "### Aplicação"
+    },
+    {
+      "id": "ai-cap-3",
+      "type": "file",
+      "file": "Livros/ai-engineering/Capítulos/Cap 03 - Embeddings, Busca Vetorial e RAG.md",
+      "x": 720,
+      "y": 80,
+      "width": 300,
+      "height": 150,
+      "color": "1"
+    },
+    {
+      "id": "ai-cap-4",
+      "type": "file",
+      "file": "Livros/ai-engineering/Capítulos/Cap 04 - Agentes, Workflows e Guardrails.md",
+      "x": 720,
+      "y": 280,
+      "width": 300,
+      "height": 150,
+      "color": "1"
+    },
+    {
+      "id": "phase-Domínio",
+      "type": "text",
+      "x": 1080,
+      "y": 0,
+      "width": 300,
+      "height": 54,
+      "color": "5",
+      "text": "### Domínio"
+    },
+    {
+      "id": "ai-cap-5",
+      "type": "file",
+      "file": "Livros/ai-engineering/Capítulos/Cap 05 - Evals, Custo, Latência e Produção.md",
+      "x": 1080,
+      "y": 80,
+      "width": 300,
+      "height": 150,
+      "color": "1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-ai-cap-1-ai-cap-2",
+      "fromNode": "ai-cap-1",
+      "fromSide": "right",
+      "toNode": "ai-cap-2",
+      "toSide": "left"
+    },
+    {
+      "id": "edge-ai-cap-2-ai-cap-3",
+      "fromNode": "ai-cap-2",
+      "fromSide": "right",
+      "toNode": "ai-cap-3",
+      "toSide": "left"
+    },
+    {
+      "id": "edge-ai-cap-3-ai-cap-4",
+      "fromNode": "ai-cap-3",
+      "fromSide": "right",
+      "toNode": "ai-cap-4",
+      "toSide": "left"
+    },
+    {
+      "id": "edge-ai-cap-4-ai-cap-5",
+      "fromNode": "ai-cap-4",
+      "fromSide": "right",
+      "toNode": "ai-cap-5",
+      "toSide": "left"
+    }
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "nodes": [
+    {
+      "id": "header-como-aprender-lendo",
+      "type": "text",
+      "x": 0,
+      "y": -150,
+      "width": 680,
+      "height": 110,
+      "color": "2",
+      "text": "# Como Aprender Lendo: O Manual Científico\nPor que assistir vídeos e reler passivamente cria falsa confiança — e como a leitura estruturada com recordação ativa transforma estudo em domínio real."
+    },
+    {
+      "id": "phase-Fundamentos",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "width": 300,
+      "height": 54,
+      "color": "5",
+      "text": "### Fundamentos"
+    },
+    {
+      "id": "meta-cap-1",
+      "type": "file",
+      "file": "Livros/como-aprender-lendo/Capítulos/Cap 01 - A Armadilha da Tela e da Fluência.md",
+      "x": 0,
+      "y": 80,
+      "width": 300,
+      "height": 150,
+      "color": "1"
+    },
+    {
+      "id": "phase-Mecanismos",
+      "type": "text",
+      "x": 360,
+      "y": 0,
+      "width": 300,
+      "height": 54,
+      "color": "5",
+      "text": "### Mecanismos"
+    },
+    {
+      "id": "meta-cap-2",
+      "type": "file",
+      "file": "Livros/como-aprender-lendo/Capítulos/Cap 02 - Recordação Ativa e Espaçamento.md",
+      "x": 360,
+      "y": 80,
+      "width": 300,
+      "height": 150,
+      "color": "1"
+    },
+    {
+      "id": "phase-Aplicação",
+      "type": "text",
+      "x": 720,
+      "y": 0,
+      "width": 300,
+      "height": 54,
+      "color": "5",
+      "text": "### Aplicação"
+    },
+    {
+      "id": "meta-cap-3",
+      "type": "file",
+      "file": "Livros/como-aprender-lendo/Capítulos/Cap 03 - Codificação Dupla e Carga Cognitiva.md",
+      "x": 720,
+      "y": 80,
+      "width": 300,
+      "height": 150,
+      "color": "1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-meta-cap-1-meta-cap-2",
+      "fromNode": "meta-cap-1",
+      "fromSide": "right",
+      "toNode": "meta-cap-2",
+      "toSide": "left"
+    },
+    {
+      "id": "edge-meta-cap-2-meta-cap-3",
+      "fromNode": "meta-cap-2",
+      "fromSide": "right",
+      "toNode": "meta-cap-3",
+      "toSide": "left"
+    }
+  ]
+}

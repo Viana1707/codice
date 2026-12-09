@@ -1,0 +1,117 @@
+{
+  "nodes": [
+    {
+      "id": "header-como-a-internet-funciona",
+      "type": "text",
+      "x": 0,
+      "y": -150,
+      "width": 680,
+      "height": 110,
+      "color": "2",
+      "text": "# Como a Internet Realmente Funciona: Do Cabo à API\nUm roadmap direto ao ponto de como seus dados saem do navegador, cruzam roteadores, viram requisições HTTP e sobrevivem a falhas reais."
+    },
+    {
+      "id": "phase-Fundamentos",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "width": 300,
+      "height": 54,
+      "color": "5",
+      "text": "### Fundamentos"
+    },
+    {
+      "id": "net-cap-1",
+      "type": "file",
+      "file": "Livros/como-a-internet-funciona/Capítulos/Cap 01 - Pacotes IP e Roteadores.md",
+      "x": 0,
+      "y": 80,
+      "width": 300,
+      "height": 150,
+      "color": "1"
+    },
+    {
+      "id": "phase-Mecanismos",
+      "type": "text",
+      "x": 360,
+      "y": 0,
+      "width": 300,
+      "height": 54,
+      "color": "5",
+      "text": "### Mecanismos"
+    },
+    {
+      "id": "net-cap-2",
+      "type": "file",
+      "file": "Livros/como-a-internet-funciona/Capítulos/Cap 02 - DNS e o Aperto de Mão TCP.md",
+      "x": 360,
+      "y": 80,
+      "width": 300,
+      "height": 150,
+      "color": "1"
+    },
+    {
+      "id": "phase-Aplicação",
+      "type": "text",
+      "x": 720,
+      "y": 0,
+      "width": 300,
+      "height": 54,
+      "color": "5",
+      "text": "### Aplicação"
+    },
+    {
+      "id": "net-cap-3",
+      "type": "file",
+      "file": "Livros/como-a-internet-funciona/Capítulos/Cap 03 - HTTP, Headers e APIs JSON.md",
+      "x": 720,
+      "y": 80,
+      "width": 300,
+      "height": 150,
+      "color": "1"
+    },
+    {
+      "id": "phase-Domínio",
+      "type": "text",
+      "x": 1080,
+      "y": 0,
+      "width": 300,
+      "height": 54,
+      "color": "5",
+      "text": "### Domínio"
+    },
+    {
+      "id": "net-cap-4",
+      "type": "file",
+      "file": "Livros/como-a-internet-funciona/Capítulos/Cap 04 - Latência, Cache e Resiliência.md",
+      "x": 1080,
+      "y": 80,
+      "width": 300,
+      "height": 150,
+      "color": "1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-net-cap-1-net-cap-2",
+      "fromNode": "net-cap-1",
+      "fromSide": "right",
+      "toNode": "net-cap-2",
+      "toSide": "left"
+    },
+    {
+      "id": "edge-net-cap-2-net-cap-3",
+      "fromNode": "net-cap-2",
+      "fromSide": "right",
+      "toNode": "net-cap-3",
+      "toSide": "left"
+    },
+    {
+      "id": "edge-net-cap-3-net-cap-4",
+      "fromNode": "net-cap-3",
+      "fromSide": "right",
+      "toNode": "net-cap-4",
+      "toSide": "left"
+    }
+  ]
+}

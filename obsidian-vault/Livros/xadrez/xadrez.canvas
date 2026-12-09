@@ -1,0 +1,151 @@
+{
+  "nodes": [
+    {
+      "id": "header-xadrez",
+      "type": "text",
+      "x": 0,
+      "y": -150,
+      "width": 680,
+      "height": 110,
+      "color": "2",
+      "text": "# Xadrez do Zero ao Plano: Regras, Táticas e Finais\nDas regras e da notação até táticas, aberturas por princípios, estratégia de meio-jogo e finais essenciais: um roadmap para jogar partidas com plano."
+    },
+    {
+      "id": "phase-Fundamentos",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "width": 300,
+      "height": 54,
+      "color": "5",
+      "text": "### Fundamentos"
+    },
+    {
+      "id": "xz-cap-1",
+      "type": "file",
+      "file": "Livros/xadrez/Capítulos/Cap 01 - O Tabuleiro, as Peças e as Regras Especiais.md",
+      "x": 0,
+      "y": 80,
+      "width": 300,
+      "height": 150,
+      "color": "1"
+    },
+    {
+      "id": "xz-cap-2",
+      "type": "file",
+      "file": "Livros/xadrez/Capítulos/Cap 02 - Xeque, Xeque-mate e Empates.md",
+      "x": 0,
+      "y": 280,
+      "width": 300,
+      "height": 150,
+      "color": "1"
+    },
+    {
+      "id": "phase-Mecanismos",
+      "type": "text",
+      "x": 360,
+      "y": 0,
+      "width": 300,
+      "height": 54,
+      "color": "5",
+      "text": "### Mecanismos"
+    },
+    {
+      "id": "xz-cap-3",
+      "type": "file",
+      "file": "Livros/xadrez/Capítulos/Cap 03 - Táticas- Ganhando Material com Força.md",
+      "x": 360,
+      "y": 80,
+      "width": 300,
+      "height": 150,
+      "color": "1"
+    },
+    {
+      "id": "phase-Aplicação",
+      "type": "text",
+      "x": 720,
+      "y": 0,
+      "width": 300,
+      "height": 54,
+      "color": "5",
+      "text": "### Aplicação"
+    },
+    {
+      "id": "xz-cap-4",
+      "type": "file",
+      "file": "Livros/xadrez/Capítulos/Cap 04 - Aberturas por Princípios.md",
+      "x": 720,
+      "y": 80,
+      "width": 300,
+      "height": 150,
+      "color": "1"
+    },
+    {
+      "id": "xz-cap-5",
+      "type": "file",
+      "file": "Livros/xadrez/Capítulos/Cap 05 - Meio-jogo- Estrutura, Atividade e Processo de Pensamento.md",
+      "x": 720,
+      "y": 280,
+      "width": 300,
+      "height": 150,
+      "color": "1"
+    },
+    {
+      "id": "phase-Domínio",
+      "type": "text",
+      "x": 1080,
+      "y": 0,
+      "width": 300,
+      "height": 54,
+      "color": "5",
+      "text": "### Domínio"
+    },
+    {
+      "id": "xz-cap-6",
+      "type": "file",
+      "file": "Livros/xadrez/Capítulos/Cap 06 - Finais Essenciais e Como Evoluir.md",
+      "x": 1080,
+      "y": 80,
+      "width": 300,
+      "height": 150,
+      "color": "1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-xz-cap-1-xz-cap-2",
+      "fromNode": "xz-cap-1",
+      "fromSide": "right",
+      "toNode": "xz-cap-2",
+      "toSide": "left"
+    },
+    {
+      "id": "edge-xz-cap-2-xz-cap-3",
+      "fromNode": "xz-cap-2",
+      "fromSide": "right",
+      "toNode": "xz-cap-3",
+      "toSide": "left"
+    },
+    {
+      "id": "edge-xz-cap-3-xz-cap-4",
+      "fromNode": "xz-cap-3",
+      "fromSide": "right",
+      "toNode": "xz-cap-4",
+      "toSide": "left"
+    },
+    {
+      "id": "edge-xz-cap-4-xz-cap-5",
+      "fromNode": "xz-cap-4",
+      "fromSide": "right",
+      "toNode": "xz-cap-5",
+      "toSide": "left"
+    },
+    {
+      "id": "edge-xz-cap-5-xz-cap-6",
+      "fromNode": "xz-cap-5",
+      "fromSide": "right",
+      "toNode": "xz-cap-6",
+      "toSide": "left"
+    }
+  ]
+}

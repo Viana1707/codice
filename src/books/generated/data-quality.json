@@ -1,0 +1,918 @@
+{
+  "id": "book-data-quality",
+  "slug": "data-quality",
+  "title": "Qualidade de Dados a Fundo: Da Métrica ao Contrato",
+  "subtitle": "Do que é dado \"bom\" até testes no pipeline, contratos, observabilidade, SLOs e gestão de incidentes: um roadmap prático para dados confiáveis em produção.",
+  "topic": "Data Quality",
+  "authorNote": "Estruturado em fases progressivas (Sweller), com diagramas para Codificação Dupla (Paivio) e prática de recordação ativa e intercalada (Dunlosky et al., 2013).",
+  "estimatedTotalMinutes": 82,
+  "createdAt": "2026-12-09T11:20:41.426Z",
+  "roadmap": [
+    {
+      "chapterId": "dq-cap-1",
+      "phase": "Fundamentos",
+      "title": "O Que É Qualidade de Dados (de Verdade)",
+      "summary": "Adequação ao uso, as seis dimensões e por que corrigir perto da origem custa menos.",
+      "estimatedMinutes": 15
+    },
+    {
+      "chapterId": "dq-cap-2",
+      "phase": "Mecanismos",
+      "title": "Profiling, Métricas e Limiares",
+      "summary": "Profiling, SLIs segmentados e limiares estáticos ou dinâmicos sem fadiga de alertas.",
+      "estimatedMinutes": 15
+    },
+    {
+      "chapterId": "dq-cap-3",
+      "phase": "Mecanismos",
+      "title": "Testes de Dados no Pipeline",
+      "summary": "Testes por camada, cardápio de testes e a decisão entre bloquear, alertar e quarentena.",
+      "estimatedMinutes": 15
+    },
+    {
+      "chapterId": "dq-cap-4",
+      "phase": "Aplicação",
+      "title": "Contratos de Dados e Prevenção na Origem",
+      "summary": "Contratos de dados entre produtor e consumidor e evolução de schema sem quebras.",
+      "estimatedMinutes": 11
+    },
+    {
+      "chapterId": "dq-cap-5",
+      "phase": "Aplicação",
+      "title": "Observabilidade e Detecção de Anomalias",
+      "summary": "Cinco pilares da observabilidade, anomalias com estatística robusta e linhagem.",
+      "estimatedMinutes": 15
+    },
+    {
+      "chapterId": "dq-cap-6",
+      "phase": "Domínio",
+      "title": "SLOs, Incidentes e Cultura de Qualidade",
+      "summary": "SLOs com orçamento de erro, ciclo de incidentes, post-mortem e donos de dados.",
+      "estimatedMinutes": 11
+    }
+  ],
+  "chapters": [
+    {
+      "id": "dq-cap-1",
+      "order": 1,
+      "phase": "Fundamentos",
+      "title": "O Que É Qualidade de Dados (de Verdade)",
+      "objective": "Definir qualidade de dados como adequação ao uso, aplicar as seis dimensões clássicas a uma tabela real e explicar por que corrigir perto da origem é mais barato.",
+      "estimatedMinutes": 15,
+      "prerequisites": [],
+      "concepts": [
+        "Qualidade de Dados"
+      ],
+      "sections": [
+        {
+          "id": "dq-1-1",
+          "heading": "Qualidade é adequação ao uso, não perfeição",
+          "essence": "Não existe dado \"bom\" em abstrato. **Qualidade de Dados** é o grau em que um conjunto de dados atende aos requisitos de quem vai usá-lo. Essa definição, chamada de **adequação ao uso** (fitness for use), muda tudo: em vez de buscar perfeição, você pergunta \"bom o suficiente para qual decisão?\".\n\nUm mesmo registro de venda pode servir perfeitamente para um relatório mensal de faturamento e ser inútil para um sistema antifraude, porque o antifraude precisa do dado em segundos e o relatório tolera um dia de atraso. O dado não mudou; o requisito mudou.\n\nIsso tem três consequências práticas:\n\n- qualidade só pode ser medida contra um **requisito explícito** (ex.: \"pedidos devem chegar ao data warehouse em até 15 minutos\");\n- cada consumidor importante deve ter seus requisitos registrados, porque eles divergem;\n- investir em qualidade sem saber o uso gera custo sem retorno: você valida colunas que ninguém lê e esquece as que sustentam decisões.\n\nPor isso, todo trabalho sério de qualidade começa com uma conversa: quem usa este dado, para quê, e qual erro causaria dano real?",
+          "eli5": {
+            "title": "A banana madura",
+            "analogy": "Uma banana bem madura e cheia de pintinhas é péssima para levar na lancheira de amanhã, mas é perfeita para fazer bolo hoje. A banana é a mesma; o que muda é o que você quer fazer com ela. Dado é igual: \"bom\" depende do uso."
+          },
+          "technicalExample": {
+            "title": "Transformando \"dado bom\" em requisito testável",
+            "language": "text",
+            "codeOrCase": "Consumidor: time de Antifraude\nRequisito 1 (atualidade): evento de pagamento disponível em até 60 s\nRequisito 2 (completude): campo device_id preenchido em ≥ 99,5% dos eventos\nRequisito 3 (validade): valor > 0 e moeda em {BRL, USD, EUR}\n\nConsumidor: time de Finanças (relatório mensal)\nRequisito 1 (atualidade): fechamento disponível até D+1 às 08:00\nRequisito 2 (exatidão): soma de valores reconcilia com o ERP (diferença 0)",
+            "walkthrough": "Cada requisito nomeia o consumidor, a dimensão de qualidade e um limite numérico. Isso permite automatizar a checagem e saber exatamente quem é afetado quando um limite é violado. Repare que Finanças exige exatidão total, mas tolera atraso; Antifraude é o oposto."
+          },
+          "microCheck": {
+            "question": "Por que o mesmo dado pode ter qualidade alta para um time e baixa para outro?",
+            "answer": "Porque qualidade é adequação ao uso: ela é medida contra os requisitos de cada consumidor (prazo, precisão, completude), e esses requisitos variam."
+          },
+          "illustration": {
+            "caption": "Figura 1.1 — O mesmo dado atende a um uso e falha em outro: qualidade é medida contra um requisito.",
+            "svg": "<svg viewBox=\"0 0 640 200\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\"><rect x=\"20\" y=\"60\" width=\"150\" height=\"80\" rx=\"8\" fill=\"#faefd9\" stroke=\"#a46313\" stroke-width=\"1.5\"/><text x=\"95\" y=\"96.16666666666667\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#78350f\">Dado bruto</text><text x=\"95\" y=\"111.16666666666667\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"400\" fill=\"#78350f\">mesmo registro</text><line x1=\"172\" y1=\"85\" x2=\"221\" y2=\"85\" stroke=\"#9a4a24\" stroke-width=\"1.8\"/><polygon points=\"228,85 221,81 221,89\" fill=\"#9a4a24\"/><line x1=\"172\" y1=\"115\" x2=\"221\" y2=\"115\" stroke=\"#9a4a24\" stroke-width=\"1.8\"/><polygon points=\"228,115 221,111 221,119\" fill=\"#9a4a24\"/><rect x=\"232\" y=\"30\" width=\"180\" height=\"60\" rx=\"8\" fill=\"#dcfce7\" stroke=\"#15803d\" stroke-width=\"1.5\"/><text x=\"322\" y=\"56.166666666666664\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#14532d\">Uso A: dashboard mensal</text><text x=\"322\" y=\"71.16666666666666\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"400\" fill=\"#14532d\">atraso de 1 dia: OK</text><rect x=\"232\" y=\"110\" width=\"180\" height=\"60\" rx=\"8\" fill=\"#fbe8e8\" stroke=\"#a53131\" stroke-width=\"1.5\"/><text x=\"322\" y=\"136.16666666666666\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#a53131\">Uso B: antifraude</text><text x=\"322\" y=\"151.16666666666666\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"400\" fill=\"#a53131\">atraso de 1 dia: inútil</text><rect x=\"440\" y=\"60\" width=\"180\" height=\"80\" rx=\"8\" fill=\"#e0eaff\" stroke=\"#1d4ed8\" stroke-width=\"1.5\"/><text x=\"530\" y=\"88.66666666666667\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#1e3a8a\">Qualidade =</text><text x=\"530\" y=\"103.66666666666667\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"400\" fill=\"#1e3a8a\">adequação ao uso</text><text x=\"530\" y=\"118.66666666666667\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"400\" fill=\"#1e3a8a\">medida contra um requisito</text><line x1=\"414\" y1=\"60\" x2=\"429\" y2=\"60\" stroke=\"#9a4a24\" stroke-width=\"1.8\"/><polygon points=\"436,60 429,56 429,64\" fill=\"#9a4a24\"/><line x1=\"414\" y1=\"140\" x2=\"429\" y2=\"140\" stroke=\"#9a4a24\" stroke-width=\"1.8\"/><polygon points=\"436,140 429,136 429,144\" fill=\"#9a4a24\"/><text x=\"320\" y=\"192\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"400\" fill=\"#24211d\">O mesmo dado pode ser bom para um consumidor e ruim para outro.</text></svg>"
+          },
+          "concepts": [
+            "Qualidade de Dados",
+            "Adequação ao Uso"
+          ]
+        },
+        {
+          "id": "dq-1-2",
+          "heading": "As seis dimensões que você vai medir",
+          "essence": "Para sair do \"acho que o dado está estranho\", a área usa **Dimensões de Qualidade**: categorias que transformam desconfiança em perguntas mensuráveis. Seis aparecem em quase toda referência (como os materiais do DAMA):\n\n- **exatidão**: o valor representa corretamente o mundo real? (o endereço do cliente é o endereço verdadeiro?)\n- **completude**: os valores obrigatórios estão presentes? (quantos pedidos sem CEP?)\n- **consistência**: o mesmo fato tem o mesmo valor em lugares diferentes? (o status do pedido no CRM bate com o do ERP?)\n- **validade**: o valor obedece ao formato e às regras de domínio? (CPF com dígito verificador correto, data não futura)\n- **unicidade**: cada entidade aparece uma vez só? (o mesmo cliente cadastrado três vezes)\n- **atualidade**: o dado está disponível a tempo para o uso? (o estoque reflete os últimos 5 minutos?)\n\nUma armadilha clássica: **validade não garante exatidão**. Um CPF pode ser válido (dígitos corretos) e pertencer a outra pessoa. Validade se checa com regras; exatidão quase sempre exige comparar com uma fonte de verdade externa, o que é mais caro. Por isso as equipes começam pelas dimensões baratas (completude, validade, unicidade) e reservam a exatidão para os dados mais críticos.",
+          "eli5": {
+            "title": "A lista de chamada da escola",
+            "analogy": "A professora confere a lista: falta o nome de algum aluno (completude)? Tem aluno repetido (unicidade)? Alguém escreveu a idade como \"abc\" (validade)? A lista da secretaria é igual à da sala (consistência)? O nome escrito é mesmo do aluno que está ali (exatidão)? E a lista chegou antes da aula começar (atualidade)?"
+          },
+          "technicalExample": {
+            "title": "Medindo cinco dimensões com uma consulta SQL",
+            "language": "sql",
+            "codeOrCase": "SELECT\n  COUNT(*)                                            AS total,\n  AVG(CASE WHEN cep IS NULL THEN 0 ELSE 1 END)        AS completude_cep,\n  AVG(CASE WHEN valor > 0 THEN 1 ELSE 0 END)          AS validade_valor,\n  COUNT(DISTINCT pedido_id) * 1.0 / COUNT(*)          AS unicidade_pedido,\n  AVG(CASE WHEN status IN ('aberto','pago','enviado','cancelado')\n           THEN 1 ELSE 0 END)                         AS validade_status,\n  MAX(criado_em)                                      AS registro_mais_recente\nFROM pedidos\nWHERE criado_em >= CURRENT_DATE - INTERVAL '1 day';",
+            "walkthrough": "Cada coluna vira uma métrica entre 0 e 1 (ou um timestamp, para atualidade). `unicidade_pedido` abaixo de 1 indica duplicatas. `registro_mais_recente` comparado com o relógio mede atraso. Exatidão não aparece aqui de propósito: ela exige comparar com uma fonte externa, como o ERP."
+          },
+          "microCheck": {
+            "question": "Um CPF passou na verificação de dígitos. Isso prova que o dado é exato? Por quê?",
+            "answer": "Não. Prova apenas validade (formato e regra corretos). Exatidão exige que o CPF seja de fato da pessoa cadastrada, o que só se confirma comparando com uma fonte de verdade."
+          },
+          "illustration": {
+            "caption": "Figura 1.2 — As seis dimensões clássicas, cada uma como uma pergunta mensurável.",
+            "svg": "<svg viewBox=\"0 0 640 200\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\"><rect x=\"20\" y=\"20\" width=\"190\" height=\"64\" rx=\"8\" fill=\"#e0eaff\" stroke=\"#1d4ed8\" stroke-width=\"1.5\"/><text x=\"115\" y=\"48\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#1e3a8a\">Exatidão</text><text x=\"115\" y=\"64\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"400\" fill=\"#1e3a8a\">reflete o real?</text><rect x=\"225\" y=\"20\" width=\"190\" height=\"64\" rx=\"8\" fill=\"#e0eaff\" stroke=\"#1d4ed8\" stroke-width=\"1.5\"/><text x=\"320\" y=\"48\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#1e3a8a\">Completude</text><text x=\"320\" y=\"64\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"400\" fill=\"#1e3a8a\">falta algo?</text><rect x=\"430\" y=\"20\" width=\"190\" height=\"64\" rx=\"8\" fill=\"#e0eaff\" stroke=\"#1d4ed8\" stroke-width=\"1.5\"/><text x=\"525\" y=\"48\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#1e3a8a\">Consistência</text><text x=\"525\" y=\"64\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"400\" fill=\"#1e3a8a\">bate entre sistemas?</text><rect x=\"20\" y=\"100\" width=\"190\" height=\"64\" rx=\"8\" fill=\"#faefd9\" stroke=\"#a46313\" stroke-width=\"1.5\"/><text x=\"115\" y=\"128\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#78350f\">Validade</text><text x=\"115\" y=\"144\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"400\" fill=\"#78350f\">segue as regras?</text><rect x=\"225\" y=\"100\" width=\"190\" height=\"64\" rx=\"8\" fill=\"#faefd9\" stroke=\"#a46313\" stroke-width=\"1.5\"/><text x=\"320\" y=\"128\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#78350f\">Unicidade</text><text x=\"320\" y=\"144\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"400\" fill=\"#78350f\">sem duplicatas?</text><rect x=\"430\" y=\"100\" width=\"190\" height=\"64\" rx=\"8\" fill=\"#faefd9\" stroke=\"#a46313\" stroke-width=\"1.5\"/><text x=\"525\" y=\"128\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#78350f\">Atualidade</text><text x=\"525\" y=\"144\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"400\" fill=\"#78350f\">chegou a tempo?</text><text x=\"320\" y=\"190\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"400\" fill=\"#24211d\">Cada dimensão vira uma pergunta mensurável sobre o dado.</text></svg>"
+          },
+          "concepts": [
+            "Dimensões de Qualidade",
+            "Validade vs Exatidão"
+          ]
+        },
+        {
+          "id": "dq-1-3",
+          "heading": "Onde o dado ruim nasce e quanto custa",
+          "essence": "Dado ruim raramente nasce no data warehouse. Ele quase sempre nasce na origem e é apenas transportado: um formulário que aceita texto livre no campo de estado, uma integração que grava `0` quando não sabe o valor, um time que renomeia uma coluna sem avisar ninguém.\n\nAs causas mais comuns caem em quatro grupos:\n\n1. entrada humana sem validação (digitação, campos livres);\n2. mudanças não comunicadas em sistemas de origem (schema, significado de um código);\n3. falhas de pipeline (jobs que rodam pela metade, cargas duplicadas, fuso horário errado);\n4. integração entre sistemas com regras diferentes para a mesma entidade.\n\nO custo cresce conforme o erro avança. Uma heurística muito citada, a **regra 1-10-100**, resume a intuição: prevenir na entrada custa pouco, corrigir depois custa mais e conviver com a falha até ela chegar a uma decisão custa muito mais. Os números são ilustrativos, mas a direção é real: um CEP inválido barrado no formulário custa um aviso na tela; o mesmo CEP descoberto depois que mil entregas falharam custa frete, suporte e reputação.\n\nPor isso a estratégia madura é **Shift-Left**: mover verificações para o mais perto possível da origem, sem abrir mão de defesas nas camadas seguintes.",
+          "eli5": {
+            "title": "A goteira no telhado",
+            "analogy": "Se você conserta a telha quebrada assim que vê, gasta pouco. Se deixa pingar, depois precisa trocar o forro. Se deixa por meses, a parede mofa e o conserto fica enorme. Dado errado é a goteira: quanto mais tempo pinga pelo sistema, mais coisas estraga."
+          },
+          "technicalExample": {
+            "title": "Caso: o \"0\" que significava \"não sei\"",
+            "language": "text",
+            "codeOrCase": "Sistema de origem: app de entregas grava peso_kg = 0 quando a balança falha.\nPipeline: copia o valor sem questionar.\nData warehouse: média de peso por pedido cai 12% em uma semana.\nTime de logística: renegocia contrato de frete achando que os pacotes ficaram mais leves.\n\nCorreção na origem: gravar NULL + flag balanca_falhou = true.\nDefesa no pipeline: teste \"peso_kg > 0 OU balanca_falhou\" com alerta.",
+            "walkthrough": "O erro não foi de cálculo, foi de significado: um valor sentinela (0) virou dado real. A correção certa é na origem (representar ausência como ausência), e o teste no pipeline é a segunda linha de defesa caso a origem volte a falhar."
+          },
+          "microCheck": {
+            "question": "O que significa a estratégia Shift-Left aplicada à qualidade de dados?",
+            "answer": "Mover as verificações para o mais perto possível da origem do dado, onde corrigir é mais barato, mantendo também defesas nas camadas seguintes."
+          },
+          "illustration": {
+            "caption": "Figura 1.3 — O custo de corrigir cresce a cada etapa que o erro atravessa.",
+            "svg": "<svg viewBox=\"0 0 640 200\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\"><rect x=\"20\" y=\"70\" width=\"120\" height=\"60\" rx=\"8\" fill=\"#dcfce7\" stroke=\"#15803d\" stroke-width=\"1.5\"/><text x=\"80\" y=\"96.16666666666667\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#14532d\">Origem</text><text x=\"80\" y=\"111.16666666666667\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"400\" fill=\"#14532d\">formulário, API</text><line x1=\"142\" y1=\"100\" x2=\"171\" y2=\"100\" stroke=\"#9a4a24\" stroke-width=\"1.8\"/><polygon points=\"178,100 171,96 171,104\" fill=\"#9a4a24\"/><rect x=\"180\" y=\"70\" width=\"120\" height=\"60\" rx=\"8\" fill=\"#e0eaff\" stroke=\"#1d4ed8\" stroke-width=\"1.5\"/><text x=\"240\" y=\"96.16666666666667\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#1e3a8a\">Ingestão</text><text x=\"240\" y=\"111.16666666666667\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"400\" fill=\"#1e3a8a\">ETL / CDC</text><line x1=\"302\" y1=\"100\" x2=\"331\" y2=\"100\" stroke=\"#9a4a24\" stroke-width=\"1.8\"/><polygon points=\"338,100 331,96 331,104\" fill=\"#9a4a24\"/><rect x=\"340\" y=\"70\" width=\"120\" height=\"60\" rx=\"8\" fill=\"#e0eaff\" stroke=\"#1d4ed8\" stroke-width=\"1.5\"/><text x=\"400\" y=\"96.16666666666667\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#1e3a8a\">Transformação</text><text x=\"400\" y=\"111.16666666666667\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"400\" fill=\"#1e3a8a\">joins, regras</text><line x1=\"462\" y1=\"100\" x2=\"491\" y2=\"100\" stroke=\"#9a4a24\" stroke-width=\"1.8\"/><polygon points=\"498,100 491,96 491,104\" fill=\"#9a4a24\"/><rect x=\"500\" y=\"70\" width=\"120\" height=\"60\" rx=\"8\" fill=\"#fbe8e8\" stroke=\"#a53131\" stroke-width=\"1.5\"/><text x=\"560\" y=\"96.16666666666667\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#a53131\">Consumo</text><text x=\"560\" y=\"111.16666666666667\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"400\" fill=\"#a53131\">BI, ML, decisões</text><text x=\"80\" y=\"50\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#15803d\">custo 1x</text><text x=\"240\" y=\"50\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#1d4ed8\">custo maior</text><text x=\"400\" y=\"50\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#1d4ed8\">custo maior</text><text x=\"560\" y=\"50\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#a53131\">custo máximo</text><text x=\"320\" y=\"170\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"400\" fill=\"#24211d\">Quanto mais longe da origem o erro é detectado, mais caro é corrigir.</text></svg>"
+          },
+          "concepts": [
+            "Shift-Left",
+            "Custo do Dado Ruim"
+          ]
+        }
+      ],
+      "practice": {
+        "activeRecall": [
+          {
+            "id": "dq1-ar-1",
+            "prompt": "Defina qualidade de dados como \"adequação ao uso\" e dê um exemplo em que o mesmo dado serve a um uso e falha em outro.",
+            "idealAnswer": "Qualidade é o grau em que o dado atende aos requisitos de quem o usa. Exemplo: uma venda que chega com 1 dia de atraso serve ao relatório mensal de faturamento, mas é inútil para um antifraude que precisa decidir em segundos."
+          },
+          {
+            "id": "dq1-ar-2",
+            "prompt": "Liste as seis dimensões clássicas de qualidade e a pergunta que cada uma responde.",
+            "idealAnswer": "Exatidão (reflete o real?), completude (falta algo obrigatório?), consistência (o mesmo fato bate entre sistemas?), validade (segue formato e regras?), unicidade (há duplicatas?) e atualidade (chegou a tempo para o uso?)."
+          },
+          {
+            "id": "dq1-ar-3",
+            "prompt": "Cite três causas comuns de dado ruim na origem.",
+            "idealAnswer": "Entrada humana sem validação, mudanças não comunicadas em sistemas de origem (schema ou significado) e falhas de pipeline como cargas duplicadas, jobs parciais ou fuso horário errado; integrações com regras divergentes também entram na lista."
+          }
+        ],
+        "elaboration": [
+          {
+            "id": "dq1-el-1",
+            "whyQuestion": "Por que validar todas as colunas de todas as tabelas com o mesmo rigor costuma ser uma má estratégia?",
+            "feynmanPrompt": "Explique para alguém de negócio, usando a ideia de adequação ao uso e custo.",
+            "modelAnswer": "Porque qualidade só tem valor em relação ao uso. Validar tudo igual gasta esforço em colunas que ninguém consome e dilui a atenção das que sustentam decisões críticas. O certo é priorizar pelos requisitos e pelo impacto de cada dado."
+          }
+        ],
+        "interleavedQuiz": [
+          {
+            "id": "dq1-q-1",
+            "question": "Um campo de e-mail contém \"joao@empresa.com\", que tem formato correto, mas o cliente se chama Maria e o e-mail é de outra pessoa. Qual dimensão falhou?",
+            "options": [
+              "Validade",
+              "Completude",
+              "Exatidão",
+              "Unicidade"
+            ],
+            "correctIndex": 2,
+            "explanation": "O formato é válido, então validade passou. O valor não corresponde ao mundo real (não é o e-mail da cliente), o que é uma falha de exatidão."
+          },
+          {
+            "id": "dq1-q-2",
+            "question": "Onde é, em geral, mais barato tratar um CEP inválido?",
+            "options": [
+              "No dashboard, filtrando os pedidos com problema",
+              "No formulário de cadastro, impedindo o envio",
+              "No modelo de machine learning, que aprende a ignorar o erro",
+              "Na reunião mensal de fechamento"
+            ],
+            "correctIndex": 1,
+            "explanation": "Barrar na entrada (Shift-Left) custa um aviso na tela. Cada etapa seguinte que o erro atravessa multiplica o custo de correção e o dano causado."
+          }
+        ]
+      }
+    },
+    {
+      "id": "dq-cap-2",
+      "order": 2,
+      "phase": "Mecanismos",
+      "title": "Profiling, Métricas e Limiares",
+      "objective": "Fazer o profiling de uma tabela, transformar dimensões em métricas (SLIs) e escolher entre limiares estáticos e dinâmicos para alertar sem gerar ruído.",
+      "estimatedMinutes": 15,
+      "prerequisites": [
+        "dq-cap-1"
+      ],
+      "sections": [
+        {
+          "id": "dq-2-1",
+          "heading": "Data profiling: conhecer o dado antes de julgá-lo",
+          "essence": "**Data Profiling** é a análise estatística e estrutural de um conjunto de dados para descobrir como ele realmente é. Você não começa escrevendo regras; começa olhando.\n\nUm profiling útil responde, coluna a coluna:\n\n- tipo real e formatos presentes (a coluna \"data\" tem três formatos diferentes?);\n- taxa de nulos e de valores vazios ou sentinelas (`0`, `-1`, `\"N/A\"`, `1900-01-01`);\n- cardinalidade: quantos valores distintos existem e quais são os mais frequentes;\n- faixa e distribuição: mínimo, máximo, média, percentis;\n- padrões de texto (quantos CEPs seguem `00000-000`?);\n- relações entre colunas e tabelas (todo `cliente_id` de pedidos existe em clientes?).\n\nO resultado do profiling são **hipóteses**, não regras. Se o profiling mostra que `valor` nunca passou de 50 mil, isso pode ser uma regra de negócio ou apenas coincidência do período analisado. Quem decide é o dono do dado e o consumidor. Essa validação humana evita dois erros caros: criar regras que disparam alarme falso o tempo todo e \"oficializar\" como normal um defeito que sempre existiu.\n\nRepita o profiling periodicamente: dados mudam, e o profiling de seis meses atrás pode descrever um mundo que já não existe.",
+          "eli5": {
+            "title": "O médico antes do diagnóstico",
+            "analogy": "Antes de dizer se você está doente, o médico mede sua altura, peso, pressão e temperatura. Só depois de conhecer seus números normais ele consegue perceber o que está fora do lugar. Profiling é a consulta de rotina do dado."
+          },
+          "technicalExample": {
+            "title": "Profiling rápido de uma coluna em SQL",
+            "language": "sql",
+            "codeOrCase": "SELECT\n  COUNT(*)                                     AS linhas,\n  COUNT(valor)                                 AS nao_nulos,\n  COUNT(DISTINCT valor)                        AS distintos,\n  MIN(valor) AS minimo, MAX(valor) AS maximo,\n  PERCENTILE_CONT(0.5)  WITHIN GROUP (ORDER BY valor) AS p50,\n  PERCENTILE_CONT(0.99) WITHIN GROUP (ORDER BY valor) AS p99,\n  SUM(CASE WHEN valor IN (0, -1) THEN 1 ELSE 0 END)   AS possiveis_sentinelas\nFROM pedidos;",
+            "walkthrough": "Comparar `linhas` com `nao_nulos` dá a taxa de nulos. `p99` muito menor que `maximo` sugere outliers. `possiveis_sentinelas` procura valores que costumam significar \"não sei\". `PERCENTILE_CONT` existe em PostgreSQL e em vários warehouses; em outros bancos o nome da função pode mudar."
+          },
+          "microCheck": {
+            "question": "Por que o resultado de um profiling deve ser tratado como hipótese e não como regra?",
+            "answer": "Porque o que o dado mostrou num período pode ser coincidência ou até um defeito antigo; só o dono do dado e o consumidor confirmam o que deveria ser verdade."
+          },
+          "illustration": {
+            "caption": "Figura 2.1 — Do profiling às regras: o dado sugere, as pessoas confirmam.",
+            "svg": "<svg viewBox=\"0 0 640 200\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\"><rect x=\"20\" y=\"30\" width=\"180\" height=\"140\" rx=\"8\" fill=\"#e0eaff\" stroke=\"#1d4ed8\" stroke-width=\"1.5\"/><text x=\"110\" y=\"73.66666666666667\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#1e3a8a\">Profiling</text><text x=\"110\" y=\"88.66666666666667\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"400\" fill=\"#1e3a8a\">tipos e formatos</text><text x=\"110\" y=\"103.66666666666667\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"400\" fill=\"#1e3a8a\">nulos e distintos</text><text x=\"110\" y=\"118.66666666666667\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"400\" fill=\"#1e3a8a\">mín / máx / percentis</text><text x=\"110\" y=\"133.66666666666669\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"400\" fill=\"#1e3a8a\">padrões (regex)</text><line x1=\"202\" y1=\"100\" x2=\"231\" y2=\"100\" stroke=\"#9a4a24\" stroke-width=\"1.8\"/><polygon points=\"238,100 231,96 231,104\" fill=\"#9a4a24\"/><rect x=\"240\" y=\"30\" width=\"170\" height=\"140\" rx=\"8\" fill=\"#faefd9\" stroke=\"#a46313\" stroke-width=\"1.5\"/><text x=\"325\" y=\"81.16666666666667\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#78350f\">Hipóteses</text><text x=\"325\" y=\"96.16666666666667\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"400\" fill=\"#78350f\">\"cep nunca é nulo\"</text><text x=\"325\" y=\"111.16666666666667\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"400\" fill=\"#78350f\">\"valor entre 1 e 50 mil\"</text><text x=\"325\" y=\"126.16666666666667\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"400\" fill=\"#78350f\">\"status tem 4 valores\"</text><line x1=\"412\" y1=\"100\" x2=\"441\" y2=\"100\" stroke=\"#9a4a24\" stroke-width=\"1.8\"/><polygon points=\"448,100 441,96 441,104\" fill=\"#9a4a24\"/><rect x=\"450\" y=\"30\" width=\"170\" height=\"140\" rx=\"8\" fill=\"#dcfce7\" stroke=\"#15803d\" stroke-width=\"1.5\"/><text x=\"535\" y=\"81.16666666666667\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#14532d\">Regras + métricas</text><text x=\"535\" y=\"96.16666666666667\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"400\" fill=\"#14532d\">validadas com o dono</text><text x=\"535\" y=\"111.16666666666667\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"400\" fill=\"#14532d\">do dado e com</text><text x=\"535\" y=\"126.16666666666667\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"400\" fill=\"#14532d\">o consumidor</text><text x=\"320\" y=\"192\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"400\" fill=\"#24211d\">Profiling descobre o que o dado é; o dono confirma o que ele deveria ser.</text></svg>"
+          },
+          "concepts": [
+            "Data Profiling"
+          ]
+        },
+        {
+          "id": "dq-2-2",
+          "heading": "De dimensões a métricas: SLIs de qualidade",
+          "essence": "Para gerenciar qualidade você precisa de números que possam ser acompanhados ao longo do tempo. A forma mais útil é tratá-los como **SLI de Dados** (indicador de nível de serviço): uma métrica que mede, do ponto de vista do consumidor, se o dado está se comportando bem.\n\nBons SLIs de qualidade têm quatro propriedades:\n\n- são **proporções ou tempos**: \"% de pedidos com CEP válido\", \"minutos desde a última carga\";\n- são calculados sobre uma **janela definida** (por partição diária, por hora);\n- são ligados a um consumidor e a um requisito (capítulo 1);\n- são **baratos** o suficiente para rodar a cada carga.\n\nExemplos por dimensão: completude vira `1 - nulos/total`; validade vira `válidos/total`; unicidade vira `distintos/total` na chave; atualidade vira `agora - max(carregado_em)`; consistência vira a diferença entre totais de dois sistemas.\n\nUm cuidado importante: métricas agregadas escondem problemas localizados. Uma completude de 99,8% no total pode esconder um estado inteiro com 0% porque a integração daquela região quebrou. Por isso, para dados críticos, calcule os SLIs também **segmentados** (por região, canal, sistema de origem). É assim que se acha a agulha antes que ela vire o palheiro.",
+          "eli5": {
+            "title": "O boletim da escola",
+            "analogy": "Dizer \"o aluno vai bem\" não ajuda muito. O boletim mostra uma nota por matéria, todo bimestre. Se a média geral é 8, mas matemática é 2, o boletim por matéria te mostra onde ajudar. SLIs segmentados são o boletim por matéria do dado."
+          },
+          "technicalExample": {
+            "title": "SLI de completude segmentado por origem",
+            "language": "sql",
+            "codeOrCase": "SELECT\n  sistema_origem,\n  COUNT(*)                                      AS total,\n  1 - AVG(CASE WHEN cep IS NULL THEN 1.0 ELSE 0 END) AS completude_cep\nFROM pedidos\nWHERE dt_particao = CURRENT_DATE\nGROUP BY sistema_origem\nORDER BY completude_cep ASC;",
+            "walkthrough": "Agrupar por `sistema_origem` revela se a queda vem de uma única integração. Ordenar pelo pior SLI coloca o problema no topo. A janela é a partição do dia, o que mantém a consulta barata e o resultado comparável dia a dia."
+          },
+          "microCheck": {
+            "question": "Por que um SLI agregado de 99,8% pode esconder um problema grave?",
+            "answer": "Porque a média dilui falhas concentradas: um segmento inteiro (uma região ou um sistema de origem) pode estar em 0% sem mover muito o total. Por isso se segmenta o SLI em dados críticos."
+          },
+          "concepts": [
+            "SLI de Dados",
+            "Métricas Segmentadas"
+          ]
+        },
+        {
+          "id": "dq-2-3",
+          "heading": "Limiares estáticos, dinâmicos e o problema do alarme falso",
+          "essence": "Uma métrica só vira ação quando tem um limiar: abaixo dele, alguém é avisado. Existem dois tipos.\n\n**limiar estático** é um número fixo, derivado de uma regra de negócio: \"completude de CPF ≥ 99,9%\", \"nenhum valor negativo\". É ideal quando a regra é conhecida e estável.\n\n**limiar dinâmico** é calculado a partir do histórico da própria métrica: por exemplo, alertar quando o volume do dia sair da faixa `média ± 3 desvios-padrão` dos últimos 28 dias. É ideal para métricas sem valor \"correto\" fixo, como volume de linhas ou soma de vendas, que variam naturalmente.\n\nO grande inimigo é a **Fadiga de Alertas**: alertas demais, a maioria falsos, ensinam o time a ignorá-los, e o alerta verdadeiro se perde. Três práticas reduzem o ruído:\n\n- considerar sazonalidade (comparar segunda-feira com segundas-feiras anteriores, não com domingo);\n- exigir persistência quando possível (duas cargas seguidas fora da faixa);\n- revisar periodicamente: todo alerta que ninguém tratou deve ser ajustado ou removido.\n\nRegra prática: comece com poucos limiares, nas tabelas mais críticas, e aumente a cobertura só quando o time estiver respondendo bem aos alertas existentes.",
+          "eli5": {
+            "title": "O menino que gritava \"lobo!\"",
+            "analogy": "O menino gritava \"lobo!\" toda hora, sem lobo nenhum. Quando o lobo apareceu de verdade, ninguém veio. Alerta de dados que dispara à toa vira o menino da história: quando o problema for real, ninguém vai olhar."
+          },
+          "technicalExample": {
+            "title": "Limiar dinâmico com média e desvio-padrão",
+            "language": "python",
+            "codeOrCase": "import statistics\n\nhistorico = [41_200, 43_900, 42_350, 44_800, 43_100, 45_600, 44_050]  # linhas/dia\nhoje = 18_400\n\nmedia = statistics.mean(historico)\ndesvio = statistics.stdev(historico)\nminimo, maximo = media - 3 * desvio, media + 3 * desvio\n\nif not (minimo <= hoje <= maximo):\n    print(f\"ALERTA: volume {hoje} fora da faixa [{minimo:.0f}, {maximo:.0f}]\")",
+            "walkthrough": "Com média ≈ 43,6 mil e desvio ≈ 1,5 mil, a faixa normal fica entre ≈ 39 mil e ≈ 48 mil linhas, e 18,4 mil dispara o alerta. Em produção, use uma janela maior (ex.: 28 dias) e compare dias equivalentes da semana para não confundir sazonalidade com incidente."
+          },
+          "microCheck": {
+            "question": "Quando um limiar dinâmico é mais adequado que um estático?",
+            "answer": "Quando a métrica não tem um valor correto fixo e varia naturalmente, como volume de linhas ou soma de vendas; aí a referência é o próprio histórico."
+          },
+          "illustration": {
+            "caption": "Figura 2.3 — Limiar dinâmico: a faixa vem do histórico, e o desvio de hoje vira alerta.",
+            "svg": "<svg viewBox=\"0 0 640 210\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\"><rect x=\"60\" y=\"50\" width=\"520\" height=\"70\" fill=\"#dcfce7\" opacity=\"0.7\"/><text x=\"590\" y=\"88\" text-anchor=\"start\" font-size=\"10\" font-weight=\"400\" fill=\"#14532d\">faixa</text><text x=\"590\" y=\"101\" text-anchor=\"start\" font-size=\"10\" font-weight=\"400\" fill=\"#14532d\">normal</text><rect x=\"80\" y=\"69.2\" width=\"36\" height=\"100.8\" rx=\"3\" fill=\"#1d4ed8\"/><text x=\"98\" y=\"186\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"400\" fill=\"#24211d\">d-7</text><rect x=\"142\" y=\"64.4\" width=\"36\" height=\"105.6\" rx=\"3\" fill=\"#1d4ed8\"/><text x=\"160\" y=\"186\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"400\" fill=\"#24211d\">d-6</text><rect x=\"204\" y=\"71.60000000000001\" width=\"36\" height=\"98.39999999999999\" rx=\"3\" fill=\"#1d4ed8\"/><text x=\"222\" y=\"186\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"400\" fill=\"#24211d\">d-5</text><rect x=\"266\" y=\"62\" width=\"36\" height=\"108\" rx=\"3\" fill=\"#1d4ed8\"/><text x=\"284\" y=\"186\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"400\" fill=\"#24211d\">d-4</text><rect x=\"328\" y=\"66.8\" width=\"36\" height=\"103.2\" rx=\"3\" fill=\"#1d4ed8\"/><text x=\"346\" y=\"186\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"400\" fill=\"#24211d\">d-3</text><rect x=\"390\" y=\"59.60000000000001\" width=\"36\" height=\"110.39999999999999\" rx=\"3\" fill=\"#1d4ed8\"/><text x=\"408\" y=\"186\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"400\" fill=\"#24211d\">d-2</text><rect x=\"452\" y=\"64.4\" width=\"36\" height=\"105.6\" rx=\"3\" fill=\"#1d4ed8\"/><text x=\"470\" y=\"186\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"400\" fill=\"#24211d\">d-1</text><rect x=\"514\" y=\"126.80000000000001\" width=\"36\" height=\"43.199999999999996\" rx=\"3\" fill=\"#a53131\"/><text x=\"532\" y=\"186\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"400\" fill=\"#24211d\">hoje</text><line x1=\"60\" y1=\"170\" x2=\"580\" y2=\"170\" stroke=\"#24211d\" stroke-width=\"1\"/><text x=\"320\" y=\"30\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#24211d\">Volume diário de linhas: limiar dinâmico = média ± 3 desvios-padrão</text><text x=\"320\" y=\"204\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"400\" fill=\"#a53131\">O dia de hoje cai fora da faixa histórica e dispara o alerta.</text></svg>"
+          },
+          "concepts": [
+            "Limiar Dinâmico",
+            "Fadiga de Alertas"
+          ]
+        }
+      ],
+      "practice": {
+        "activeRecall": [
+          {
+            "id": "dq2-ar-1",
+            "prompt": "Cite quatro perguntas que um profiling de coluna deve responder.",
+            "idealAnswer": "Qual é o tipo e quais formatos aparecem; qual a taxa de nulos e de valores sentinela; qual a cardinalidade e os valores mais frequentes; qual a faixa e distribuição (mín, máx, percentis). Também: padrões de texto e relações com outras tabelas."
+          },
+          {
+            "id": "dq2-ar-2",
+            "prompt": "Como transformar a dimensão \"atualidade\" em um SLI?",
+            "idealAnswer": "Medindo o tempo entre agora e o carregamento (ou evento) mais recente, por exemplo `agora - max(carregado_em)` em minutos, comparado com o requisito do consumidor."
+          },
+          {
+            "id": "dq2-ar-3",
+            "prompt": "Diferencie limiar estático de limiar dinâmico.",
+            "idealAnswer": "Estático é um valor fixo vindo de uma regra de negócio (ex.: nenhum valor negativo). Dinâmico é calculado do histórico da métrica (ex.: média ± 3 desvios), útil quando não existe valor correto fixo."
+          }
+        ],
+        "elaboration": [
+          {
+            "id": "dq2-el-1",
+            "whyQuestion": "Por que adicionar centenas de alertas de qualidade de uma vez pode piorar a qualidade dos dados?",
+            "feynmanPrompt": "Explique usando a ideia de fadiga de alertas e atenção do time.",
+            "modelAnswer": "Porque a maioria dispara falsamente no início, o time aprende a ignorar os avisos e o alerta verdadeiro se perde no ruído. Começar pequeno, nas tabelas críticas, e ajustar cada alerta mantém a confiança no sistema de alertas."
+          }
+        ],
+        "interleavedQuiz": [
+          {
+            "id": "dq2-q-1",
+            "question": "O volume diário de pedidos varia muito entre dias úteis e fins de semana. Qual limiar evita mais alarmes falsos?",
+            "options": [
+              "Limiar estático: mínimo de 40 mil linhas todo dia",
+              "Limiar dinâmico comparando cada dia com o mesmo dia da semana no histórico",
+              "Nenhum limiar, apenas olhar o dashboard",
+              "Alertar sempre que o volume mudar mais de 1%"
+            ],
+            "correctIndex": 1,
+            "explanation": "Comparar com o mesmo dia da semana incorpora a sazonalidade. O limiar fixo dispararia todo fim de semana, e 1% de variação geraria alertas constantes."
+          },
+          {
+            "id": "dq2-q-2",
+            "question": "O profiling mostrou que `idade` nunca passou de 90 no último mês. Qual é a atitude correta? (revisa o Cap. 1)",
+            "options": [
+              "Criar imediatamente a regra \"idade ≤ 90\" e bloquear o pipeline",
+              "Ignorar, porque profiling não serve para regras",
+              "Tratar como hipótese e validar com o dono do dado e o consumidor qual é a regra real",
+              "Apagar os registros com idade acima de 80 por segurança"
+            ],
+            "correctIndex": 2,
+            "explanation": "Profiling gera hipóteses. A regra real depende do uso (adequação ao uso, Cap. 1) e precisa ser confirmada por quem conhece o negócio.",
+            "reviewsPreviousChapter": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "dq-cap-3",
+      "order": 3,
+      "phase": "Mecanismos",
+      "title": "Testes de Dados no Pipeline",
+      "objective": "Posicionar testes nas camadas certas do pipeline, escolher o tipo de teste para cada risco e decidir entre bloquear, alertar ou colocar registros em quarentena.",
+      "estimatedMinutes": 15,
+      "prerequisites": [
+        "dq-cap-2"
+      ],
+      "sections": [
+        {
+          "id": "dq-3-1",
+          "heading": "Onde testar: defesa em profundidade",
+          "essence": "Um pipeline de dados tem várias camadas, e cada uma enxerga riscos diferentes. **Testes de Dados** funcionam melhor como **Defesa em Profundidade**: várias barreiras imperfeitas que, juntas, deixam passar pouca coisa.\n\n- **origem**: validação na aplicação e contratos (capítulo 4). É a camada mais barata para corrigir.\n- **ingestão**: o dado chegou? Chegou inteiro e no formato esperado? Aqui entram testes de schema, volume e frescor. Eles detectam integrações quebradas antes que qualquer transformação rode.\n- **transformação**: as regras de negócio foram aplicadas corretamente? Chaves únicas, relações entre tabelas, valores aceitos, ausência de linhas multiplicadas por um join errado.\n- **consumo**: os números finais fazem sentido? Reconciliação com sistemas oficiais, KPIs dentro de faixas plausíveis.\n\nUma diferença sutil e importante: testes de dados não substituem testes de código. O teste de código (unitário) verifica se a sua lógica de transformação está certa usando dados fabricados. O teste de dados verifica se os dados reais de hoje respeitam as premissas. Uma transformação perfeita ainda produz lixo se a origem mandar lixo, e só o teste de dados percebe.\n\nPriorize pelo impacto: tabelas que alimentam decisões financeiras, regulatórias ou modelos em produção merecem cobertura em todas as camadas.",
+          "eli5": {
+            "title": "Os filtros da torneira",
+            "analogy": "A água passa por uma peneira grossa no rio, depois por um filtro de areia na estação e por fim pelo filtro da sua cozinha. Nenhum filtro é perfeito, mas é muito difícil a sujeira passar pelos três. Testes em várias camadas fazem o mesmo com o dado."
+          },
+          "technicalExample": {
+            "title": "Matriz de testes por camada",
+            "language": "text",
+            "codeOrCase": "Camada         | Teste                                  | Detecta\nIngestão       | colunas e tipos esperados              | mudança de schema na origem\nIngestão       | linhas do dia dentro da faixa          | carga parcial ou duplicada\nIngestão       | max(carregado_em) < 30 min             | integração parada\nTransformação  | pedido_id único                        | join que multiplicou linhas\nTransformação  | cliente_id existe em dim_clientes      | órfãos / ordem de carga errada\nConsumo        | soma(valor) = total do ERP             | perda ou duplicação de valor",
+            "walkthrough": "Cada linha liga um teste a um modo de falha concreto. Se você não consegue dizer qual falha um teste detecta, ele provavelmente é ruído. Repare que os testes de ingestão são genéricos e quase gratuitos; os de transformação dependem de regras de negócio."
+          },
+          "microCheck": {
+            "question": "Qual a diferença entre um teste unitário da transformação e um teste de dados?",
+            "answer": "O teste unitário verifica se a lógica está correta usando dados fabricados; o teste de dados verifica se os dados reais de cada execução respeitam as premissas. Lógica correta com dado ruim ainda gera resultado ruim."
+          },
+          "illustration": {
+            "caption": "Figura 3.1 — Defesa em profundidade: cada camada do pipeline testa o risco que melhor enxerga.",
+            "svg": "<svg viewBox=\"0 0 640 200\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\"><rect x=\"20\" y=\"50\" width=\"140\" height=\"70\" rx=\"8\" fill=\"#e0eaff\" stroke=\"#1d4ed8\" stroke-width=\"1.5\"/><text x=\"90\" y=\"81.16666666666667\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#1e3a8a\">Origem</text><text x=\"90\" y=\"96.16666666666667\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"400\" fill=\"#1e3a8a\">contrato + validação</text><rect x=\"175\" y=\"50\" width=\"140\" height=\"70\" rx=\"8\" fill=\"#faefd9\" stroke=\"#a46313\" stroke-width=\"1.5\"/><text x=\"245\" y=\"81.16666666666667\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#78350f\">Ingestão</text><text x=\"245\" y=\"96.16666666666667\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"400\" fill=\"#78350f\">schema, volume, frescor</text><rect x=\"330\" y=\"50\" width=\"140\" height=\"70\" rx=\"8\" fill=\"#e0eaff\" stroke=\"#1d4ed8\" stroke-width=\"1.5\"/><text x=\"400\" y=\"81.16666666666667\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#1e3a8a\">Transformação</text><text x=\"400\" y=\"96.16666666666667\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"400\" fill=\"#1e3a8a\">chaves, regras, joins</text><rect x=\"485\" y=\"50\" width=\"140\" height=\"70\" rx=\"8\" fill=\"#faefd9\" stroke=\"#a46313\" stroke-width=\"1.5\"/><text x=\"555\" y=\"81.16666666666667\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#78350f\">Consumo</text><text x=\"555\" y=\"96.16666666666667\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"400\" fill=\"#78350f\">reconciliação, KPIs</text><line x1=\"162\" y1=\"85\" x2=\"166\" y2=\"85\" stroke=\"#9a4a24\" stroke-width=\"1.8\"/><polygon points=\"173,85 166,81 166,89\" fill=\"#9a4a24\"/><line x1=\"317\" y1=\"85\" x2=\"321\" y2=\"85\" stroke=\"#9a4a24\" stroke-width=\"1.8\"/><polygon points=\"328,85 321,81 321,89\" fill=\"#9a4a24\"/><line x1=\"472\" y1=\"85\" x2=\"476\" y2=\"85\" stroke=\"#9a4a24\" stroke-width=\"1.8\"/><polygon points=\"483,85 476,81 476,89\" fill=\"#9a4a24\"/><text x=\"320\" y=\"30\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#24211d\">Defesa em profundidade: cada camada testa o que melhor enxerga</text><text x=\"320\" y=\"160\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"400\" fill=\"#24211d\">Nenhuma camada sozinha pega tudo; juntas, deixam poucos buracos.</text></svg>"
+          },
+          "concepts": [
+            "Testes de Dados",
+            "Defesa em Profundidade"
+          ]
+        },
+        {
+          "id": "dq-3-2",
+          "heading": "O cardápio de testes: do schema à reconciliação",
+          "essence": "A maior parte dos problemas é coberta por poucos tipos de teste. Conheça-os bem antes de inventar testes exóticos.\n\n1. **schema**: colunas e tipos esperados existem. Detecta mudanças na origem.\n2. **not null**: colunas obrigatórias preenchidas (completude).\n3. **unique**: a chave primária não se repete (unicidade). É o teste que mais pega joins errados.\n4. **accepted values**: a coluna só contém valores de uma lista (validade). Ex.: status em `aberto, pago, enviado, cancelado`.\n5. **relationships**: toda chave estrangeira existe na tabela de referência (**Integridade Referencial**). Detecta órfãos.\n6. **ranges e expressões**: regras de negócio, como `valor > 0` ou `data_entrega >= data_pedido`.\n7. **volume e frescor**: quantidade de linhas e atraso (capítulo 2).\n8. **Reconciliação**: comparar totais com um sistema de referência (soma de vendas do warehouse contra o ERP). É o teste que mais se aproxima de medir exatidão.\n\nUm bom hábito: todo bug de dado encontrado em produção vira um novo teste, como num teste de regressão de software. Assim o mesmo erro nunca passa duas vezes despercebido.\n\nFerramentas como dbt, Great Expectations e Soda implementam esses mesmos tipos com sintaxes diferentes; o conceito é o que importa.",
+          "eli5": {
+            "title": "A checagem da mochila",
+            "analogy": "Antes da escola: a mochila tem os cadernos certos (schema)? Nenhum está faltando (not null)? Não tem dois cadernos iguais (unique)? O lanche é um dos permitidos (accepted values)? Cada livro tem seu caderno correspondente (relationships)? Cada item da lista é uma verificação simples, mas juntas evitam o esquecimento."
+          },
+          "technicalExample": {
+            "title": "Testes declarativos em um modelo dbt",
+            "language": "yaml",
+            "codeOrCase": "models:\n  - name: fct_pedidos\n    columns:\n      - name: pedido_id\n        data_tests:\n          - unique\n          - not_null\n      - name: status\n        data_tests:\n          - accepted_values:\n              values: [aberto, pago, enviado, cancelado]\n      - name: cliente_id\n        data_tests:\n          - relationships:\n              to: ref('dim_clientes')\n              field: cliente_id",
+            "walkthrough": "Cada teste vira uma consulta que procura linhas que violam a regra; zero linhas significa que passou. `relationships` verifica integridade referencial contra `dim_clientes`. Em versões do dbt anteriores à 1.8 a chave se chama `tests` em vez de `data_tests`."
+          },
+          "microCheck": {
+            "question": "Qual teste é o mais indicado para perceber que um join errado multiplicou linhas?",
+            "answer": "O teste de unicidade (unique) na chave primária da tabela resultante, porque a multiplicação aparece como chaves repetidas."
+          },
+          "concepts": [
+            "Integridade Referencial",
+            "Reconciliação"
+          ]
+        },
+        {
+          "id": "dq-3-3",
+          "heading": "Bloquear, alertar ou colocar em quarentena",
+          "essence": "Detectar o problema é metade do trabalho; a outra metade é decidir o que o pipeline faz com ele. Toda regra deveria ter uma **severidade** explícita.\n\n- **bloquear** (erro): o pipeline para e os consumidores continuam vendo a última versão boa. Use quando publicar o dado ruim causa mais dano que o atraso. Ex.: schema quebrado, chave duplicada em tabela financeira.\n- **alertar** (aviso): o dado é publicado, mas alguém é notificado. Use quando o problema é tolerável por algumas horas e o atraso seria pior.\n- **Quarentena de Dados**: as linhas que falham são separadas numa tabela à parte, com o motivo, e as linhas boas seguem. Use quando os erros são pontuais e independentes entre si.\n\nO padrão que torna o bloqueio seguro é o **Write-Audit-Publish**: o lote é gravado numa área de staging, auditado pelos testes e só então publicado (por troca de partição, de view ou de branch). O consumidor nunca vê dados não auditados.\n\nA quarentena tem uma armadilha: se ninguém olha a tabela de quarentena, ela vira um lixão silencioso e você perde dados sem perceber. Por isso ela precisa de um dono, de um alerta quando cresce e de um processo de reprocessamento depois da correção.",
+          "eli5": {
+            "title": "A fruta machucada na feira",
+            "analogy": "Se o caminhão chega com todas as frutas podres, o feirante nem monta a banca (bloquear). Se uma ou outra está machucada, ele separa essas numa caixa à parte e vende o resto (quarentena). E se a banana está só um pouco verde, ele vende avisando o cliente (alertar)."
+          },
+          "technicalExample": {
+            "title": "Write-Audit-Publish com quarentena em SQL",
+            "language": "sql",
+            "codeOrCase": "-- 1. WRITE: lote novo vai para staging\nINSERT INTO stg_pedidos SELECT * FROM origem_pedidos_hoje;\n\n-- 2. AUDIT: separa linhas inválidas com o motivo\nINSERT INTO quarentena_pedidos\nSELECT *, 'valor_nao_positivo' AS motivo, CURRENT_TIMESTAMP AS detectado_em\nFROM stg_pedidos WHERE valor <= 0;\n\n-- 3. PUBLISH: só linhas válidas chegam à tabela oficial\nINSERT INTO fct_pedidos\nSELECT * FROM stg_pedidos WHERE valor > 0;",
+            "walkthrough": "O consumidor lê apenas `fct_pedidos`, que nunca recebe linhas não auditadas. `quarentena_pedidos` guarda o motivo e o momento, o que permite alertar quando ela cresce e reprocessar depois. Em produção, os passos rodam numa transação ou com troca atômica de partição para o consumidor não ver estados intermediários."
+          },
+          "microCheck": {
+            "question": "Qual o risco de uma tabela de quarentena sem dono?",
+            "answer": "Ela vira um depósito silencioso: os dados separados nunca são corrigidos nem reprocessados, e a empresa perde informação sem perceber."
+          },
+          "illustration": {
+            "caption": "Figura 3.3 — Write-Audit-Publish com quarentena: linhas boas seguem, linhas ruins ficam separadas com motivo.",
+            "svg": "<svg viewBox=\"0 0 640 210\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\"><rect x=\"20\" y=\"75\" width=\"120\" height=\"60\" rx=\"8\" fill=\"#e0eaff\" stroke=\"#1d4ed8\" stroke-width=\"1.5\"/><text x=\"80\" y=\"101.16666666666667\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#1e3a8a\">Lote novo</text><text x=\"80\" y=\"116.16666666666667\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"400\" fill=\"#1e3a8a\">10.000 linhas</text><line x1=\"142\" y1=\"105\" x2=\"181\" y2=\"105\" stroke=\"#9a4a24\" stroke-width=\"1.8\"/><polygon points=\"188,105 181,101 181,109\" fill=\"#9a4a24\"/><rect x=\"190\" y=\"75\" width=\"120\" height=\"60\" rx=\"8\" fill=\"#faefd9\" stroke=\"#a46313\" stroke-width=\"1.5\"/><text x=\"250\" y=\"101.16666666666667\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#78350f\">Testes</text><text x=\"250\" y=\"116.16666666666667\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"400\" fill=\"#78350f\">linha a linha</text><line x1=\"312\" y1=\"80\" x2=\"411\" y2=\"80\" stroke=\"#15803d\" stroke-width=\"1.8\"/><polygon points=\"418,80 411,76 411,84\" fill=\"#15803d\"/><line x1=\"312\" y1=\"130\" x2=\"411\" y2=\"130\" stroke=\"#a53131\" stroke-width=\"1.8\"/><polygon points=\"418,130 411,126 411,134\" fill=\"#a53131\"/><text x=\"365\" y=\"72\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#14532d\">9.950 ok</text><text x=\"365\" y=\"148\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#a53131\">50 falharam</text><rect x=\"420\" y=\"45\" width=\"200\" height=\"60\" rx=\"8\" fill=\"#dcfce7\" stroke=\"#15803d\" stroke-width=\"1.5\"/><text x=\"520\" y=\"71.16666666666667\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#14532d\">Tabela oficial</text><text x=\"520\" y=\"86.16666666666667\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"400\" fill=\"#14532d\">consumidores leem aqui</text><rect x=\"420\" y=\"110\" width=\"200\" height=\"60\" rx=\"8\" fill=\"#fbe8e8\" stroke=\"#a53131\" stroke-width=\"1.5\"/><text x=\"520\" y=\"136.16666666666666\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#a53131\">Quarentena</text><text x=\"520\" y=\"151.16666666666666\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"400\" fill=\"#a53131\">motivo + data + origem</text><text x=\"320\" y=\"196\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"400\" fill=\"#24211d\">Falha grave no lote inteiro (ex.: schema) bloqueia tudo; falha pontual vai para quarentena.</text></svg>"
+          },
+          "concepts": [
+            "Quarentena de Dados",
+            "Write-Audit-Publish"
+          ]
+        }
+      ],
+      "practice": {
+        "activeRecall": [
+          {
+            "id": "dq3-ar-1",
+            "prompt": "Liste as quatro camadas onde se testa dados e um exemplo de teste em cada uma.",
+            "idealAnswer": "Origem (validação na aplicação ou contrato), ingestão (schema, volume, frescor), transformação (chave única, integridade referencial, regras de negócio) e consumo (reconciliação com o ERP, KPIs em faixa plausível)."
+          },
+          {
+            "id": "dq3-ar-2",
+            "prompt": "Explique o padrão Write-Audit-Publish.",
+            "idealAnswer": "O lote é gravado em uma área de staging (write), os testes rodam sobre ele (audit) e só se passar ele é publicado para os consumidores (publish), geralmente por troca atômica. O consumidor nunca vê dado não auditado."
+          },
+          {
+            "id": "dq3-ar-3",
+            "prompt": "Quando usar quarentena em vez de bloquear o pipeline inteiro?",
+            "idealAnswer": "Quando os erros são pontuais e independentes entre linhas, de modo que as linhas boas podem seguir sem distorcer o resultado. Falhas que afetam o lote inteiro, como schema quebrado, pedem bloqueio."
+          }
+        ],
+        "elaboration": [
+          {
+            "id": "dq3-el-1",
+            "whyQuestion": "Por que transformar todo bug de dado encontrado em produção num novo teste?",
+            "feynmanPrompt": "Compare com o que acontece com software sem testes de regressão.",
+            "modelAnswer": "Porque erros de dados tendem a voltar (a mesma integração falha de novo, o mesmo campo volta a vir vazio). Um teste de regressão garante que o mesmo problema seja detectado automaticamente na próxima vez, em vez de ser redescoberto por um usuário."
+          }
+        ],
+        "interleavedQuiz": [
+          {
+            "id": "dq3-q-1",
+            "question": "Uma tabela financeira recebeu um lote com a coluna `valor` renomeada para `vlr`. O que o pipeline deve fazer?",
+            "options": [
+              "Alertar e publicar mesmo assim",
+              "Colocar todas as linhas em quarentena e publicar a tabela vazia",
+              "Ignorar, porque os testes de valor vão passar",
+              "Bloquear a publicação e manter a última versão boa para os consumidores"
+            ],
+            "correctIndex": 3,
+            "explanation": "Uma quebra de schema afeta o lote inteiro e publicar causaria dano em decisões financeiras. Bloquear (com Write-Audit-Publish) mantém os consumidores na última versão confiável."
+          },
+          {
+            "id": "dq3-q-2",
+            "question": "Qual teste aproxima melhor a medição de exatidão de uma tabela de vendas? (revisa o Cap. 1)",
+            "options": [
+              "Reconciliar a soma de valores com o total do ERP",
+              "Verificar se `valor` não é nulo",
+              "Verificar se `status` está na lista de valores aceitos",
+              "Verificar se `pedido_id` é único"
+            ],
+            "correctIndex": 0,
+            "explanation": "Exatidão exige comparar com uma fonte de verdade (Cap. 1). Os outros testes medem completude, validade e unicidade, que podem passar com valores errados.",
+            "reviewsPreviousChapter": true
+          },
+          {
+            "id": "dq3-q-3",
+            "question": "O volume de linhas de ontem está 3 desvios abaixo da média, mas todos os testes de schema e unicidade passaram. O que isso indica? (revisa o Cap. 2)",
+            "options": [
+              "Que está tudo certo, porque os testes passaram",
+              "Uma possível carga parcial que só testes de volume detectam",
+              "Que o limiar dinâmico deve ser removido",
+              "Que a tabela precisa de mais testes de not null"
+            ],
+            "correctIndex": 1,
+            "explanation": "Testes de schema e unicidade verificam as linhas que chegaram, não as que faltaram. Só o teste de volume (com limiar dinâmico, Cap. 2) percebe uma carga incompleta.",
+            "reviewsPreviousChapter": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "dq-cap-4",
+      "order": 4,
+      "phase": "Aplicação",
+      "title": "Contratos de Dados e Prevenção na Origem",
+      "objective": "Escrever um contrato de dados entre produtor e consumidores e classificar mudanças de schema como compatíveis ou incompatíveis, aplicando versionamento para mudanças que quebram.",
+      "estimatedMinutes": 11,
+      "prerequisites": [
+        "dq-cap-3"
+      ],
+      "sections": [
+        {
+          "id": "dq-4-1",
+          "heading": "Contratos de dados: o acordo entre quem produz e quem consome",
+          "essence": "A maior parte dos incidentes de dados nasce de uma mudança feita por quem produz o dado sem saber quem depende dele. O time do aplicativo renomeia uma coluna, muda o significado de um código ou passa a gravar valores em centavos, e o dashboard da diretoria quebra dias depois.\n\n**Data Contracts** (contratos de dados) atacam esse problema na raiz. Um contrato é um acordo explícito, versionado e verificável por máquina entre o produtor e os consumidores. Ele costuma conter:\n\n- **schema**: campos, tipos e obrigatoriedade;\n- **semântica**: o que cada campo significa e em que unidade (centavos ou reais? UTC ou horário local?);\n- **regras de qualidade**: as mesmas dos capítulos anteriores, agora prometidas pelo produtor;\n- **sla de entrega**: com que frequência e atraso máximo o dado é entregue;\n- **dono**: um time responsável, com canal de contato;\n- **versão**: para evoluir sem surpresas.\n\nO ponto central é a responsabilidade: com contrato, a qualidade deixa de ser um problema que o time de dados descobre depois e vira uma promessa que o produtor cumpre antes de publicar. O contrato só funciona se for **verificado automaticamente**, por exemplo no CI do produtor e na ingestão. Contrato que vive apenas num documento vira ficção em poucos meses.",
+          "eli5": {
+            "title": "A receita combinada com a padaria",
+            "analogy": "Uma lanchonete compra pão da padaria todo dia. Elas combinam por escrito: pão de 50 gramas, entregue até as 7h, sem gergelim. Se a padaria quiser mudar a receita, avisa antes. Sem esse combinado, um dia chega pão com gergelim e um cliente alérgico passa mal. O contrato de dados é esse combinado."
+          },
+          "technicalExample": {
+            "title": "Um contrato de dados em YAML (formato ilustrativo)",
+            "language": "yaml",
+            "codeOrCase": "contrato: pedidos_confirmados\nversao: 2.1.0\ndono: time-checkout (#checkout-dados)\nentrega:\n  frequencia: continua\n  atraso_maximo: 15m\ncampos:\n  - nome: pedido_id\n    tipo: string\n    obrigatorio: true\n    unico: true\n  - nome: valor_centavos\n    tipo: integer\n    obrigatorio: true\n    descricao: \"Valor total em centavos de BRL, impostos incluídos\"\n    regra: \"> 0\"\n  - nome: confirmado_em\n    tipo: timestamp\n    descricao: \"Momento da confirmação, em UTC\"",
+            "walkthrough": "O formato é ilustrativo: existem padrões abertos e ferramentas próprias, mas o conteúdo é sempre parecido. Repare em `descricao` explicitando unidade (centavos) e fuso (UTC), que são as fontes clássicas de erro silencioso. `dono` dá um endereço para reclamar e `versao` segue versionamento semântico."
+          },
+          "microCheck": {
+            "question": "Por que um contrato de dados precisa ser verificado automaticamente?",
+            "answer": "Porque um contrato só em documento deixa de refletir a realidade rapidamente; a verificação no CI do produtor e na ingestão garante que a promessa seja cumprida a cada mudança."
+          },
+          "illustration": {
+            "caption": "Figura 4.1 — O contrato de dados fica entre produtor e consumidores e explicita o que é prometido.",
+            "svg": "<svg viewBox=\"0 0 640 210\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\"><rect x=\"20\" y=\"60\" width=\"150\" height=\"90\" rx=\"8\" fill=\"#dcfce7\" stroke=\"#15803d\" stroke-width=\"1.5\"/><text x=\"95\" y=\"93.66666666666667\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#14532d\">Produtor</text><text x=\"95\" y=\"108.66666666666667\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"400\" fill=\"#14532d\">time do app de</text><text x=\"95\" y=\"123.66666666666667\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"400\" fill=\"#14532d\">pedidos</text><line x1=\"172\" y1=\"105\" x2=\"221\" y2=\"105\" stroke=\"#9a4a24\" stroke-width=\"1.8\"/><polygon points=\"228,105 221,101 221,109\" fill=\"#9a4a24\"/><rect x=\"230\" y=\"20\" width=\"180\" height=\"170\" rx=\"8\" fill=\"#faefd9\" stroke=\"#a46313\" stroke-width=\"1.5\"/><text x=\"320\" y=\"71.16666666666667\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#78350f\">Contrato de Dados</text><text x=\"320\" y=\"86.16666666666667\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"400\" fill=\"#78350f\">schema e tipos</text><text x=\"320\" y=\"101.16666666666667\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"400\" fill=\"#78350f\">significado de cada campo</text><text x=\"320\" y=\"116.16666666666667\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"400\" fill=\"#78350f\">regras de qualidade</text><text x=\"320\" y=\"131.16666666666669\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"400\" fill=\"#78350f\">SLA de entrega</text><text x=\"320\" y=\"146.16666666666669\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"400\" fill=\"#78350f\">dono e versão</text><line x1=\"412\" y1=\"105\" x2=\"461\" y2=\"105\" stroke=\"#9a4a24\" stroke-width=\"1.8\"/><polygon points=\"468,105 461,101 461,109\" fill=\"#9a4a24\"/><rect x=\"470\" y=\"60\" width=\"150\" height=\"90\" rx=\"8\" fill=\"#e0eaff\" stroke=\"#1d4ed8\" stroke-width=\"1.5\"/><text x=\"545\" y=\"101.16666666666667\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#1e3a8a\">Consumidores</text><text x=\"545\" y=\"116.16666666666667\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"400\" fill=\"#1e3a8a\">BI, ML, finanças</text><text x=\"200\" y=\"95\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"400\" fill=\"#9a4a24\">publica</text><text x=\"440\" y=\"95\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"400\" fill=\"#9a4a24\">confia</text></svg>"
+          },
+          "concepts": [
+            "Data Contracts",
+            "Dono do Dado"
+          ]
+        },
+        {
+          "id": "dq-4-2",
+          "heading": "Evolução de schema sem quebrar ninguém",
+          "essence": "Dados mudam, e contratos precisam evoluir. A pergunta é como mudar sem quebrar consumidores. A **Evolução de Schema** classifica cada mudança pelo efeito em quem já consome o dado.\n\nMudanças **compatíveis** costumam ser seguras:\n\n- adicionar um campo opcional, com valor padrão;\n- adicionar um novo valor a uma lista, desde que os consumidores tratem valores desconhecidos.\n\nMudanças **incompatíveis** quebram alguém:\n\n- remover ou renomear um campo;\n- mudar o tipo (texto para número) ou a unidade (reais para centavos);\n- mudar o significado de um campo mantendo o nome, que é a pior de todas porque nenhum teste de schema percebe.\n\nPara mudanças incompatíveis, o caminho seguro é o **Versionamento de Contrato**: publicar a nova versão em paralelo (por exemplo, um novo tópico ou tabela `v2`), dar prazo para os consumidores migrarem, acompanhar quem ainda lê a versão antiga e só então desativá-la.\n\nEm sistemas de eventos, um schema registry pode aplicar regras de compatibilidade automaticamente, recusando um schema novo que quebre os consumidores. Em warehouses, o mesmo efeito vem de comparar o schema proposto com o contrato publicado no CI antes do deploy.",
+          "eli5": {
+            "title": "A tomada nova",
+            "analogy": "Se a casa ganha uma tomada a mais, ninguém se importa: os aparelhos antigos continuam funcionando. Mas se você troca todas as tomadas por um formato novo, todos os aparelhos param. Para trocar, você instala as tomadas novas ao lado das velhas, espera todo mundo comprar adaptador e só depois retira as antigas."
+          },
+          "technicalExample": {
+            "title": "Classificando mudanças propostas",
+            "language": "text",
+            "codeOrCase": "Mudança proposta                                  | Classe        | Ação\n+ campo cupom_codigo (opcional, default null)     | compatível    | publicar v2.2.0\n+ status \"estornado\" na lista de status           | compatível*   | avisar consumidores antes\n- remover campo canal_venda                       | incompatível  | v3 em paralelo + migração\nvalor_centavos: integer -> decimal em reais       | incompatível  | novo campo valor_reais, depreciar o antigo\n\n* só é seguro se os consumidores tratam valores desconhecidos.",
+            "walkthrough": "A mudança de unidade é resolvida criando um campo novo com nome que deixa a unidade explícita, em vez de alterar o significado do antigo. Assim nenhum consumidor passa a ler reais achando que são centavos, um erro que nenhum teste de tipo detectaria."
+          },
+          "microCheck": {
+            "question": "Qual é o tipo de mudança de schema mais perigoso e por quê?",
+            "answer": "Mudar o significado ou a unidade de um campo mantendo o mesmo nome e tipo, porque nenhum teste de schema detecta e os consumidores passam a calcular errado em silêncio."
+          },
+          "illustration": {
+            "caption": "Figura 4.2 — Mudanças compatíveis seguem direto; incompatíveis exigem uma nova versão em paralelo.",
+            "svg": "<svg viewBox=\"0 0 640 200\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\"><rect x=\"20\" y=\"20\" width=\"290\" height=\"75\" rx=\"8\" fill=\"#dcfce7\" stroke=\"#15803d\" stroke-width=\"1.5\"/><text x=\"165\" y=\"46.166666666666664\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#14532d\">Compatível (segura)</text><text x=\"165\" y=\"61.166666666666664\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"400\" fill=\"#14532d\">adicionar campo opcional com default</text><text x=\"165\" y=\"76.16666666666666\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"400\" fill=\"#14532d\">adicionar novo valor documentado</text><rect x=\"330\" y=\"20\" width=\"290\" height=\"75\" rx=\"8\" fill=\"#fbe8e8\" stroke=\"#a53131\" stroke-width=\"1.5\"/><text x=\"475\" y=\"46.166666666666664\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#a53131\">Incompatível (quebra)</text><text x=\"475\" y=\"61.166666666666664\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"400\" fill=\"#a53131\">remover ou renomear campo</text><text x=\"475\" y=\"76.16666666666666\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"400\" fill=\"#a53131\">mudar tipo ou significado</text><rect x=\"330\" y=\"115\" width=\"290\" height=\"70\" rx=\"8\" fill=\"#faefd9\" stroke=\"#a46313\" stroke-width=\"1.5\"/><text x=\"475\" y=\"138.66666666666666\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#78350f\">Caminho seguro para quebrar</text><text x=\"475\" y=\"153.66666666666666\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"400\" fill=\"#78350f\">nova versão (v2) em paralelo,</text><text x=\"475\" y=\"168.66666666666666\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"400\" fill=\"#78350f\">migração e desativação da v1</text><line x1=\"475\" y1=\"97\" x2=\"475\" y2=\"106\" stroke=\"#9a4a24\" stroke-width=\"1.8\"/><polygon points=\"475,113 471,106 479,106\" fill=\"#9a4a24\"/><rect x=\"20\" y=\"115\" width=\"290\" height=\"70\" rx=\"8\" fill=\"#e0eaff\" stroke=\"#1d4ed8\" stroke-width=\"1.5\"/><text x=\"165\" y=\"138.66666666666666\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#1e3a8a\">Checagem automática no CI</text><text x=\"165\" y=\"153.66666666666666\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"400\" fill=\"#1e3a8a\">compara schema novo com o</text><text x=\"165\" y=\"168.66666666666666\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"400\" fill=\"#1e3a8a\">contrato publicado</text></svg>"
+          },
+          "concepts": [
+            "Evolução de Schema",
+            "Versionamento de Contrato"
+          ]
+        }
+      ],
+      "practice": {
+        "activeRecall": [
+          {
+            "id": "dq4-ar-1",
+            "prompt": "Quais elementos costumam compor um contrato de dados?",
+            "idealAnswer": "Schema (campos, tipos, obrigatoriedade), semântica (significado e unidades), regras de qualidade, SLA de entrega, dono responsável e versão."
+          },
+          {
+            "id": "dq4-ar-2",
+            "prompt": "Dê dois exemplos de mudança compatível e dois de mudança incompatível.",
+            "idealAnswer": "Compatíveis: adicionar campo opcional com default; adicionar novo valor documentado a uma lista (se os consumidores tratam desconhecidos). Incompatíveis: remover ou renomear campo; mudar tipo, unidade ou significado de um campo."
+          }
+        ],
+        "elaboration": [
+          {
+            "id": "dq4-el-1",
+            "whyQuestion": "Por que contratos de dados mudam a responsabilidade pela qualidade?",
+            "feynmanPrompt": "Explique com a analogia da padaria e da lanchonete.",
+            "modelAnswer": "Sem contrato, o time de dados descobre o problema depois e corre atrás. Com contrato, o produtor promete o formato, o significado e a qualidade antes de publicar e é avisado automaticamente se quebrar a promessa, como a padaria que precisa avisar antes de mudar a receita."
+          }
+        ],
+        "interleavedQuiz": [
+          {
+            "id": "dq4-q-1",
+            "question": "O time de pagamentos quer trocar `valor` de centavos para reais. Qual é a abordagem mais segura?",
+            "options": [
+              "Trocar o valor e avisar no chat da empresa",
+              "Criar um campo novo `valor_reais`, manter o antigo e depreciá-lo com prazo",
+              "Trocar o tipo para decimal no mesmo campo, porque os testes de schema vão avisar",
+              "Dividir por 100 no dashboard"
+            ],
+            "correctIndex": 1,
+            "explanation": "Mudar a unidade do mesmo campo é uma quebra silenciosa. Um campo novo com a unidade no nome, com período de convivência, permite migração segura."
+          },
+          {
+            "id": "dq4-q-2",
+            "question": "Um contrato promete `atraso_maximo: 15m`. Qual SLI mede o cumprimento dessa promessa? (revisa o Cap. 2)",
+            "options": [
+              "Taxa de nulos em pedido_id",
+              "Quantidade de valores distintos em status",
+              "Tempo entre agora e o evento mais recente carregado (frescor)",
+              "Soma do valor reconciliada com o ERP"
+            ],
+            "correctIndex": 2,
+            "explanation": "Atraso máximo é uma promessa de atualidade; o SLI correspondente é o frescor, medido como agora menos o carregamento mais recente (Cap. 2).",
+            "reviewsPreviousChapter": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "dq-cap-5",
+      "order": 5,
+      "phase": "Aplicação",
+      "title": "Observabilidade e Detecção de Anomalias",
+      "objective": "Monitorar os cinco pilares da observabilidade de dados, detectar anomalias considerando sazonalidade e usar a linhagem para medir impacto e encontrar a causa raiz.",
+      "estimatedMinutes": 15,
+      "prerequisites": [
+        "dq-cap-4"
+      ],
+      "sections": [
+        {
+          "id": "dq-5-1",
+          "heading": "Testes pegam o previsto; observabilidade pega o imprevisto",
+          "essence": "Testes de dados verificam regras que alguém escreveu. O problema é que muitos incidentes são de um tipo que ninguém previu. **Observabilidade de Dados** é a capacidade de entender a saúde dos dados monitorando sinais gerais, sem precisar escrever uma regra para cada falha possível.\n\nUm modelo muito usado organiza esses sinais em cinco pilares:\n\n1. **frescor**: a tabela foi atualizada quando deveria?\n2. **volume**: a quantidade de linhas está dentro do esperado?\n3. **schema**: colunas foram adicionadas, removidas ou mudaram de tipo?\n4. **distribuição**: os valores mudaram de comportamento (taxa de nulos, média, categorias novas)?\n5. **linhagem**: de onde o dado vem e quem depende dele?\n\nOs quatro primeiros são métricas coletadas automaticamente a partir dos metadados e de consultas leves; o quinto dá contexto para agir.\n\nA combinação ideal é: testes explícitos para as regras de negócio que você conhece e são críticas, mais observabilidade ampla para pegar o resto. Um sinal de que você depende demais só de testes é quando os incidentes são descobertos por usuários reclamando de um número estranho, e não pelo seu monitoramento.",
+          "eli5": {
+            "title": "O painel do carro",
+            "analogy": "Você não tem um teste para cada peça do carro, mas o painel mostra combustível, temperatura, óleo e velocidade o tempo todo. Se a temperatura sobe sem motivo, você para antes do motor fundir, mesmo sem saber ainda qual peça quebrou. Observabilidade é o painel do dado."
+          },
+          "technicalExample": {
+            "title": "Monitor de frescor e volume a partir de metadados",
+            "language": "sql",
+            "codeOrCase": "SELECT\n  tabela,\n  EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - ultima_carga)) / 60 AS minutos_sem_carga,\n  linhas_hoje,\n  linhas_media_28d,\n  linhas_hoje * 1.0 / NULLIF(linhas_media_28d, 0)          AS razao_volume\nFROM monitor_tabelas\nWHERE criticidade = 'alta'\nORDER BY minutos_sem_carga DESC;",
+            "walkthrough": "`monitor_tabelas` é uma tabela que o seu coletor de metadados atualiza a cada carga. `minutos_sem_carga` cobre o pilar frescor e `razao_volume` o pilar volume: algo como 0,4 sugere carga parcial. `NULLIF` evita divisão por zero em tabelas novas. A sintaxe de `EXTRACT(EPOCH ...)` é do PostgreSQL; outros bancos têm funções equivalentes."
+          },
+          "microCheck": {
+            "question": "Qual a diferença de papel entre testes de dados e observabilidade?",
+            "answer": "Testes verificam regras conhecidas e escritas explicitamente; observabilidade monitora sinais gerais (frescor, volume, schema, distribuição) para detectar problemas que ninguém previu."
+          },
+          "illustration": {
+            "caption": "Figura 5.1 — Os cinco pilares da observabilidade de dados.",
+            "svg": "<svg viewBox=\"0 0 640 210\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\"><rect x=\"20\" y=\"20\" width=\"600\" height=\"40\" rx=\"8\" fill=\"#9a4a24\"/><text x=\"320\" y=\"45\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#ffffff\">Observabilidade de dados: saber que algo quebrou antes do consumidor</text><rect x=\"20\" y=\"75\" width=\"110\" height=\"90\" rx=\"8\" fill=\"#e0eaff\" stroke=\"#1d4ed8\" stroke-width=\"1.5\"/><text x=\"75\" y=\"116\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#1e3a8a\">Frescor</text><text x=\"75\" y=\"132\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"400\" fill=\"#1e3a8a\">chegou quando?</text><rect x=\"142\" y=\"75\" width=\"110\" height=\"90\" rx=\"8\" fill=\"#faefd9\" stroke=\"#a46313\" stroke-width=\"1.5\"/><text x=\"197\" y=\"116\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#78350f\">Volume</text><text x=\"197\" y=\"132\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"400\" fill=\"#78350f\">chegou tudo?</text><rect x=\"264\" y=\"75\" width=\"110\" height=\"90\" rx=\"8\" fill=\"#e0eaff\" stroke=\"#1d4ed8\" stroke-width=\"1.5\"/><text x=\"319\" y=\"116\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#1e3a8a\">Schema</text><text x=\"319\" y=\"132\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"400\" fill=\"#1e3a8a\">mudou a forma?</text><rect x=\"386\" y=\"75\" width=\"110\" height=\"90\" rx=\"8\" fill=\"#faefd9\" stroke=\"#a46313\" stroke-width=\"1.5\"/><text x=\"441\" y=\"116\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#78350f\">Distribuição</text><text x=\"441\" y=\"132\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"400\" fill=\"#78350f\">valores normais?</text><rect x=\"508\" y=\"75\" width=\"110\" height=\"90\" rx=\"8\" fill=\"#e0eaff\" stroke=\"#1d4ed8\" stroke-width=\"1.5\"/><text x=\"563\" y=\"116\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#1e3a8a\">Linhagem</text><text x=\"563\" y=\"132\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"400\" fill=\"#1e3a8a\">quem depende?</text><text x=\"320\" y=\"195\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"400\" fill=\"#24211d\">Testes verificam o que você previu; observabilidade monitora o que você não previu.</text></svg>"
+          },
+          "concepts": [
+            "Observabilidade de Dados"
+          ]
+        },
+        {
+          "id": "dq-5-2",
+          "heading": "Detecção de anomalias com estatística simples",
+          "essence": "Não é preciso machine learning sofisticado para começar a detectar anomalias. A maioria dos casos é bem resolvida com estatística básica aplicada com cuidado.\n\nO ponto de partida é o **Z-Score**: quantos desvios-padrão o valor de hoje está distante da média histórica, `z = (valor - média) / desvio`. Valores com `|z|` acima de 3 são raros numa distribuição aproximadamente normal e merecem atenção.\n\nTrês ajustes tornam isso confiável em produção:\n\n- **Sazonalidade**: compare cada ponto com pontos equivalentes (mesma hora, mesmo dia da semana). Volume de domingo comparado com a média geral gera alerta falso toda semana.\n- **robustez**: médias e desvios são puxados por outliers do próprio histórico; mediana e desvio absoluto mediano (MAD) resistem melhor a dias anômalos passados.\n- **métricas de distribuição**, não só de volume: taxa de nulos por coluna, proporção de cada categoria, média de valores. Uma coluna que passa de 1% para 30% de nulos é anomalia mesmo com volume normal.\n\n**Detecção de Anomalias** nunca diz o que está errado, só que algo mudou. Datas como Black Friday mudam o comportamento de propósito; por isso é útil permitir marcar eventos esperados e excluí-los do histórico.",
+          "eli5": {
+            "title": "A temperatura do bebê",
+            "analogy": "Um bebê normalmente fica perto de 36,5 °C. Se marca 36,8, tudo bem; se marca 39, algo está diferente do normal dele. O termômetro não diz qual é a doença, só avisa que é hora de investigar. E à tarde é normal estar um pouco mais quente que de manhã: compare com o mesmo horário."
+          },
+          "technicalExample": {
+            "title": "Z-score sazonal e robusto em Python",
+            "language": "python",
+            "codeOrCase": "import statistics\n\n# volume das últimas 6 segundas-feiras (comparação sazonal)\nsegundas = [52_100, 50_800, 53_300, 51_900, 88_000, 52_600]  # 88 mil = feriado\nhoje = 31_200\n\nmediana = statistics.median(segundas)\nmad = statistics.median([abs(x - mediana) for x in segundas])\nz_robusto = 0.6745 * (hoje - mediana) / mad\n\nif abs(z_robusto) > 3.5:\n    print(f\"ANOMALIA: z robusto = {z_robusto:.1f}\")",
+            "walkthrough": "Comparar só com segundas-feiras trata a sazonalidade semanal. Mediana e MAD ignoram o feriado de 88 mil que inflaria média e desvio. O fator 0,6745 torna o resultado comparável a um z-score comum, e 3,5 é um corte usual para essa versão robusta. Com mediana ≈ 52,4 mil e MAD = 700, hoje fica muito abaixo e dispara o alerta."
+          },
+          "microCheck": {
+            "question": "Por que usar mediana e MAD em vez de média e desvio-padrão no histórico?",
+            "answer": "Porque média e desvio são distorcidos por outliers passados (feriados, incidentes antigos), enquanto mediana e MAD são robustos a eles e produzem limites mais confiáveis."
+          },
+          "concepts": [
+            "Detecção de Anomalias",
+            "Z-Score",
+            "Sazonalidade"
+          ]
+        },
+        {
+          "id": "dq-5-3",
+          "heading": "Linhagem: impacto para frente, causa raiz para trás",
+          "essence": "**Linhagem de Dados** é o mapa de dependências: de quais fontes cada tabela é derivada e quais tabelas, dashboards e modelos consomem cada uma. Ela é útil em duas direções.\n\nPara frente, ela permite **Análise de Impacto**: quando uma tabela de origem quebra, a linhagem mostra exatamente quais produtos são afetados e quais donos avisar. Em vez de um comunicado genérico, você diz \"o dashboard do CFO e o modelo de churn estão com dados de ontem; os demais estão ok\".\n\nPara trás, ela acelera a busca da **causa raiz**: quando um número estranho aparece num dashboard, você sobe pela linhagem verificando a saúde de cada etapa até achar a primeira onde o problema aparece.\n\nA linhagem pode ser obtida de três jeitos, em ordem de confiabilidade crescente:\n\n- documentação manual (desatualiza rápido);\n- declarada pelas ferramentas de transformação (dbt, por exemplo, sabe as dependências entre modelos);\n- extraída automaticamente dos logs de consultas do warehouse, o que cobre também o que foi feito fora das ferramentas.\n\nLinhagem em nível de coluna é ainda mais útil: ela diz que só quem usa a coluna `desconto` foi afetado, e não todos os consumidores da tabela.",
+          "eli5": {
+            "title": "A árvore genealógica do dado",
+            "analogy": "Se descobrem uma doença genética na família, a árvore genealógica mostra para baixo quais netos precisam fazer exame, e para cima de qual bisavô a característica veio. A linhagem é a árvore da família de cada dado."
+          },
+          "technicalExample": {
+            "title": "Encontrando o impacto com uma consulta recursiva",
+            "language": "sql",
+            "codeOrCase": "WITH RECURSIVE impacto AS (\n  SELECT destino AS ativo, 1 AS nivel\n  FROM linhagem WHERE origem = 'raw.pedidos'\n  UNION ALL\n  SELECT l.destino, i.nivel + 1\n  FROM linhagem l JOIN impacto i ON l.origem = i.ativo\n  WHERE i.nivel < 10\n)\nSELECT ativo, MIN(nivel) AS distancia\nFROM impacto\nGROUP BY ativo\nORDER BY distancia;",
+            "walkthrough": "A tabela `linhagem` guarda arestas origem → destino. A CTE recursiva parte de `raw.pedidos` e segue as arestas, listando cada ativo afetado e a que distância está. O limite `nivel < 10` evita laço infinito se houver um ciclo. Invertendo origem e destino, a mesma consulta sobe em busca da causa raiz."
+          },
+          "microCheck": {
+            "question": "Em que sentido a linhagem é percorrida para encontrar a causa raiz de um número estranho num dashboard?",
+            "answer": "Para trás (rio acima): do dashboard em direção às fontes, verificando cada etapa até encontrar a primeira em que o problema aparece."
+          },
+          "illustration": {
+            "caption": "Figura 5.3 — Análise de impacto: a linhagem mostra todos os ativos alcançados por um problema na origem.",
+            "svg": "<svg viewBox=\"0 0 640 210\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\"><rect x=\"20\" y=\"75\" width=\"130\" height=\"60\" rx=\"8\" fill=\"#fbe8e8\" stroke=\"#a53131\" stroke-width=\"1.5\"/><text x=\"85\" y=\"101.16666666666667\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#a53131\">raw.pedidos</text><text x=\"85\" y=\"116.16666666666667\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"400\" fill=\"#a53131\">schema mudou</text><line x1=\"152\" y1=\"105\" x2=\"191\" y2=\"105\" stroke=\"#a53131\" stroke-width=\"1.8\"/><polygon points=\"198,105 191,101 191,109\" fill=\"#a53131\"/><rect x=\"200\" y=\"75\" width=\"130\" height=\"60\" rx=\"8\" fill=\"#fbe8e8\" stroke=\"#a53131\" stroke-width=\"1.5\"/><text x=\"265\" y=\"101.16666666666667\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#a53131\">stg_pedidos</text><text x=\"265\" y=\"116.16666666666667\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"400\" fill=\"#a53131\">afetada</text><line x1=\"332\" y1=\"90\" x2=\"371\" y2=\"90\" stroke=\"#a53131\" stroke-width=\"1.8\"/><polygon points=\"378,90 371,86 371,94\" fill=\"#a53131\"/><line x1=\"332\" y1=\"145\" x2=\"371\" y2=\"145\" stroke=\"#a53131\" stroke-width=\"1.8\"/><polygon points=\"378,145 371,141 371,149\" fill=\"#a53131\"/><rect x=\"380\" y=\"40\" width=\"120\" height=\"55\" rx=\"8\" fill=\"#fbe8e8\" stroke=\"#a53131\" stroke-width=\"1.5\"/><text x=\"440\" y=\"63.666666666666664\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#a53131\">fct_vendas</text><text x=\"440\" y=\"78.66666666666666\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"400\" fill=\"#a53131\">afetada</text><rect x=\"380\" y=\"120\" width=\"120\" height=\"55\" rx=\"8\" fill=\"#fbe8e8\" stroke=\"#a53131\" stroke-width=\"1.5\"/><text x=\"440\" y=\"143.66666666666666\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#a53131\">ml_churn</text><text x=\"440\" y=\"158.66666666666666\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"400\" fill=\"#a53131\">afetada</text><line x1=\"502\" y1=\"67\" x2=\"521\" y2=\"67\" stroke=\"#a53131\" stroke-width=\"1.8\"/><polygon points=\"528,67 521,63 521,71\" fill=\"#a53131\"/><line x1=\"502\" y1=\"147\" x2=\"521\" y2=\"147\" stroke=\"#a53131\" stroke-width=\"1.8\"/><polygon points=\"528,147 521,143 521,151\" fill=\"#a53131\"/><rect x=\"530\" y=\"40\" width=\"90\" height=\"55\" rx=\"8\" fill=\"#faefd9\" stroke=\"#a46313\" stroke-width=\"1.5\"/><text x=\"575\" y=\"63.666666666666664\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#78350f\">Dashboard</text><text x=\"575\" y=\"78.66666666666666\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"400\" fill=\"#78350f\">CFO</text><rect x=\"530\" y=\"120\" width=\"90\" height=\"55\" rx=\"8\" fill=\"#faefd9\" stroke=\"#a46313\" stroke-width=\"1.5\"/><text x=\"575\" y=\"143.66666666666666\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#78350f\">Campanha</text><text x=\"575\" y=\"158.66666666666666\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"400\" fill=\"#78350f\">retenção</text><text x=\"320\" y=\"22\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#24211d\">Análise de impacto: a linhagem mostra tudo que um problema alcança</text><text x=\"320\" y=\"200\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"400\" fill=\"#24211d\">E, no sentido inverso, ajuda a achar a causa raiz de um número estranho.</text></svg>"
+          },
+          "concepts": [
+            "Linhagem de Dados",
+            "Análise de Impacto"
+          ]
+        }
+      ],
+      "practice": {
+        "activeRecall": [
+          {
+            "id": "dq5-ar-1",
+            "prompt": "Quais são os cinco pilares da observabilidade de dados?",
+            "idealAnswer": "Frescor, volume, schema, distribuição e linhagem."
+          },
+          {
+            "id": "dq5-ar-2",
+            "prompt": "Cite dois ajustes que tornam a detecção de anomalias por z-score confiável em produção.",
+            "idealAnswer": "Comparar com períodos equivalentes para tratar sazonalidade e usar estatísticas robustas (mediana e MAD) para que outliers do histórico não distorçam os limites. Também: monitorar métricas de distribuição e excluir eventos esperados."
+          },
+          {
+            "id": "dq5-ar-3",
+            "prompt": "Para que serve a linhagem de dados em cada uma das duas direções?",
+            "idealAnswer": "Para frente, análise de impacto (quem é afetado por um problema numa fonte). Para trás, busca da causa raiz (de onde vem um número estranho)."
+          }
+        ],
+        "elaboration": [
+          {
+            "id": "dq5-el-1",
+            "whyQuestion": "Por que testes de dados sozinhos não bastam, mesmo com boa cobertura?",
+            "feynmanPrompt": "Explique usando a analogia do painel do carro.",
+            "modelAnswer": "Porque testes só verificam o que alguém previu e escreveu. Falhas novas, como uma categoria inesperada ou uma queda de volume sem regra definida, passam despercebidas. A observabilidade monitora sinais gerais, como o painel do carro, e avisa que algo mudou mesmo sem saber de antemão qual peça quebrou."
+          }
+        ],
+        "interleavedQuiz": [
+          {
+            "id": "dq5-q-1",
+            "question": "A coluna `desconto` passou de 2% para 35% de nulos, com volume e schema normais. Qual pilar detecta isso?",
+            "options": [
+              "Frescor",
+              "Distribuição",
+              "Linhagem",
+              "Volume"
+            ],
+            "correctIndex": 1,
+            "explanation": "A quantidade de linhas e a estrutura estão normais; o que mudou foi o comportamento dos valores, monitorado pelo pilar distribuição."
+          },
+          {
+            "id": "dq5-q-2",
+            "question": "Um incidente afetou a tabela `raw.pedidos`. Qual é a melhor forma de comunicar? (revisa o Cap. 4)",
+            "options": [
+              "Avisar a empresa inteira que \"os dados estão errados\"",
+              "Não avisar ninguém até corrigir",
+              "Usar a linhagem para listar os ativos afetados e avisar seus donos, conforme registrado nos contratos",
+              "Apagar a tabela para ninguém usar"
+            ],
+            "correctIndex": 2,
+            "explanation": "A análise de impacto pela linhagem identifica exatamente quem é afetado, e os donos registrados nos contratos (Cap. 4) dizem quem avisar.",
+            "reviewsPreviousChapter": true
+          },
+          {
+            "id": "dq5-q-3",
+            "question": "Todo domingo um alerta de volume baixo dispara e é ignorado. Qual é a correção certa? (revisa o Cap. 2)",
+            "options": [
+              "Desligar o monitor de volume",
+              "Aumentar o corte para 10 desvios",
+              "Silenciar alertas aos domingos",
+              "Comparar o volume de domingo com domingos anteriores"
+            ],
+            "correctIndex": 3,
+            "explanation": "O alerta é falso por ignorar a sazonalidade. Comparar com dias equivalentes resolve a causa e combate a fadiga de alertas (Cap. 2) sem perder a detecção real.",
+            "reviewsPreviousChapter": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "dq-cap-6",
+      "order": 6,
+      "phase": "Domínio",
+      "title": "SLOs, Incidentes e Cultura de Qualidade",
+      "objective": "Definir SLOs de dados com orçamento de erro, conduzir um incidente de dados do alerta ao post-mortem e estruturar responsabilidades para a qualidade se sustentar.",
+      "estimatedMinutes": 11,
+      "prerequisites": [
+        "dq-cap-5"
+      ],
+      "sections": [
+        {
+          "id": "dq-6-1",
+          "heading": "SLOs de dados e orçamento de erro",
+          "essence": "Com SLIs medidos (capítulo 2) e contratos publicados (capítulo 4), o próximo passo é definir metas. A disciplina de confiabilidade de software traz três termos úteis:\n\n- SLI: a métrica medida, como \"% das cargas horárias entregues no prazo\";\n- **SLO de Dados**: a meta interna para esse indicador, como \"99% das cargas no prazo em 30 dias\";\n- SLA: a promessa externa, com consequência se descumprida. É mais frouxa que o SLO para dar margem.\n\nO SLO nunca é 100%. Perfeição é cara e impede qualquer mudança. A diferença entre 100% e o SLO é o **Orçamento de Erro**: a quantidade de falha que você aceita no período. Com 99% em 30 dias e uma carga por hora (720 cargas), o orçamento é de cerca de 7 cargas atrasadas.\n\nO orçamento vira uma ferramenta de decisão objetiva:\n\n- se sobra orçamento, o time pode entregar novidades, migrar sistemas e correr riscos controlados;\n- se o orçamento acabou, a prioridade passa a ser confiabilidade: corrigir causas recorrentes antes de criar coisas novas.\n\nIsso substitui a discussão emocional (\"os dados vivem errados\") por números (\"gastamos 80% do orçamento nas duas primeiras semanas, por causa da integração X\").",
+          "eli5": {
+            "title": "A mesada dos atrasos",
+            "analogy": "Seus pais combinam: você pode chegar atrasado na escola no máximo 2 vezes por mês. Se ainda não atrasou, tudo bem dormir um pouco mais num dia. Se já gastou os 2 atrasos, precisa acordar cedo todos os dias até o mês acabar. O orçamento de erro é a mesada de atrasos do dado."
+          },
+          "technicalExample": {
+            "title": "Calculando SLO e consumo do orçamento",
+            "language": "sql",
+            "codeOrCase": "SELECT\n  COUNT(*)                                                    AS cargas,\n  AVG(CASE WHEN entregue_em <= prazo THEN 1.0 ELSE 0 END)     AS sli_no_prazo,\n  0.99                                                        AS slo,\n  SUM(CASE WHEN entregue_em > prazo THEN 1 ELSE 0 END)        AS falhas,\n  SUM(CASE WHEN entregue_em > prazo THEN 1 ELSE 0 END)\n    / (COUNT(*) * (1 - 0.99))                                 AS orcamento_consumido\nFROM cargas_fct_vendas\nWHERE dt >= CURRENT_DATE - 30;",
+            "walkthrough": "Com cargas horárias, 30 dias dão 720 cargas e o orçamento é 1% disso, ou 7,2 cargas atrasadas. `orcamento_consumido` acima de 1 significa SLO violado no período. Acompanhar esse número ao longo do mês mostra se o time está gastando o orçamento cedo demais."
+          },
+          "microCheck": {
+            "question": "Por que o SLO de um dado nunca deveria ser 100%?",
+            "answer": "Porque perfeição é muito cara e travaria qualquer mudança; o espaço entre 100% e o SLO é o orçamento de erro, que permite evoluir o sistema com risco controlado."
+          },
+          "illustration": {
+            "caption": "Figura 6.1 — De SLI a SLA, e o orçamento de erro como ferramenta de decisão.",
+            "svg": "<svg viewBox=\"0 0 640 210\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\"><rect x=\"20\" y=\"30\" width=\"180\" height=\"70\" rx=\"8\" fill=\"#e0eaff\" stroke=\"#1d4ed8\" stroke-width=\"1.5\"/><text x=\"110\" y=\"53.666666666666664\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#1e3a8a\">SLI</text><text x=\"110\" y=\"68.66666666666666\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"400\" fill=\"#1e3a8a\">métrica medida</text><text x=\"110\" y=\"83.66666666666666\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"400\" fill=\"#1e3a8a\">% cargas no prazo</text><line x1=\"202\" y1=\"65\" x2=\"221\" y2=\"65\" stroke=\"#9a4a24\" stroke-width=\"1.8\"/><polygon points=\"228,65 221,61 221,69\" fill=\"#9a4a24\"/><rect x=\"230\" y=\"30\" width=\"180\" height=\"70\" rx=\"8\" fill=\"#faefd9\" stroke=\"#a46313\" stroke-width=\"1.5\"/><text x=\"320\" y=\"53.666666666666664\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#78350f\">SLO</text><text x=\"320\" y=\"68.66666666666666\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"400\" fill=\"#78350f\">meta interna</text><text x=\"320\" y=\"83.66666666666666\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"400\" fill=\"#78350f\">≥ 99% em 30 dias</text><line x1=\"412\" y1=\"65\" x2=\"431\" y2=\"65\" stroke=\"#9a4a24\" stroke-width=\"1.8\"/><polygon points=\"438,65 431,61 431,69\" fill=\"#9a4a24\"/><rect x=\"440\" y=\"30\" width=\"180\" height=\"70\" rx=\"8\" fill=\"#dcfce7\" stroke=\"#15803d\" stroke-width=\"1.5\"/><text x=\"530\" y=\"53.666666666666664\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#14532d\">SLA</text><text x=\"530\" y=\"68.66666666666666\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"400\" fill=\"#14532d\">promessa externa</text><text x=\"530\" y=\"83.66666666666666\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"400\" fill=\"#14532d\">com consequência</text><rect x=\"130\" y=\"125\" width=\"380\" height=\"65\" rx=\"8\" fill=\"#fbe8e8\" stroke=\"#a53131\" stroke-width=\"1.5\"/><text x=\"320\" y=\"153.66666666666666\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#a53131\">Orçamento de erro = 1% de 720 cargas ≈ 7 atrasos</text><text x=\"320\" y=\"168.66666666666666\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"400\" fill=\"#a53131\">sobrou: entregar novidades · esgotou: priorizar confiabilidade</text><line x1=\"320\" y1=\"102\" x2=\"320\" y2=\"116\" stroke=\"#9a4a24\" stroke-width=\"1.8\"/><polygon points=\"320,123 316,116 324,116\" fill=\"#9a4a24\"/></svg>"
+          },
+          "concepts": [
+            "SLO de Dados",
+            "Orçamento de Erro"
+          ]
+        },
+        {
+          "id": "dq-6-2",
+          "heading": "Incidentes, post-mortem e donos: a qualidade que se sustenta",
+          "essence": "Ferramentas detectam problemas; pessoas e processos é que os resolvem. Um incidente de dados bem conduzido segue um ciclo de **Gestão de Incidentes**:\n\n1. **detectar**: idealmente pelo monitoramento, não pelo usuário;\n2. **triar**: qual a severidade e o impacto? A linhagem ajuda (capítulo 5);\n3. **comunicar**: avisar os consumidores afetados cedo, mesmo sem a causa, dizendo o que não usar;\n4. **mitigar**: parar o dano, por exemplo bloqueando a publicação ou voltando à última versão boa;\n5. **corrigir**: resolver a causa e reprocessar os dados afetados;\n6. **aprender**: escrever um **Post-mortem** sem buscar culpados, com linha do tempo, causa raiz e ações.\n\nO passo 6 é o que mais se pula e o que mais vale. Toda ação de um post-mortem deve gerar algo concreto: um novo teste, um monitor, uma cláusula no contrato.\n\nPor fim, qualidade precisa de **Dono do Dado**: um time responsável por cada conjunto crítico, com autoridade para mudar a origem. Quando \"todo mundo\" é responsável, ninguém é. Uma forma prática de começar é um catálogo simples listando, para cada tabela crítica, seu dono, seus consumidores, seu SLO e onde reportar problemas.",
+          "eli5": {
+            "title": "O vazamento na cozinha",
+            "analogy": "Quando o cano vaza, você primeiro fecha o registro (mitigar), avisa a família para não usar a pia (comunicar), chama o encanador (corrigir) e depois pensa por que vazou para que não aconteça de novo (aprender). E toda casa tem alguém que sabe onde fica o registro: esse é o dono."
+          },
+          "technicalExample": {
+            "title": "Modelo enxuto de post-mortem",
+            "language": "markdown",
+            "codeOrCase": "Incidente: fct_vendas com 40% menos linhas em 12/03\nSeveridade: alta (dashboard do CFO e previsão de demanda)\nLinha do tempo:\n  07:10 monitor de volume dispara (z robusto = -6,1)\n  07:25 consumidores avisados; publicação bloqueada\n  08:40 causa achada: integração do canal B mudou paginação\n  10:15 correção + reprocessamento concluído\nCausa raiz: mudança na API de origem sem aviso (sem contrato)\nAções:\n  - contrato de dados com o time do canal B (dono: Ana)\n  - teste de volume por canal, não só total (dono: Bruno)",
+            "walkthrough": "A linha do tempo mostra que o monitor detectou antes do usuário e que a mitigação (bloquear) veio antes da causa. A causa raiz aponta para um processo ausente (contrato), não para uma pessoa. Cada ação tem dono e vira uma defesa concreta, ligando os capítulos 2, 4 e 5."
+          },
+          "microCheck": {
+            "question": "Por que o post-mortem deve ser sem culpados?",
+            "answer": "Porque buscar culpados faz as pessoas esconderem informações; o foco em processos e sistemas revela a causa raiz real e gera defesas que evitam a repetição."
+          },
+          "illustration": {
+            "caption": "Figura 6.2 — Ciclo de incidente de dados: aprender fecha o ciclo e evita a repetição.",
+            "svg": "<svg viewBox=\"0 0 640 200\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\"><rect x=\"20\" y=\"60\" width=\"92\" height=\"60\" rx=\"8\" fill=\"#e0eaff\" stroke=\"#1d4ed8\" stroke-width=\"1.5\"/><text x=\"66\" y=\"94\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#1e3a8a\">Detectar</text><rect x=\"122\" y=\"60\" width=\"92\" height=\"60\" rx=\"8\" fill=\"#e0eaff\" stroke=\"#1d4ed8\" stroke-width=\"1.5\"/><text x=\"168\" y=\"94\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#1e3a8a\">Triar</text><rect x=\"224\" y=\"60\" width=\"92\" height=\"60\" rx=\"8\" fill=\"#e0eaff\" stroke=\"#1d4ed8\" stroke-width=\"1.5\"/><text x=\"270\" y=\"94\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#1e3a8a\">Comunicar</text><rect x=\"326\" y=\"60\" width=\"92\" height=\"60\" rx=\"8\" fill=\"#e0eaff\" stroke=\"#1d4ed8\" stroke-width=\"1.5\"/><text x=\"372\" y=\"94\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#1e3a8a\">Mitigar</text><rect x=\"428\" y=\"60\" width=\"92\" height=\"60\" rx=\"8\" fill=\"#e0eaff\" stroke=\"#1d4ed8\" stroke-width=\"1.5\"/><text x=\"474\" y=\"94\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#1e3a8a\">Corrigir</text><rect x=\"530\" y=\"60\" width=\"92\" height=\"60\" rx=\"8\" fill=\"#dcfce7\" stroke=\"#15803d\" stroke-width=\"1.5\"/><text x=\"576\" y=\"94\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#14532d\">Aprender</text><line x1=\"113\" y1=\"90\" x2=\"114\" y2=\"90\" stroke=\"#9a4a24\" stroke-width=\"1.8\"/><polygon points=\"121,90 114,86 114,94\" fill=\"#9a4a24\"/><line x1=\"215\" y1=\"90\" x2=\"216\" y2=\"90\" stroke=\"#9a4a24\" stroke-width=\"1.8\"/><polygon points=\"223,90 216,86 216,94\" fill=\"#9a4a24\"/><line x1=\"317\" y1=\"90\" x2=\"318\" y2=\"90\" stroke=\"#9a4a24\" stroke-width=\"1.8\"/><polygon points=\"325,90 318,86 318,94\" fill=\"#9a4a24\"/><line x1=\"419\" y1=\"90\" x2=\"420\" y2=\"90\" stroke=\"#9a4a24\" stroke-width=\"1.8\"/><polygon points=\"427,90 420,86 420,94\" fill=\"#9a4a24\"/><line x1=\"521\" y1=\"90\" x2=\"522\" y2=\"90\" stroke=\"#9a4a24\" stroke-width=\"1.8\"/><polygon points=\"529,90 522,86 522,94\" fill=\"#9a4a24\"/><text x=\"320\" y=\"40\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#24211d\">Ciclo de incidente de dados</text><text x=\"320\" y=\"150\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"400\" fill=\"#24211d\">Aprender = post-mortem sem culpados + novo teste ou monitor.</text><text x=\"320\" y=\"170\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"400\" fill=\"#a53131\">Sem esse passo, o mesmo incidente volta.</text></svg>"
+          },
+          "concepts": [
+            "Gestão de Incidentes",
+            "Post-mortem",
+            "Dono do Dado"
+          ]
+        }
+      ],
+      "practice": {
+        "activeRecall": [
+          {
+            "id": "dq6-ar-1",
+            "prompt": "Diferencie SLI, SLO e SLA, com um exemplo de cada para um dado.",
+            "idealAnswer": "SLI é a métrica medida (% das cargas horárias entregues no prazo). SLO é a meta interna (99% em 30 dias). SLA é a promessa externa com consequência, geralmente mais frouxa (97% em 30 dias, senão crédito ao cliente)."
+          },
+          {
+            "id": "dq6-ar-2",
+            "prompt": "Quais são as seis etapas do ciclo de um incidente de dados?",
+            "idealAnswer": "Detectar, triar, comunicar, mitigar, corrigir e aprender (post-mortem sem culpados que gera novas defesas)."
+          },
+          {
+            "id": "dq6-ar-3",
+            "prompt": "O que o orçamento de erro permite decidir?",
+            "idealAnswer": "Se o time pode priorizar novidades e mudanças arriscadas (há orçamento sobrando) ou deve priorizar confiabilidade e correções de causas recorrentes (orçamento esgotado)."
+          }
+        ],
+        "elaboration": [
+          {
+            "id": "dq6-el-1",
+            "whyQuestion": "Por que comunicar os consumidores antes de saber a causa de um incidente?",
+            "feynmanPrompt": "Explique pensando no que acontece com as decisões tomadas durante o incidente.",
+            "modelAnswer": "Porque enquanto o problema não é comunicado, pessoas continuam tomando decisões com dados errados, e o dano cresce. Avisar cedo o que não usar limita o impacto; a causa pode ser investigada em paralelo."
+          },
+          {
+            "id": "dq6-el-2",
+            "whyQuestion": "Por que qualidade de dados sem donos definidos tende a degradar com o tempo?",
+            "feynmanPrompt": "Explique como se fosse para um colega novo na empresa.",
+            "modelAnswer": "Porque quando todos são responsáveis, ninguém prioriza. Sem um dono com autoridade sobre a origem, os alertas não são tratados, os contratos não são mantidos e as correções ficam sempre no consumidor, que só consegue remendar o sintoma."
+          }
+        ],
+        "interleavedQuiz": [
+          {
+            "id": "dq6-q-1",
+            "question": "O time já gastou todo o orçamento de erro do mês na segunda semana. O que o orçamento indica?",
+            "options": [
+              "Priorizar a correção das causas recorrentes antes de novas entregas",
+              "Aumentar o SLO para 100% para forçar melhoria",
+              "Ignorar até o mês virar",
+              "Entregar mais funcionalidades para compensar"
+            ],
+            "correctIndex": 0,
+            "explanation": "Orçamento esgotado sinaliza que a confiabilidade está abaixo da meta, então a prioridade passa a ser reduzir as falhas. Subir o SLO para 100% só tornaria a meta impossível."
+          },
+          {
+            "id": "dq6-q-2",
+            "question": "No post-mortem, a causa raiz foi \"uma API de origem mudou sem aviso\". Qual ação ataca melhor essa causa? (revisa o Cap. 4)",
+            "options": [
+              "Pedir mais atenção ao time de dados",
+              "Rodar o pipeline duas vezes por dia",
+              "Estabelecer um contrato de dados verificado no CI do produtor",
+              "Remover a integração"
+            ],
+            "correctIndex": 2,
+            "explanation": "A causa foi a ausência de um acordo verificável entre produtor e consumidor. Um contrato checado automaticamente (Cap. 4) impede que a mudança chegue sem aviso.",
+            "reviewsPreviousChapter": true
+          },
+          {
+            "id": "dq6-q-3",
+            "question": "Durante a triagem, como saber rapidamente quais dashboards foram afetados? (revisa o Cap. 5)",
+            "options": [
+              "Perguntar no chat geral da empresa",
+              "Consultar a linhagem a partir da tabela com problema (análise de impacto)",
+              "Esperar os usuários reclamarem",
+              "Verificar o profiling da tabela"
+            ],
+            "correctIndex": 1,
+            "explanation": "A linhagem, percorrida para frente, lista todos os ativos que dependem da tabela afetada (Cap. 5).",
+            "reviewsPreviousChapter": true
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,151 @@
+{
+  "nodes": [
+    {
+      "id": "header-data-quality",
+      "type": "text",
+      "x": 0,
+      "y": -150,
+      "width": 680,
+      "height": 110,
+      "color": "2",
+      "text": "# Qualidade de Dados a Fundo: Da Métrica ao Contrato\nDo que é dado \"bom\" até testes no pipeline, contratos, observabilidade, SLOs e gestão de incidentes: um roadmap prático para dados confiáveis em produção."
+    },
+    {
+      "id": "phase-Fundamentos",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "width": 300,
+      "height": 54,
+      "color": "5",
+      "text": "### Fundamentos"
+    },
+    {
+      "id": "dq-cap-1",
+      "type": "file",
+      "file": "Livros/data-quality/Capítulos/Cap 01 - O Que É Qualidade de Dados (de Verdade).md",
+      "x": 0,
+      "y": 80,
+      "width": 300,
+      "height": 150,
+      "color": "1"
+    },
+    {
+      "id": "phase-Mecanismos",
+      "type": "text",
+      "x": 360,
+      "y": 0,
+      "width": 300,
+      "height": 54,
+      "color": "5",
+      "text": "### Mecanismos"
+    },
+    {
+      "id": "dq-cap-2",
+      "type": "file",
+      "file": "Livros/data-quality/Capítulos/Cap 02 - Profiling, Métricas e Limiares.md",
+      "x": 360,
+      "y": 80,
+      "width": 300,
+      "height": 150,
+      "color": "1"
+    },
+    {
+      "id": "dq-cap-3",
+      "type": "file",
+      "file": "Livros/data-quality/Capítulos/Cap 03 - Testes de Dados no Pipeline.md",
+      "x": 360,
+      "y": 280,
+      "width": 300,
+      "height": 150,
+      "color": "1"
+    },
+    {
+      "id": "phase-Aplicação",
+      "type": "text",
+      "x": 720,
+      "y": 0,
+      "width": 300,
+      "height": 54,
+      "color": "5",
+      "text": "### Aplicação"
+    },
+    {
+      "id": "dq-cap-4",
+      "type": "file",
+      "file": "Livros/data-quality/Capítulos/Cap 04 - Contratos de Dados e Prevenção na Origem.md",
+      "x": 720,
+      "y": 80,
+      "width": 300,
+      "height": 150,
+      "color": "1"
+    },
+    {
+      "id": "dq-cap-5",
+      "type": "file",
+      "file": "Livros/data-quality/Capítulos/Cap 05 - Observabilidade e Detecção de Anomalias.md",
+      "x": 720,
+      "y": 280,
+      "width": 300,
+      "height": 150,
+      "color": "1"
+    },
+    {
+      "id": "phase-Domínio",
+      "type": "text",
+      "x": 1080,
+      "y": 0,
+      "width": 300,
+      "height": 54,
+      "color": "5",
+      "text": "### Domínio"
+    },
+    {
+      "id": "dq-cap-6",
+      "type": "file",
+      "file": "Livros/data-quality/Capítulos/Cap 06 - SLOs, Incidentes e Cultura de Qualidade.md",
+      "x": 1080,
+      "y": 80,
+      "width": 300,
+      "height": 150,
+      "color": "1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-dq-cap-1-dq-cap-2",
+      "fromNode": "dq-cap-1",
+      "fromSide": "right",
+      "toNode": "dq-cap-2",
+      "toSide": "left"
+    },
+    {
+      "id": "edge-dq-cap-2-dq-cap-3",
+      "fromNode": "dq-cap-2",
+      "fromSide": "right",
+      "toNode": "dq-cap-3",
+      "toSide": "left"
+    },
+    {
+      "id": "edge-dq-cap-3-dq-cap-4",
+      "fromNode": "dq-cap-3",
+      "fromSide": "right",
+      "toNode": "dq-cap-4",
+      "toSide": "left"
+    },
+    {
+      "id": "edge-dq-cap-4-dq-cap-5",
+      "fromNode": "dq-cap-4",
+      "fromSide": "right",
+      "toNode": "dq-cap-5",
+      "toSide": "left"
+    },
+    {
+      "id": "edge-dq-cap-5-dq-cap-6",
+      "fromNode": "dq-cap-5",
+      "fromSide": "right",
+      "toNode": "dq-cap-6",
+      "toSide": "left"
+    }
+  ]
+}
