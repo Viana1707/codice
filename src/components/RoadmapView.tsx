@@ -131,6 +131,14 @@ export const RoadmapView: React.FC<RoadmapViewProps> = ({
                   const sectionsDone = chProg?.completedSectionIds.length ?? 0;
                   const totalSections = chapter.sections.length;
                   const practiceDone = Boolean(chProg?.practiceCompleted);
+                  const firstUnread = chapter.sections.findIndex(
+                    (sec) => !chProg?.completedSectionIds.includes(sec.id)
+                  );
+                  const resumeIndex = Math.min(
+                    chProg?.lastSectionIndex ?? (firstUnread >= 0 ? firstUnread : 0),
+                    totalSections - 1
+                  );
+                  const canResume = !practiceDone && (sectionsDone > 0 || resumeIndex > 0);
 
                   return (
                     <article
@@ -198,10 +206,10 @@ export const RoadmapView: React.FC<RoadmapViewProps> = ({
                       <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
                         <button
                           className="btn btn-primary"
-                          onClick={() => onStartChapter(chapter.id, 0)}
+                          onClick={() => onStartChapter(chapter.id, canResume ? resumeIndex : 0)}
                         >
                           <BookOpen size={15} />
-                          {sectionsDone > 0 && !practiceDone ? 'Continuar leitura' : 'Ler capítulo'}
+                          {canResume ? `Continuar leitura (pág. ${resumeIndex + 1})` : 'Ler capítulo'}
                         </button>
                         <button
                           className="btn"

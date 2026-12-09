@@ -29,6 +29,7 @@ import {
   loadReviewCards,
   markSectionCompleted,
   removeCustomBook,
+  markSectionOpened,
   saveFeynmanNote,
   savePreferences,
   saveReviewCards,
@@ -91,6 +92,18 @@ export function App() {
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'auto' });
+  }, [route]);
+
+  // Lembra a última página aberta de cada capítulo para o "Continuar leitura".
+  useEffect(() => {
+    if (route.view !== 'reader') return;
+    const chapter = allBooks
+      .find((b) => b.id === route.bookId)
+      ?.chapters.find((c) => c.id === route.chapterId);
+    if (!chapter) return;
+    const index = Math.min(Math.max(0, route.sectionIndex), chapter.sections.length - 1);
+    setProgress((prev) => markSectionOpened(prev, route.bookId, route.chapterId, index));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [route]);
 
   const runObsidianSync = useCallback(

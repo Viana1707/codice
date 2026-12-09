@@ -147,6 +147,37 @@ export function markSectionCompleted(
   return next;
 }
 
+export function markSectionOpened(
+  progress: BookProgressMap,
+  bookId: string,
+  chapterId: string,
+  sectionIndex: number
+): BookProgressMap {
+  const bookEntry = progress[bookId] ?? { chapters: {} };
+  const chapterEntry = bookEntry.chapters[chapterId] ?? getEmptyChapterProgress();
+  if (
+    chapterEntry.lastSectionIndex === sectionIndex &&
+    bookEntry.lastOpenedChapterId === chapterId &&
+    bookEntry.lastOpenedSectionIndex === sectionIndex
+  ) {
+    return progress;
+  }
+  const next: BookProgressMap = {
+    ...progress,
+    [bookId]: {
+      ...bookEntry,
+      lastOpenedChapterId: chapterId,
+      lastOpenedSectionIndex: sectionIndex,
+      chapters: {
+        ...bookEntry.chapters,
+        [chapterId]: { ...chapterEntry, lastSectionIndex: sectionIndex },
+      },
+    },
+  };
+  saveProgress(next);
+  return next;
+}
+
 export function saveFeynmanNote(
   progress: BookProgressMap,
   bookId: string,

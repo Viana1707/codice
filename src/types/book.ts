@@ -148,6 +148,8 @@ export interface ChapterProgress {
   completedSectionIds: string[];
   practiceCompleted: boolean;
   completedAt: string | null;
+  /** Última página (seção) aberta no capítulo, para "Continuar leitura". */
+  lastSectionIndex?: number;
   lastQuizScore?: {
     correct: number;
     total: number;

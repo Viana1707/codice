@@ -6,7 +6,7 @@ topic: "Xadrez"
 phase: "Fundamentos"
 order: 1
 practiced: false
-sections_progress: "0/3"
+sections_progress: "2/3"
 quiz_score: "pendente"
 next_review: "não agendada"
 tags:
