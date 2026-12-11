@@ -343,7 +343,21 @@
             "explanation": "Você ganha 3 (cavalo) e perde 5 (torre recapturada pelo peão): 3 - 5 = -2."
           }
         ]
-      }
+      },
+      "furtherReading": [
+        {
+          "title": "FIDE Laws of Chess",
+          "author": "FIDE",
+          "url": "https://handbook.fide.com/chapter/E012023",
+          "note": "Artigos 3 (movimento das peças) e 3.8 (roque), com en passant e promoção."
+        },
+        {
+          "title": "Lichess — Aprenda xadrez",
+          "author": "Lichess",
+          "url": "https://lichess.org/learn",
+          "note": "Minijogos para fixar o movimento de cada peça."
+        }
+      ]
     },
     {
       "id": "xz-cap-2",
@@ -608,7 +622,21 @@
             "reviewsPreviousChapter": true
           }
         ]
-      }
+      },
+      "furtherReading": [
+        {
+          "title": "Leis do xadrez",
+          "author": "Wikipédia",
+          "url": "https://pt.wikipedia.org/wiki/Leis_do_xadrez",
+          "note": "Resumo em português de xeque, xeque-mate e todos os tipos de empate."
+        },
+        {
+          "title": "Lichess — Prática: mates básicos",
+          "author": "Lichess",
+          "url": "https://lichess.org/practice",
+          "note": "Treine o mate da escada, com dama e com torre contra o rei sozinho."
+        }
+      ]
     },
     {
       "id": "xz-cap-3",
@@ -880,7 +908,21 @@
             "reviewsPreviousChapter": true
           }
         ]
-      }
+      },
+      "furtherReading": [
+        {
+          "title": "Lichess — Problemas",
+          "author": "Lichess",
+          "url": "https://lichess.org/training",
+          "note": "Treino diário de garfos, cravadas, espetos e mates."
+        },
+        {
+          "title": "Chess tactic",
+          "author": "Wikipedia (em inglês)",
+          "url": "https://en.wikipedia.org/wiki/Chess_tactic",
+          "note": "Catálogo dos motivos táticos com diagramas."
+        }
+      ]
     },
     {
       "id": "xz-cap-4",
@@ -1149,7 +1191,20 @@
             "reviewsPreviousChapter": true
           }
         ]
-      }
+      },
+      "furtherReading": [
+        {
+          "title": "Lichess — Explorador de aberturas",
+          "author": "Lichess",
+          "url": "https://lichess.org/analysis",
+          "note": "Abra o explorador (ícone de livro) para ver o que mestres jogam em cada posição."
+        },
+        {
+          "title": "Logical Chess: Move by Move",
+          "author": "Irving Chernev",
+          "note": "Aberturas e meio-jogo explicados por princípios em partidas completas."
+        }
+      ]
     },
     {
       "id": "xz-cap-5",
@@ -1321,7 +1376,20 @@
             "reviewsPreviousChapter": true
           }
         ]
-      }
+      },
+      "furtherReading": [
+        {
+          "title": "Meu Sistema",
+          "author": "Aron Nimzowitsch",
+          "note": "O clássico da estratégia posicional: casas fortes, colunas abertas, peões."
+        },
+        {
+          "title": "Lichess — Análise",
+          "author": "Lichess",
+          "url": "https://lichess.org/analysis",
+          "note": "Analise suas partidas com o motor para achar os momentos críticos."
+        }
+      ]
     },
     {
       "id": "xz-cap-6",
@@ -1696,7 +1764,67 @@
             "reviewsPreviousChapter": true
           }
         ]
-      }
+      },
+      "furtherReading": [
+        {
+          "title": "Opposition (chess)",
+          "author": "Wikipedia (em inglês)",
+          "url": "https://en.wikipedia.org/wiki/Opposition_(chess)",
+          "note": "Oposição direta, distante e diagonal com exemplos."
+        },
+        {
+          "title": "Chess endgame",
+          "author": "Wikipedia (em inglês)",
+          "url": "https://en.wikipedia.org/wiki/Chess_endgame",
+          "note": "Panorama dos finais teóricos, incluindo a regra do quadrado."
+        },
+        {
+          "title": "Silman's Complete Endgame Course",
+          "author": "Jeremy Silman",
+          "note": "O próximo passo depois deste capítulo."
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "FIDE Laws of Chess",
+      "author": "Federação Internacional de Xadrez (FIDE)",
+      "url": "https://handbook.fide.com/chapter/E012023",
+      "note": "As regras oficiais: movimentos, xeque-mate, empates, relógio."
+    },
+    {
+      "title": "Lichess — Aprenda xadrez",
+      "author": "Lichess (gratuito e de código aberto)",
+      "url": "https://lichess.org/learn",
+      "note": "Lições interativas de cada peça e das regras especiais."
+    },
+    {
+      "title": "Lichess — Prática",
+      "author": "Lichess",
+      "url": "https://lichess.org/practice",
+      "note": "Treinos guiados de táticas, mates básicos e finais."
+    },
+    {
+      "title": "Lichess — Problemas",
+      "author": "Lichess",
+      "url": "https://lichess.org/training",
+      "note": "Problemas táticos ilimitados, ajustados ao seu nível."
+    },
+    {
+      "title": "Xadrez Básico",
+      "author": "Orfeu Gilberto D'Agostini",
+      "note": "Clássico brasileiro para iniciantes: regras, mates elementares, aberturas e finais."
+    },
+    {
+      "title": "Logical Chess: Move by Move",
+      "author": "Irving Chernev",
+      "note": "Partidas comentadas lance a lance, explicando o porquê de cada decisão."
+    },
+    {
+      "title": "Silman's Complete Endgame Course",
+      "author": "Jeremy Silman",
+      "note": "Finais organizados por nível de rating, do essencial ao avançado."
     }
   ]
 }

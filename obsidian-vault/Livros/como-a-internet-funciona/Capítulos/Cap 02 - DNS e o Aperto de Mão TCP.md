@@ -57,6 +57,11 @@ tags:
 > [!question]- Checkpoint de Compreensão: Qual é a diferença de papel entre DNS e TCP?
 > **Resposta-chave:** O DNS descobre qual é o endereço IP de um nome de domínio; o TCP cria uma conexão confiável entre cliente e servidor garantindo ordem e retransmissão de pacotes perdidos.
 
+## Para se aprofundar
+
+- [DNS](https://developer.mozilla.org/en-US/docs/Glossary/DNS) — MDN Web Docs. O que é e como funciona a resolução de nomes.
+- [RFC 9293 — Transmission Control Protocol](https://www.rfc-editor.org/rfc/rfc9293) — IETF. O handshake de três vias na fonte.
+
 ---
 
 ## Caderno de Prática & Suas Notas Feynman

@@ -90,6 +90,10 @@ tags:
 > [!question]- Checkpoint de Compreensão: Qual a diferença prática entre TTFT e tempo total de resposta, e por que Streaming melhora a UX?
 > **Resposta-chave:** TTFT é o tempo até o primeiro token surgir; tempo total é até o último token. Streaming mostra os primeiros tokens imediatamente via TTFT, eliminando a sensação de sistema travado.
 
+## Para se aprofundar
+
+- **AI Engineering: Building Applications with Foundation Models** — Chip Huyen, O'Reilly, 2025. Capítulos de avaliação, custo e latência em produção.
+
 ---
 
 ## Caderno de Prática & Suas Notas Feynman

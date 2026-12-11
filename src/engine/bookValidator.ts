@@ -15,6 +15,47 @@ export function containsUnsafeSvgScript(svg: string): boolean {
   return /<script[\s/>]|[\s/"']on[a-z]+\s*=|javascript:|<foreignObject|<iframe|<object|<embed/i.test(svg);
 }
 
+/** Checks a hands-on SQL exercise's shape (execution is checked by the test suite). */
+function validateSqlExercise(raw: unknown, where: string): string[] {
+  const e = raw as Record<string, unknown> | null;
+  if (!e || typeof e !== 'object') return [`${where}: exercício SQL deve ser um objeto.`];
+  const label = isNonEmptyString(e.id) ? `${where}, exercício "${e.id}"` : where;
+  const errors: string[] = [];
+  if (!isNonEmptyString(e.id)) errors.push(`${where}: exercício SQL sem id.`);
+  for (const field of ['title', 'prompt', 'setupSql', 'solutionSql']) {
+    if (!isNonEmptyString(e[field])) errors.push(`${label}: ${field} obrigatório.`);
+  }
+  for (const field of ['checkSql', 'hint', 'starterSql']) {
+    if (e[field] !== undefined && typeof e[field] !== 'string') errors.push(`${label}: ${field} deve ser texto.`);
+  }
+  if (e.orderMatters !== undefined && typeof e.orderMatters !== 'boolean') {
+    errors.push(`${label}: orderMatters deve ser true ou false.`);
+  }
+  return errors;
+}
+
+/** Checks a list of references: title required, url must be https. */
+function validateReferences(raw: unknown, where: string): string[] {
+  if (raw === undefined) return [];
+  if (!Array.isArray(raw)) return [`${where}: deve ser uma lista de referências.`];
+  const errors: string[] = [];
+  raw.forEach((r, i) => {
+    const ref = r as Record<string, unknown> | null;
+    const label = `${where}, referência ${i + 1}`;
+    if (!ref || typeof ref !== 'object' || !isNonEmptyString(ref.title)) {
+      errors.push(`${label}: title obrigatório.`);
+      return;
+    }
+    if (ref.url !== undefined && (typeof ref.url !== 'string' || !/^https:\/\/[^\s"'<>]+$/.test(ref.url))) {
+      errors.push(`${label}: url deve começar com https:// e não ter espaços.`);
+    }
+    for (const field of ['author', 'note']) {
+      if (ref[field] !== undefined && typeof ref[field] !== 'string') errors.push(`${label}: ${field} deve ser texto.`);
+    }
+  });
+  return errors;
+}
+
 const BOARD_MODES = ['replay', 'explore', 'puzzle'];
 
 /** Checks an interactive chess board: shape, FEN and that every scripted move is legal. */
@@ -85,6 +126,7 @@ function checkCrossReferences(book: Book): string[] {
     ch.sections.forEach((s) => {
       claim(s.id, `seção do capítulo ${ch.id}`);
       for (const b of s.boards ?? []) claim(b.id, `tabuleiro da seção ${s.id}`);
+      for (const x of s.sqlExercises ?? []) claim(x.id, `exercício SQL da seção ${s.id}`);
     });
     for (const item of [
       ...ch.practice.activeRecall,
@@ -131,6 +173,8 @@ export function validateBook(input: unknown): BookValidationResult {
   if (!isNonEmptyString(raw.subtitle)) errors.push('Campo obrigatório ausente: subtitle.');
   if (!isNonEmptyString(raw.topic)) errors.push('Campo obrigatório ausente: topic.');
 
+  errors.push(...validateReferences(raw.references, 'references'));
+
   if (!Array.isArray(raw.roadmap) || raw.roadmap.length === 0) {
     errors.push('O livro precisa conter ao menos 1 item no roadmap.');
   }
@@ -171,6 +215,14 @@ export function validateBook(input: unknown): BookValidationResult {
             }
           }
 
+          if (sec?.sqlExercises !== undefined) {
+            if (!Array.isArray(sec.sqlExercises)) {
+              errors.push(`${sPrefix}: sqlExercises deve ser uma lista.`);
+            } else {
+              sec.sqlExercises.forEach((x) => errors.push(...validateSqlExercise(x, sPrefix)));
+            }
+          }
+
           const ill = sec?.illustration as Record<string, unknown> | undefined;
           if (ill) {
             if (!isNonEmptyString(ill.svg) || !ill.svg.includes('<svg')) {
@@ -181,6 +233,8 @@ export function validateBook(input: unknown): BookValidationResult {
           }
         });
       }
+
+      errors.push(...validateReferences(ch?.furtherReading, `${prefix}: furtherReading`));
 
       const practice = ch?.practice as Record<string, unknown> | undefined;
       if (!practice) {

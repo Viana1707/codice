@@ -1,0 +1,134 @@
+{
+  "nodes": [
+    {
+      "id": "header-sql",
+      "type": "text",
+      "x": 0,
+      "y": -150,
+      "width": 680,
+      "height": 110,
+      "color": "2",
+      "text": "# SQL na Prática: Da Primeira Consulta à Performance\nConsultas, agregações, JOINs, CTEs, funções de janela, transações e índices, com exercícios que rodam de verdade no seu navegador."
+    },
+    {
+      "id": "phase-Fundamentos",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "width": 300,
+      "height": 54,
+      "color": "5",
+      "text": "### Fundamentos"
+    },
+    {
+      "id": "sql-cap-1",
+      "type": "file",
+      "file": "Livros/sql/Capítulos/Cap 01 - Tabelas e Consultas Básicas.md",
+      "x": 0,
+      "y": 80,
+      "width": 300,
+      "height": 150,
+      "color": "1"
+    },
+    {
+      "id": "phase-Mecanismos",
+      "type": "text",
+      "x": 360,
+      "y": 0,
+      "width": 300,
+      "height": 54,
+      "color": "5",
+      "text": "### Mecanismos"
+    },
+    {
+      "id": "sql-cap-2",
+      "type": "file",
+      "file": "Livros/sql/Capítulos/Cap 02 - Agregações e Agrupamentos.md",
+      "x": 360,
+      "y": 80,
+      "width": 300,
+      "height": 150,
+      "color": "1"
+    },
+    {
+      "id": "sql-cap-3",
+      "type": "file",
+      "file": "Livros/sql/Capítulos/Cap 03 - Juntando Tabelas com JOIN.md",
+      "x": 360,
+      "y": 280,
+      "width": 300,
+      "height": 150,
+      "color": "1"
+    },
+    {
+      "id": "phase-Aplicação",
+      "type": "text",
+      "x": 720,
+      "y": 0,
+      "width": 300,
+      "height": 54,
+      "color": "5",
+      "text": "### Aplicação"
+    },
+    {
+      "id": "sql-cap-4",
+      "type": "file",
+      "file": "Livros/sql/Capítulos/Cap 04 - Subconsultas, CTEs e Funções de Janela.md",
+      "x": 720,
+      "y": 80,
+      "width": 300,
+      "height": 150,
+      "color": "1"
+    },
+    {
+      "id": "phase-Domínio",
+      "type": "text",
+      "x": 1080,
+      "y": 0,
+      "width": 300,
+      "height": 54,
+      "color": "5",
+      "text": "### Domínio"
+    },
+    {
+      "id": "sql-cap-5",
+      "type": "file",
+      "file": "Livros/sql/Capítulos/Cap 05 - Alterando Dados e Performance.md",
+      "x": 1080,
+      "y": 80,
+      "width": 300,
+      "height": 150,
+      "color": "1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-sql-cap-1-sql-cap-2",
+      "fromNode": "sql-cap-1",
+      "fromSide": "right",
+      "toNode": "sql-cap-2",
+      "toSide": "left"
+    },
+    {
+      "id": "edge-sql-cap-2-sql-cap-3",
+      "fromNode": "sql-cap-2",
+      "fromSide": "right",
+      "toNode": "sql-cap-3",
+      "toSide": "left"
+    },
+    {
+      "id": "edge-sql-cap-3-sql-cap-4",
+      "fromNode": "sql-cap-3",
+      "fromSide": "right",
+      "toNode": "sql-cap-4",
+      "toSide": "left"
+    },
+    {
+      "id": "edge-sql-cap-4-sql-cap-5",
+      "fromNode": "sql-cap-4",
+      "fromSide": "right",
+      "toNode": "sql-cap-5",
+      "toSide": "left"
+    }
+  ]
+}

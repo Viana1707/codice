@@ -30,7 +30,7 @@ Escreva todo o conteúdo em português do Brasil, direto ao ponto, sem enrolaç�
 ## 3. Escrever cada seção (Codificação Dupla + duas lentes)
 
 - `heading`: título curto da página.
-- `essence`: 150–300 palavras, explicação rigorosa. Formatação aceita: parágrafos separados por linha em branco, listas `- item` ou `1. item`, `**negrito**` e `` `código` ``. Nada além disso (sem títulos `#`, tabelas ou links).
+- `essence`: 150–300 palavras, explicação rigorosa. Formatação aceita: parágrafos separados por linha em branco, listas `- item` ou `1. item`, `**negrito**`, `` `código` `` e blocos de código entre linhas ```` ``` ````. Nada além disso (sem títulos `#`, tabelas ou links).
 - `eli5`: `{ title, analogy }` — analogia cotidiana, "como para uma criança", ligando o conceito novo a algo familiar.
 - `technicalExample`: `{ title, language, codeOrCase, walkthrough }` — código real, caso arquitetural ou conta resolvida; `walkthrough` explica passo a passo por que funciona.
 - `illustration`: obrigatória em pelo menos 1 seção por capítulo (ver regras de SVG abaixo). `caption` no formato "Figura N.M — ...".
@@ -45,6 +45,17 @@ Se o tema for xadrez (ou envolver posições de xadrez), acrescente às seções
 - `replay`: a linha em `moves` é percorrida com ◀ ▶; comente os lances importantes. `explore`: tabuleiro livre a partir da FEN (sem `moves`), bom para "clique na peça e veja como ela anda". `puzzle`: o leitor joga os lances de índice par; os ímpares são respostas automáticas. Qualquer lance que dê mate também é aceito.
 - Lances em coordenadas: `e2e4`, roque `e1g1`, promoção `e7e8q`. Não escreva a notação: o app gera a notação em português (Cf3, O-O, Dxf7#).
 - Na FEN, informe a vez (`w`/`b`) e os direitos de roque corretos. O validador recusa lance ilegal, FEN inválida e ids repetidos.
+
+### Exercícios práticos de SQL (temas de banco de dados)
+
+Se o tema envolver SQL ou bancos relacionais, acrescente às seções um campo `sqlExercises`. Eles rodam num SQLite dentro do navegador e o app corrige comparando o resultado do leitor com o do gabarito. Ponha 1 a 2 por seção, do mais simples ao mais difícil:
+
+- `{ "id": "<prefixo>-x-<cap>-<n>", "title": "...", "prompt": "o que a consulta deve devolver", "setupSql": "CREATE TABLE ...; INSERT ...;", "solutionSql": "SELECT ...", "hint": "...", "orderMatters": true, "starterSql": "...", "checkSql": "SELECT ..." }`.
+- Reaproveite o mesmo `setupSql` (uma base pequena e realista, 5–15 linhas por tabela) no livro todo; inclua casos que pegam erros comuns (NULL, cliente sem pedido, produto nunca vendido).
+- A comparação é por posição de coluna (apelidos não importam) e por conjunto de linhas; use `orderMatters: true` só quando o enunciado pedir ORDER BY. Diga no `prompt` quais colunas e arredondamento (`ROUND(x, 2)`) espera.
+- Exercícios que alteram dados (INSERT, UPDATE, DELETE, CREATE INDEX) precisam de `checkSql`: uma consulta que mostra o estado depois do comando e é comparada nos dois lados.
+- `starterSql` é opcional; se usar, ele não pode já estar certo.
+- Use só SQL que o SQLite aceita (datas como texto `AAAA-MM-DD`, `strftime`, funções de janela, `pragma_index_list`). Os testes (`npm test`) rodam todo gabarito; se algum falhar, corrija.
 
 ### Regras dos diagramas SVG
 
@@ -62,11 +73,21 @@ O app sanitiza e o validador recusa SVG inseguro, então siga à risca:
 - `elaboration`: 1 a 2 itens com `whyQuestion` ("Por que...?"), `feynmanPrompt` (desafio para explicar com palavras simples) e `modelAnswer`.
 - `interleavedQuiz`: 2 a 3 questões de múltipla escolha com 4 `options`, `correctIndex` (0–3) e `explanation`. Varie a posição da resposta correta. Do capítulo 2 em diante, pelo menos 1 questão com `"reviewsPreviousChapter": true` cobrando um capítulo anterior.
 
+## 4b. Referências e leitura complementar (obrigatório)
+
+Todo livro termina com fontes reais, e todo capítulo indica onde se aprofundar:
+
+- No livro: `"references": [{ "title": "...", "author": "...", "url": "https://...", "note": "o que a pessoa encontra ali" }]`, com 3 a 7 itens: a obra de referência da área (ex.: DAMA-DMBOK em qualidade de dados, regras da FIDE em xadrez), artigos ou livros clássicos citados no texto e a documentação oficial.
+- Em cada capítulo: `"furtherReading": [...]` com 1 a 3 itens específicos do assunto do capítulo, de preferência gratuitos e online (documentação oficial, tutoriais, artigos, ferramentas de prática).
+- Só fontes que existem de verdade. Confira cada link antes de salvar (ex.: `curl -s -o /dev/null -w "%{http_code}" -L <url>`; para artigos, prefira o link `https://doi.org/<doi>`). Livro sem link oficial vai sem `url`, só com título e autor.
+- `url` precisa começar com `https://`. O app mostra as referências no roteiro do livro, no fim de cada capítulo, no PDF e no Obsidian.
+
 ## 5. Ids (todos únicos no livro)
 
 - Livro: `"id": "book-<slug>"`.
 - Capítulos: `<prefixo>-cap-1`, `<prefixo>-cap-2`… com `order` 1, 2, 3… sequencial.
 - Seções: `<prefixo>-<cap>-<n>` (ex.: `pg-2-1`). O id da seção vira o nome do arquivo SVG no vault.
+- Exercícios SQL: `<prefixo>-x-<cap>-<n>` (com letra no fim se houver mais de um na seção).
 - Prática: `<prefixo><cap>-ar-<n>`, `<prefixo><cap>-el-<n>`, `<prefixo><cap>-q-<n>`.
 - `createdAt`: data/hora atual em ISO 8601.
 - Opcional: `authorNote` de uma frase sobre a abordagem.
@@ -76,7 +97,7 @@ O app sanitiza e o validador recusa SVG inseguro, então siga à risca:
 1. Grave o JSON em `src/books/generated/<slug>.json` (UTF-8, indentado com 2 espaços). Ele entra na estante sozinho via `import.meta.glob`.
 2. Rode a validação e corrija até passar:
    ```
-   npx vitest run src/engine/__tests__/bookValidator.test.ts
+   npx vitest run src/engine/__tests__/bookValidator.test.ts src/engine/__tests__/sqlRunner.test.ts
    ```
    Se falhar, a mensagem lista cada erro (campo ausente, id duplicado, pré-requisito inexistente, SVG inseguro, `correctIndex` fora do intervalo…). Corrija no JSON e rode de novo.
 3. Depois rode tudo: `npm test` e `npx tsc -b`.

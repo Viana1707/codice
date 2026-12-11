@@ -4,6 +4,8 @@ import { Book } from '../types/book';
 import { ProseContent } from './ProseContent';
 import { SvgIllustration } from './SvgIllustration';
 import { ChessBoardStatic } from './ChessBoardStatic';
+import { SqlExerciseStatic } from './SqlExerciseStatic';
+import { ReferenceList } from './ReferenceList';
 
 interface BookPrintExportProps {
   book: Book;
@@ -108,6 +110,10 @@ export const BookPrintExport: React.FC<BookPrintExportProps> = ({ book, onBack }
                 <ChessBoardStatic key={b.id} board={b} />
               ))}
 
+              {section.sqlExercises?.map((x) => (
+                <SqlExerciseStatic key={x.id} exercise={x} />
+              ))}
+
               {section.eli5 && (
                 <div className="eli5-box">
                   <strong>Como para uma criança — {section.eli5.title}</strong>
@@ -132,6 +138,8 @@ export const BookPrintExport: React.FC<BookPrintExportProps> = ({ book, onBack }
               </div>
             </section>
           ))}
+
+          <ReferenceList title="Para se aprofundar" references={chapter.furtherReading} printUrls />
 
           {/* Caderno de Prática impresso (sem spoiler das respostas) */}
           <section className="print-avoid-break" style={{ marginTop: '1.75rem', paddingTop: '1rem', borderTop: '1px dashed var(--border-subtle)' }}>
@@ -216,6 +224,12 @@ export const BookPrintExport: React.FC<BookPrintExportProps> = ({ book, onBack }
           </div>
         ))}
       </section>
+
+      {book.references && book.references.length > 0 && (
+        <section className="print-appendix">
+          <ReferenceList title="Referências" references={book.references} printUrls />
+        </section>
+      )}
     </div>
   );
 };

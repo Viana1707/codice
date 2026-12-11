@@ -172,6 +172,12 @@ tags:
 > [!question]- Checkpoint de Compreensão: Por que uma vitória contra um adversário 200 pontos mais forte rende mais pontos que uma vitória contra alguém do mesmo rating?
 > **Resposta-chave:** Porque o ganho é proporcional a (resultado − esperado). Contra alguém mais forte a expectativa é cerca de 0,24, então a vitória supera o esperado por 0,76; contra alguém igual, só por 0,5.
 
+## Para se aprofundar
+
+- [Opposition (chess)](https://en.wikipedia.org/wiki/Opposition_%28chess%29) — Wikipedia (em inglês). Oposição direta, distante e diagonal com exemplos.
+- [Chess endgame](https://en.wikipedia.org/wiki/Chess_endgame) — Wikipedia (em inglês). Panorama dos finais teóricos, incluindo a regra do quadrado.
+- **Silman's Complete Endgame Course** — Jeremy Silman. O próximo passo depois deste capítulo.
+
 ---
 
 ## Caderno de Prática & Suas Notas Feynman

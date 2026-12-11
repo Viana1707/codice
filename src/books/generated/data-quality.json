@@ -198,7 +198,21 @@
             "explanation": "Barrar na entrada (Shift-Left) custa um aviso na tela. Cada etapa seguinte que o erro atravessa multiplica o custo de correção e o dano causado."
           }
         ]
-      }
+      },
+      "furtherReading": [
+        {
+          "title": "DAMA-DMBOK — Data Quality",
+          "author": "DAMA International",
+          "url": "https://www.dama.org/cpages/body-of-knowledge",
+          "note": "Definições formais das dimensões (exatidão, completude, consistência, validade, unicidade, atualidade)."
+        },
+        {
+          "title": "Beyond Accuracy: What Data Quality Means to Data Consumers",
+          "author": "Wang e Strong, 1996",
+          "url": "https://doi.org/10.1080/07421222.1996.11518099",
+          "note": "Por que qualidade depende do uso que se faz do dado."
+        }
+      ]
     },
     {
       "id": "dq-cap-2",
@@ -341,7 +355,21 @@
             "reviewsPreviousChapter": true
           }
         ]
-      }
+      },
+      "furtherReading": [
+        {
+          "title": "Great Expectations — Data Assistants e profiling",
+          "author": "Documentação oficial",
+          "url": "https://docs.greatexpectations.io/docs/",
+          "note": "Como gerar perfis e expectativas iniciais a partir dos dados."
+        },
+        {
+          "title": "Forecasting: Principles and Practice (3ª edição)",
+          "author": "Rob J. Hyndman e George Athanasopoulos",
+          "url": "https://otexts.com/fpp3/",
+          "note": "Livro gratuito online; base estatística para limiares, sazonalidade e séries temporais."
+        }
+      ]
     },
     {
       "id": "dq-cap-3",
@@ -498,7 +526,21 @@
             "reviewsPreviousChapter": true
           }
         ]
-      }
+      },
+      "furtherReading": [
+        {
+          "title": "Data Tests",
+          "author": "Documentação do dbt",
+          "url": "https://docs.getdbt.com/docs/build/data-tests",
+          "note": "Testes genéricos e singulares no dbt, com exemplos."
+        },
+        {
+          "title": "Great Expectations",
+          "author": "Documentação oficial",
+          "url": "https://docs.greatexpectations.io/docs/",
+          "note": "Validações declarativas para rodar dentro do pipeline."
+        }
+      ]
     },
     {
       "id": "dq-cap-4",
@@ -614,7 +656,20 @@
             "reviewsPreviousChapter": true
           }
         ]
-      }
+      },
+      "furtherReading": [
+        {
+          "title": "Open Data Contract Standard (ODCS)",
+          "author": "Bitol / Linux Foundation AI & Data",
+          "url": "https://bitol-io.github.io/open-data-contract-standard/",
+          "note": "Especificação completa de um contrato: schema, regras de qualidade, SLA e responsáveis."
+        },
+        {
+          "title": "Driving Data Quality with Data Contracts",
+          "author": "Andrew Jones, Packt, 2023",
+          "note": "Livro prático sobre implantar contratos de dados entre produtores e consumidores."
+        }
+      ]
     },
     {
       "id": "dq-cap-5",
@@ -771,7 +826,21 @@
             "reviewsPreviousChapter": true
           }
         ]
-      }
+      },
+      "furtherReading": [
+        {
+          "title": "What Is Data Observability?",
+          "author": "Monte Carlo",
+          "url": "https://www.montecarlodata.com/blog-what-is-data-observability/",
+          "note": "Os pilares de observabilidade de dados: atualidade, volume, schema, distribuição e linhagem."
+        },
+        {
+          "title": "Forecasting: Principles and Practice — decomposição de séries",
+          "author": "Hyndman e Athanasopoulos",
+          "url": "https://otexts.com/fpp3/",
+          "note": "Como separar tendência e sazonalidade antes de detectar anomalias."
+        }
+      ]
     },
     {
       "id": "dq-cap-6",
@@ -912,7 +981,59 @@
             "reviewsPreviousChapter": true
           }
         ]
-      }
+      },
+      "furtherReading": [
+        {
+          "title": "Service Level Objectives",
+          "author": "Google SRE Book",
+          "url": "https://sre.google/sre-book/service-level-objectives/",
+          "note": "Como escolher SLIs, definir SLOs e usar orçamento de erro."
+        },
+        {
+          "title": "Postmortem Culture: Learning from Failure",
+          "author": "Google SRE Book",
+          "url": "https://sre.google/sre-book/postmortem-culture/",
+          "note": "Post-mortems sem culpados, aplicáveis a incidentes de dados."
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "DAMA-DMBOK: Data Management Body of Knowledge (2ª edição)",
+      "author": "DAMA International",
+      "url": "https://www.dama.org/cpages/body-of-knowledge",
+      "note": "O guia de referência da gestão de dados; o capítulo de qualidade de dados define as dimensões usadas no livro."
+    },
+    {
+      "title": "Beyond Accuracy: What Data Quality Means to Data Consumers",
+      "author": "Richard Wang e Diane Strong, Journal of Management Information Systems, 1996",
+      "url": "https://doi.org/10.1080/07421222.1996.11518099",
+      "note": "O estudo clássico que mostrou que qualidade é \"adequação ao uso\" e organizou as dimensões de qualidade."
+    },
+    {
+      "title": "Data Tests",
+      "author": "Documentação do dbt",
+      "url": "https://docs.getdbt.com/docs/build/data-tests",
+      "note": "Como escrever testes de dados (unique, not_null, relationships) direto no pipeline."
+    },
+    {
+      "title": "Great Expectations",
+      "author": "Documentação oficial",
+      "url": "https://docs.greatexpectations.io/docs/",
+      "note": "Framework aberto de validação de dados com \"expectativas\" declarativas."
+    },
+    {
+      "title": "Open Data Contract Standard (ODCS)",
+      "author": "Bitol / Linux Foundation AI & Data",
+      "url": "https://bitol-io.github.io/open-data-contract-standard/",
+      "note": "Padrão aberto para escrever contratos de dados em YAML."
+    },
+    {
+      "title": "Site Reliability Engineering — Service Level Objectives",
+      "author": "Google",
+      "url": "https://sre.google/sre-book/service-level-objectives/",
+      "note": "A origem de SLI, SLO e orçamento de erro, aplicados no capítulo 6 aos dados."
     }
   ]
 }

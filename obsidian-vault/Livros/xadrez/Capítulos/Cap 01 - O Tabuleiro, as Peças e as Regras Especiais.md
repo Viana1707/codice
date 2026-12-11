@@ -177,6 +177,11 @@ tags:
 > [!question]- Checkpoint de Compreensão: Um peão branco chega a e8. As brancas ainda têm a dama original no tabuleiro. Podem promover a uma segunda dama?
 > **Resposta-chave:** Sim. A promoção não depende das peças capturadas; o jogador pode escolher dama mesmo que já tenha uma.
 
+## Para se aprofundar
+
+- [FIDE Laws of Chess](https://handbook.fide.com/chapter/E012023) — FIDE. Artigos 3 (movimento das peças) e 3.8 (roque), com en passant e promoção.
+- [Lichess — Aprenda xadrez](https://lichess.org/learn) — Lichess. Minijogos para fixar o movimento de cada peça.
+
 ---
 
 ## Caderno de Prática & Suas Notas Feynman

@@ -96,6 +96,10 @@ tags:
 > [!question]- Checkpoint de Compreensão: Quem executa de fato a consulta ao banco de dados ou API externa durante um Tool Calling?
 > **Resposta-chave:** O código da sua própria aplicação! O LLM apenas emite a intenção estruturada (nome da ferramenta + argumentos JSON); sua aplicação valida autorização, executa e devolve o resultado.
 
+## Para se aprofundar
+
+- [Prompt engineering overview](https://docs.claude.com/en/docs/build-with-claude/prompt-engineering/overview) — Documentação da Anthropic. Técnicas de prompt, saídas estruturadas e uso de ferramentas.
+
 ---
 
 ## Caderno de Prática & Suas Notas Feynman

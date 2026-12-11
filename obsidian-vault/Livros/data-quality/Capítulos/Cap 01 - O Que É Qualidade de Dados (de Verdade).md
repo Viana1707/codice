@@ -140,6 +140,11 @@ tags:
 > [!question]- Checkpoint de Compreensão: O que significa a estratégia Shift-Left aplicada à qualidade de dados?
 > **Resposta-chave:** Mover as verificações para o mais perto possível da origem do dado, onde corrigir é mais barato, mantendo também defesas nas camadas seguintes.
 
+## Para se aprofundar
+
+- [DAMA-DMBOK — Data Quality](https://www.dama.org/cpages/body-of-knowledge) — DAMA International. Definições formais das dimensões (exatidão, completude, consistência, validade, unicidade, atualidade).
+- [Beyond Accuracy: What Data Quality Means to Data Consumers](https://doi.org/10.1080/07421222.1996.11518099) — Wang e Strong, 1996. Por que qualidade depende do uso que se faz do dado.
+
 ---
 
 ## Caderno de Prática & Suas Notas Feynman

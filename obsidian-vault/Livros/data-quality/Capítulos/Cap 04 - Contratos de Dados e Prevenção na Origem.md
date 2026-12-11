@@ -119,6 +119,11 @@ tags:
 > [!question]- Checkpoint de Compreensão: Qual é o tipo de mudança de schema mais perigoso e por quê?
 > **Resposta-chave:** Mudar o significado ou a unidade de um campo mantendo o mesmo nome e tipo, porque nenhum teste de schema detecta e os consumidores passam a calcular errado em silêncio.
 
+## Para se aprofundar
+
+- [Open Data Contract Standard (ODCS)](https://bitol-io.github.io/open-data-contract-standard/) — Bitol / Linux Foundation AI & Data. Especificação completa de um contrato: schema, regras de qualidade, SLA e responsáveis.
+- **Driving Data Quality with Data Contracts** — Andrew Jones, Packt, 2023. Livro prático sobre implantar contratos de dados entre produtores e consumidores.
+
 ---
 
 ## Caderno de Prática & Suas Notas Feynman

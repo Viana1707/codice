@@ -47,3 +47,10 @@ flowchart LR
 ### Domínio
 
 - [ ] [[Cap 04 - Latência, Cache e Resiliência]] (8 min) — Entender limites físicos da latência e como cache e retries com backoff protegem sistemas reais.
+
+## Referências
+
+- [High Performance Browser Networking](https://hpbn.co/) — Ilya Grigorik, O'Reilly (gratuito online). TCP, TLS, HTTP e latência explicados em profundidade.
+- [An overview of HTTP](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview) — MDN Web Docs. Introdução clara a requisições, respostas e headers.
+- [RFC 9110 — HTTP Semantics](https://www.rfc-editor.org/rfc/rfc9110) — IETF. A especificação oficial de métodos, status codes e headers.
+- [RFC 9293 — Transmission Control Protocol](https://www.rfc-editor.org/rfc/rfc9293) — IETF. A especificação atual do TCP, incluindo o handshake.

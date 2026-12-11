@@ -53,3 +53,13 @@ flowchart LR
 ### Domínio
 
 - [ ] [[Cap 06 - Finais Essenciais e Como Evoluir]] (15 min) — Decidir finais de rei e peão com oposição e regra do quadrado, usar o rei como peça ativa e montar uma rotina de treino com táticas, análise das próprias partidas e leitura do rating Elo.
+
+## Referências
+
+- [FIDE Laws of Chess](https://handbook.fide.com/chapter/E012023) — Federação Internacional de Xadrez (FIDE). As regras oficiais: movimentos, xeque-mate, empates, relógio.
+- [Lichess — Aprenda xadrez](https://lichess.org/learn) — Lichess (gratuito e de código aberto). Lições interativas de cada peça e das regras especiais.
+- [Lichess — Prática](https://lichess.org/practice) — Lichess. Treinos guiados de táticas, mates básicos e finais.
+- [Lichess — Problemas](https://lichess.org/training) — Lichess. Problemas táticos ilimitados, ajustados ao seu nível.
+- **Xadrez Básico** — Orfeu Gilberto D'Agostini. Clássico brasileiro para iniciantes: regras, mates elementares, aberturas e finais.
+- **Logical Chess: Move by Move** — Irving Chernev. Partidas comentadas lance a lance, explicando o porquê de cada decisão.
+- **Silman's Complete Endgame Course** — Jeremy Silman. Finais organizados por nível de rating, do essencial ao avançado.

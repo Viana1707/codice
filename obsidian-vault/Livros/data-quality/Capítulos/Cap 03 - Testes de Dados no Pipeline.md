@@ -148,6 +148,11 @@ tags:
 > [!question]- Checkpoint de Compreensão: Qual o risco de uma tabela de quarentena sem dono?
 > **Resposta-chave:** Ela vira um depósito silencioso: os dados separados nunca são corrigidos nem reprocessados, e a empresa perde informação sem perceber.
 
+## Para se aprofundar
+
+- [Data Tests](https://docs.getdbt.com/docs/build/data-tests) — Documentação do dbt. Testes genéricos e singulares no dbt, com exemplos.
+- [Great Expectations](https://docs.greatexpectations.io/docs/) — Documentação oficial. Validações declarativas para rodar dentro do pipeline.
+
 ---
 
 ## Caderno de Prática & Suas Notas Feynman

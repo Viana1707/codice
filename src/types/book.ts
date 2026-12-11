@@ -43,6 +43,32 @@ export interface BookSection {
   concepts?: string[];
   /** Optional interactive chess boards (replay a line, explore piece moves, solve a puzzle). */
   boards?: InteractiveBoard[];
+  /** Optional hands-on SQL exercises that run in the browser (SQLite). */
+  sqlExercises?: SqlExercise[];
+}
+
+/**
+ * Hands-on SQL exercise, run in the browser with SQLite (sql.js).
+ * The reader's query runs on a fresh database built from `setupSql`; its result is
+ * compared with the result of `solutionSql` (columns by position, names ignored).
+ * When `checkSql` is set (exercises that change data: INSERT, UPDATE, CREATE…),
+ * both scripts run and the result of `checkSql` afterwards is compared instead.
+ */
+export interface SqlExercise {
+  id: string;
+  title: string;
+  prompt: string;
+  /** SQLite statements that create and fill the tables. */
+  setupSql: string;
+  /** Reference solution. */
+  solutionSql: string;
+  /** Query run after the reader's script, for exercises that change data. */
+  checkSql?: string;
+  hint?: string;
+  /** Row order must match (use when the prompt asks for ORDER BY). */
+  orderMatters?: boolean;
+  /** Initial text in the editor. */
+  starterSql?: string;
 }
 
 export type InteractiveBoardMode = 'replay' | 'explore' | 'puzzle';
@@ -113,6 +139,19 @@ export interface Chapter {
   practice: PracticeSet;
   /** Optional chapter-level concept tags for Obsidian graph linking. */
   concepts?: string[];
+  /** Optional sources to go deeper on this chapter's subject. */
+  furtherReading?: BookReference[];
+}
+
+/** A real source used as basis or recommended for deeper reading. */
+export interface BookReference {
+  title: string;
+  /** Author, organization or publisher. */
+  author?: string;
+  /** https link to the source (official page, article, book page). */
+  url?: string;
+  /** One sentence on what the reader will find there. */
+  note?: string;
 }
 
 export interface Book {
@@ -126,6 +165,8 @@ export interface Book {
   createdAt: string;
   roadmap: RoadmapNode[];
   chapters: Chapter[];
+  /** Main sources and references of the book (bibliography). */
+  references?: BookReference[];
 }
 
 export interface ReviewCardState {

@@ -136,7 +136,15 @@
             "explanation": "Classificação exige consistência determinística (temperature ~0) e poucos tokens de saída."
           }
         ]
-      }
+      },
+      "furtherReading": [
+        {
+          "title": "Attention Is All You Need",
+          "author": "Vaswani et al., 2017",
+          "url": "https://arxiv.org/abs/1706.03762",
+          "note": "Self-attention e a arquitetura Transformer."
+        }
+      ]
     },
     {
       "id": "ai-cap-2",
@@ -145,7 +153,9 @@
       "title": "Prompt Estrutural, JSON Schema e Tool Calling",
       "objective": "Separar instruções confiáveis de dados de usuário, impor contratos JSON Schema e implementar o ciclo de Tool Calling.",
       "estimatedMinutes": 11,
-      "prerequisites": ["ai-cap-1"],
+      "prerequisites": [
+        "ai-cap-1"
+      ],
       "sections": [
         {
           "id": "ai-2-1",
@@ -233,7 +243,15 @@
             "reviewsPreviousChapter": true
           }
         ]
-      }
+      },
+      "furtherReading": [
+        {
+          "title": "Prompt engineering overview",
+          "author": "Documentação da Anthropic",
+          "url": "https://docs.claude.com/en/docs/build-with-claude/prompt-engineering/overview",
+          "note": "Técnicas de prompt, saídas estruturadas e uso de ferramentas."
+        }
+      ]
     },
     {
       "id": "ai-cap-3",
@@ -242,7 +260,9 @@
       "title": "Embeddings, Busca Vetorial e RAG",
       "objective": "Entender como embeddings capturam significado semântico e como projetar um pipeline RAG com chunking, busca híbrida e reranking.",
       "estimatedMinutes": 12,
-      "prerequisites": ["ai-cap-2"],
+      "prerequisites": [
+        "ai-cap-2"
+      ],
       "sections": [
         {
           "id": "ai-3-1",
@@ -339,7 +359,21 @@
             "reviewsPreviousChapter": true
           }
         ]
-      }
+      },
+      "furtherReading": [
+        {
+          "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+          "author": "Lewis et al., 2020",
+          "url": "https://arxiv.org/abs/2005.11401",
+          "note": "O RAG original."
+        },
+        {
+          "title": "Lost in the Middle: How Language Models Use Long Contexts",
+          "author": "Liu et al., 2023",
+          "url": "https://arxiv.org/abs/2307.03172",
+          "note": "Por que a posição da informação no contexto importa."
+        }
+      ]
     },
     {
       "id": "ai-cap-4",
@@ -348,7 +382,9 @@
       "title": "Agentes, Workflows e Guardrails",
       "objective": "Escolher entre workflows previsíveis e agentes em loop ReAct, aplicando limites rígidos de passos, custo e validação.",
       "estimatedMinutes": 10,
-      "prerequisites": ["ai-cap-3"],
+      "prerequisites": [
+        "ai-cap-3"
+      ],
       "sections": [
         {
           "id": "ai-4-1",
@@ -413,11 +449,31 @@
               "O modelo usou temperature 0."
             ],
             "correctIndex": 1,
-            "explanation": "Se a ferramenta RAG entrega contexto irrelevante, o agente trabalha sobre pistas erradas (falha de recuperação)."
-            ,"reviewsPreviousChapter": true
+            "explanation": "Se a ferramenta RAG entrega contexto irrelevante, o agente trabalha sobre pistas erradas (falha de recuperação).",
+            "reviewsPreviousChapter": true
           }
         ]
-      }
+      },
+      "furtherReading": [
+        {
+          "title": "ReAct: Synergizing Reasoning and Acting in Language Models",
+          "author": "Yao et al., 2022",
+          "url": "https://arxiv.org/abs/2210.03629",
+          "note": "O padrão raciocinar-agir-observar dos agentes."
+        },
+        {
+          "title": "Building effective agents",
+          "author": "Anthropic",
+          "url": "https://www.anthropic.com/engineering/building-effective-agents",
+          "note": "Workflows orquestrados por código versus agentes autônomos."
+        },
+        {
+          "title": "OWASP Top 10 for LLM Applications",
+          "author": "OWASP",
+          "url": "https://genai.owasp.org/llm-top-10/",
+          "note": "Guardrails e defesa contra prompt injection."
+        }
+      ]
     },
     {
       "id": "ai-cap-5",
@@ -426,8 +482,14 @@
       "title": "Evals, Custo, Latência e Produção",
       "objective": "Construir suítes de avaliação automatizada (Evals) e otimizar tempo de resposta e custo com streaming, prompt caching e roteamento.",
       "estimatedMinutes": 11,
-      "prerequisites": ["ai-cap-4"],
-      "concepts": ["Latência", "Evals", "Prompt Caching"],
+      "prerequisites": [
+        "ai-cap-4"
+      ],
+      "concepts": [
+        "Latência",
+        "Evals",
+        "Prompt Caching"
+      ],
       "sections": [
         {
           "id": "ai-5-1",
@@ -520,7 +582,45 @@
             "reviewsPreviousChapter": true
           }
         ]
-      }
+      },
+      "furtherReading": [
+        {
+          "title": "AI Engineering: Building Applications with Foundation Models",
+          "author": "Chip Huyen, O'Reilly, 2025",
+          "note": "Capítulos de avaliação, custo e latência em produção."
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Attention Is All You Need",
+      "author": "Vaswani et al., 2017",
+      "url": "https://arxiv.org/abs/1706.03762",
+      "note": "O artigo que introduziu a arquitetura Transformer."
+    },
+    {
+      "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+      "author": "Lewis et al., 2020",
+      "url": "https://arxiv.org/abs/2005.11401",
+      "note": "O artigo que deu nome e forma ao RAG."
+    },
+    {
+      "title": "Building effective agents",
+      "author": "Anthropic",
+      "url": "https://www.anthropic.com/engineering/building-effective-agents",
+      "note": "Quando usar workflows e quando usar agentes, com padrões práticos."
+    },
+    {
+      "title": "OWASP Top 10 for LLM Applications",
+      "author": "OWASP",
+      "url": "https://genai.owasp.org/llm-top-10/",
+      "note": "Os principais riscos de segurança em aplicações com LLM, como prompt injection."
+    },
+    {
+      "title": "AI Engineering: Building Applications with Foundation Models",
+      "author": "Chip Huyen, O'Reilly, 2025",
+      "note": "Livro de referência sobre avaliação, RAG, agentes e produção."
     }
   ]
 }

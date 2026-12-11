@@ -127,6 +127,11 @@ tags:
 > [!question]- Checkpoint de Compreensão: Por que f7 (e f2) é a casa mais fraca no início da partida?
 > **Resposta-chave:** Porque na posição inicial ela é defendida apenas pelo rei; basta duas peças a atacarem para o rei não conseguir sustentá-la.
 
+## Para se aprofundar
+
+- [Lichess — Explorador de aberturas](https://lichess.org/analysis) — Lichess. Abra o explorador (ícone de livro) para ver o que mestres jogam em cada posição.
+- **Logical Chess: Move by Move** — Irving Chernev. Aberturas e meio-jogo explicados por princípios em partidas completas.
+
 ---
 
 ## Caderno de Prática & Suas Notas Feynman

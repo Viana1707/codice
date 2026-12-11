@@ -50,3 +50,11 @@ flowchart LR
 ### Domínio
 
 - [ ] [[Cap 05 - Evals, Custo, Latência e Produção]] (11 min) — Construir suítes de avaliação automatizada (Evals) e otimizar tempo de resposta e custo com streaming, prompt caching e roteamento.
+
+## Referências
+
+- [Attention Is All You Need](https://arxiv.org/abs/1706.03762) — Vaswani et al., 2017. O artigo que introduziu a arquitetura Transformer.
+- [Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks](https://arxiv.org/abs/2005.11401) — Lewis et al., 2020. O artigo que deu nome e forma ao RAG.
+- [Building effective agents](https://www.anthropic.com/engineering/building-effective-agents) — Anthropic. Quando usar workflows e quando usar agentes, com padrões práticos.
+- [OWASP Top 10 for LLM Applications](https://genai.owasp.org/llm-top-10/) — OWASP. Os principais riscos de segurança em aplicações com LLM, como prompt injection.
+- **AI Engineering: Building Applications with Foundation Models** — Chip Huyen, O'Reilly, 2025. Livro de referência sobre avaliação, RAG, agentes e produção.

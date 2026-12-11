@@ -19,18 +19,36 @@ function renderInline(line: string): React.ReactNode[] {
 }
 
 /**
- * Renders structured book prose with paragraphs, bullet lists, bold emphasis, and inline code.
+ * Renders structured book prose with paragraphs, bullet lists, bold emphasis, inline code
+ * and fenced code blocks (```).
  */
 export const ProseContent: React.FC<ProseContentProps> = ({ text, className = '' }) => {
-  const blocks = text
+  const blocks: { code?: string; text?: string }[] = [];
+  text
     .trim()
-    .split(/\n\s*\n/)
-    .map((b) => b.trim())
-    .filter(Boolean);
+    .split(/^```[a-z]*[ \t]*$/m)
+    .forEach((chunk, i) => {
+      if (i % 2 === 1) {
+        blocks.push({ code: chunk.replace(/^\n|\n$/g, '') });
+        return;
+      }
+      chunk
+        .split(/\n\s*\n/)
+        .map((b) => b.trim())
+        .filter(Boolean)
+        .forEach((b) => blocks.push({ text: b }));
+    });
 
   return (
     <div className={`book-prose ${className}`}>
-      {blocks.map((block, bIdx) => {
+      {blocks.map(({ code, text: block = '' }, bIdx) => {
+        if (code !== undefined) {
+          return (
+            <pre key={bIdx} className="code-block">
+              <code>{code}</code>
+            </pre>
+          );
+        }
         const lines = block.split('\n').map((l) => l.trim());
         const isBulletList = lines.every((l) => l.startsWith('- ') || l.startsWith('* '));
 

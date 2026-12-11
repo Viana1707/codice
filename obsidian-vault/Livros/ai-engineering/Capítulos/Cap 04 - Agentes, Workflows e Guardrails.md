@@ -64,6 +64,12 @@ tags:
 > [!question]- Checkpoint de Compreensão: Qual o maior risco de rodar um agente em `while (true)` sem contador `maxSteps` quando uma ferramenta externa retorna erro?
 > **Resposta-chave:** O agente pode entrar em loop infinito tentando chamar a mesma ferramenta repetidamente, queimando tokens/dinheiro e travando a requisição.
 
+## Para se aprofundar
+
+- [ReAct: Synergizing Reasoning and Acting in Language Models](https://arxiv.org/abs/2210.03629) — Yao et al., 2022. O padrão raciocinar-agir-observar dos agentes.
+- [Building effective agents](https://www.anthropic.com/engineering/building-effective-agents) — Anthropic. Workflows orquestrados por código versus agentes autônomos.
+- [OWASP Top 10 for LLM Applications](https://genai.owasp.org/llm-top-10/) — OWASP. Guardrails e defesa contra prompt injection.
+
 ---
 
 ## Caderno de Prática & Suas Notas Feynman

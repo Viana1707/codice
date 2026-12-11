@@ -55,6 +55,10 @@ tags:
 > [!question]- Checkpoint de Compreensão: Por que pacotes de uma mesma requisição não precisam seguir exatamente o mesmo caminho físico?
 > **Resposta-chave:** Porque cada pacote carrega seu próprio endereço de destino no cabeçalho IP, permitindo que roteadores escolham o próximo salto disponível de forma independente.
 
+## Para se aprofundar
+
+- [High Performance Browser Networking — Primer on Latency and Bandwidth](https://hpbn.co/) — Ilya Grigorik. Como pacotes atravessam a rede e de onde vem o atraso.
+
 ---
 
 ## Caderno de Prática & Suas Notas Feynman

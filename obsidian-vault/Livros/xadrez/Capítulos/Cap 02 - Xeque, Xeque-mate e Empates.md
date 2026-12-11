@@ -156,6 +156,11 @@ tags:
 > [!question]- Checkpoint de Compreensão: Qual a diferença entre xeque-mate e afogamento?
 > **Resposta-chave:** Nos dois o jogador não tem lance legal, mas no mate o rei está em xeque (vitória de quem atacou) e no afogamento não está (empate).
 
+## Para se aprofundar
+
+- [Leis do xadrez](https://pt.wikipedia.org/wiki/Leis_do_xadrez) — Wikipédia. Resumo em português de xeque, xeque-mate e todos os tipos de empate.
+- [Lichess — Prática: mates básicos](https://lichess.org/practice) — Lichess. Treine o mate da escada, com dama e com torre contra o rei sozinho.
+
 ---
 
 ## Caderno de Prática & Suas Notas Feynman

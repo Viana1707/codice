@@ -51,6 +51,10 @@ tags:
 > [!question]- Checkpoint de Compreensão: Segundo Delgado et al. (2018), qual hábito prejudica a compreensão em telas mesmo entre jovens acostumados com tecnologia?
 > **Resposta-chave:** A leitura superficial (skimming) combinada com excesso de confiança metacognitiva — achar que entendeu só porque o texto pareceu rápido e familiar.
 
+## Para se aprofundar
+
+- [Improving Students’ Learning With Effective Learning Techniques](https://doi.org/10.1177/1529100612453266) — Dunlosky et al., 2013. Por que reler e grifar rendem pouco.
+
 ---
 
 ## Caderno de Prática & Suas Notas Feynman

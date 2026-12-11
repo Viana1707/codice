@@ -10,6 +10,7 @@ import {
   Map,
 } from 'lucide-react';
 import { Book, BookPhase, BookProgressMap } from '../types/book';
+import { ReferenceList } from './ReferenceList';
 
 interface RoadmapViewProps {
   book: Book;
@@ -226,6 +227,8 @@ export const RoadmapView: React.FC<RoadmapViewProps> = ({
           );
         })}
       </div>
+
+      <ReferenceList title="Referências e leitura complementar" references={book.references} />
     </main>
   );
 };

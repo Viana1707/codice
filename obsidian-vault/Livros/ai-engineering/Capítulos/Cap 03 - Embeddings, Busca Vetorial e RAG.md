@@ -94,6 +94,11 @@ tags:
 > [!question]- Checkpoint de Compreensão: Qual o papel do Reranker entre a busca inicial (Top-20) e o envio de trechos ao LLM?
 > **Resposta-chave:** O Reranker compara pergunta e cada trecho candidato juntos com muito mais precisão semântica, reordenando os resultados para enviar apenas os 3–5 trechos realmente relevantes ao LLM.
 
+## Para se aprofundar
+
+- [Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks](https://arxiv.org/abs/2005.11401) — Lewis et al., 2020. O RAG original.
+- [Lost in the Middle: How Language Models Use Long Contexts](https://arxiv.org/abs/2307.03172) — Liu et al., 2023. Por que a posição da informação no contexto importa.
+
 ---
 
 ## Caderno de Prática & Suas Notas Feynman

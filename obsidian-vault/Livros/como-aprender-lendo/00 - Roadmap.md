@@ -41,3 +41,11 @@ flowchart LR
 ### Aplicação
 
 - [ ] [[Cap 03 - Codificação Dupla e Carga Cognitiva]] (8 min) — Entender como unir texto conciso, ilustrações úteis e analogias simples respeita a memória de trabalho.
+
+## Referências
+
+- [Improving Students’ Learning With Effective Learning Techniques](https://doi.org/10.1177/1529100612453266) — Dunlosky et al., Psychological Science in the Public Interest, 2013. A revisão que avaliou 10 técnicas de estudo; base de todo o livro.
+- [Test-Enhanced Learning](https://doi.org/10.1111/j.1467-9280.2006.01693.x) — Roediger e Karpicke, Psychological Science, 2006. O experimento clássico do efeito de testagem (recordação ativa).
+- [Distributed practice in verbal recall tasks](https://doi.org/10.1037/0033-2909.132.3.354) — Cepeda et al., Psychological Bulletin, 2006. Meta-análise sobre o espaçamento das revisões.
+- [Cognitive Load During Problem Solving: Effects on Learning](https://doi.org/10.1207/s15516709cog1202_4) — John Sweller, Cognitive Science, 1988. A origem da teoria da carga cognitiva.
+- **Mental Representations: A Dual Coding Approach** — Allan Paivio, Oxford University Press, 1986. A teoria da codificação dupla (palavra + imagem).

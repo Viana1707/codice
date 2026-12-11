@@ -53,3 +53,12 @@ flowchart LR
 ### Domínio
 
 - [ ] [[Cap 06 - SLOs, Incidentes e Cultura de Qualidade]] (11 min) — Definir SLOs de dados com orçamento de erro, conduzir um incidente de dados do alerta ao post-mortem e estruturar responsabilidades para a qualidade se sustentar.
+
+## Referências
+
+- [DAMA-DMBOK: Data Management Body of Knowledge (2ª edição)](https://www.dama.org/cpages/body-of-knowledge) — DAMA International. O guia de referência da gestão de dados; o capítulo de qualidade de dados define as dimensões usadas no livro.
+- [Beyond Accuracy: What Data Quality Means to Data Consumers](https://doi.org/10.1080/07421222.1996.11518099) — Richard Wang e Diane Strong, Journal of Management Information Systems, 1996. O estudo clássico que mostrou que qualidade é "adequação ao uso" e organizou as dimensões de qualidade.
+- [Data Tests](https://docs.getdbt.com/docs/build/data-tests) — Documentação do dbt. Como escrever testes de dados (unique, not_null, relationships) direto no pipeline.
+- [Great Expectations](https://docs.greatexpectations.io/docs/) — Documentação oficial. Framework aberto de validação de dados com "expectativas" declarativas.
+- [Open Data Contract Standard (ODCS)](https://bitol-io.github.io/open-data-contract-standard/) — Bitol / Linux Foundation AI & Data. Padrão aberto para escrever contratos de dados em YAML.
+- [Site Reliability Engineering — Service Level Objectives](https://sre.google/sre-book/service-level-objectives/) — Google. A origem de SLI, SLO e orçamento de erro, aplicados no capítulo 6 aos dados.

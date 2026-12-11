@@ -1,0 +1,23 @@
+---
+type: codice-concept
+concept: "NULL"
+books_count: 1
+mentions_count: 1
+tags:
+  - codice
+  - conceito
+---
+
+# NULL
+
+> Conceito conectado automaticamente pelo Códice em **1** capítulo(s) de **1** livro(s).
+
+## Onde aparece nos seus estudos
+
+- **SQL na Prática: Da Primeira Consulta à Performance** → [[Cap 01 - Tabelas e Consultas Básicas]] (Ordenar, limitar e o NULL)
+
+<!-- CODICE:USER-NOTES-START -->
+## Síntese Pessoal do Conceito
+
+- Espaço livre para suas próprias ideias, dúvidas e links `[[...]]`. Este bloco é preservado nas sincronizações automáticas do Códice.
+<!-- CODICE:USER-NOTES-END -->

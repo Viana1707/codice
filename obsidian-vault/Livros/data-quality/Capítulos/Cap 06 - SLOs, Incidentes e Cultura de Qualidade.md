@@ -111,6 +111,11 @@ tags:
 > [!question]- Checkpoint de Compreensão: Por que o post-mortem deve ser sem culpados?
 > **Resposta-chave:** Porque buscar culpados faz as pessoas esconderem informações; o foco em processos e sistemas revela a causa raiz real e gera defesas que evitam a repetição.
 
+## Para se aprofundar
+
+- [Service Level Objectives](https://sre.google/sre-book/service-level-objectives/) — Google SRE Book. Como escolher SLIs, definir SLOs e usar orçamento de erro.
+- [Postmortem Culture: Learning from Failure](https://sre.google/sre-book/postmortem-culture/) — Google SRE Book. Post-mortems sem culpados, aplicáveis a incidentes de dados.
+
 ---
 
 ## Caderno de Prática & Suas Notas Feynman

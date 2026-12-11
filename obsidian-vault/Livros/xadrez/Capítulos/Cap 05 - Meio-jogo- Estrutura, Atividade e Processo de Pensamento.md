@@ -138,6 +138,11 @@ tags:
 > [!question]- Checkpoint de Compreensão: Qual é o primeiro passo da rotina e por que ele vem antes do seu plano?
 > **Resposta-chave:** Perguntar o que o último lance do adversário ameaça, porque um plano bom não adianta se você perde material ou leva mate no lance seguinte.
 
+## Para se aprofundar
+
+- **Meu Sistema** — Aron Nimzowitsch. O clássico da estratégia posicional: casas fortes, colunas abertas, peões.
+- [Lichess — Análise](https://lichess.org/analysis) — Lichess. Analise suas partidas com o motor para achar os momentos críticos.
+
 ---
 
 ## Caderno de Prática & Suas Notas Feynman

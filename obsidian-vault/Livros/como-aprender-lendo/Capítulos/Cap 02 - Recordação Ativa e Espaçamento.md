@@ -55,6 +55,12 @@ tags:
 > [!question]- Checkpoint de Compreensão: Quais foram as duas únicas técnicas classificadas com "alta utilidade" por Dunlosky et al. (2013)?
 > **Resposta-chave:** Practice Testing (recordação ativa / testar-se) e Distributed Practice (prática espaçada ao longo do tempo).
 
+## Para se aprofundar
+
+- [Test-Enhanced Learning](https://doi.org/10.1111/j.1467-9280.2006.01693.x) — Roediger e Karpicke, 2006. Testar-se vence reler, mesmo sem feedback.
+- [Distributed practice in verbal recall tasks](https://doi.org/10.1037/0033-2909.132.3.354) — Cepeda et al., 2006. Quanto espaçar as revisões.
+- [Learning Concepts and Categories: Is Spacing the "Enemy of Induction"?](https://doi.org/10.1111/j.1467-9280.2008.02127.x) — Kornell e Bjork, Psychological Science, 2008. O experimento que mostrou o ganho da prática intercalada.
+
 ---
 
 ## Caderno de Prática & Suas Notas Feynman

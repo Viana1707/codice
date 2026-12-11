@@ -148,6 +148,11 @@ tags:
 > [!question]- Checkpoint de Compreensão: Quando um limiar dinâmico é mais adequado que um estático?
 > **Resposta-chave:** Quando a métrica não tem um valor correto fixo e varia naturalmente, como volume de linhas ou soma de vendas; aí a referência é o próprio histórico.
 
+## Para se aprofundar
+
+- [Great Expectations — Data Assistants e profiling](https://docs.greatexpectations.io/docs/) — Documentação oficial. Como gerar perfis e expectativas iniciais a partir dos dados.
+- [Forecasting: Principles and Practice (3ª edição)](https://otexts.com/fpp3/) — Rob J. Hyndman e George Athanasopoulos. Livro gratuito online; base estatística para limiares, sazonalidade e séries temporais.
+
 ---
 
 ## Caderno de Prática & Suas Notas Feynman

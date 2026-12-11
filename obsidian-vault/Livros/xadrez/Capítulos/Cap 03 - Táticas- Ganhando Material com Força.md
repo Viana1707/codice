@@ -171,6 +171,11 @@ tags:
 > [!question]- Checkpoint de Compreensão: Por que o xeque descoberto costuma ganhar material?
 > **Resposta-chave:** Porque o adversário é obrigado a responder ao xeque da peça revelada, e a peça que se moveu fica livre para capturar ou atacar qualquer alvo nesse mesmo lance.
 
+## Para se aprofundar
+
+- [Lichess — Problemas](https://lichess.org/training) — Lichess. Treino diário de garfos, cravadas, espetos e mates.
+- [Chess tactic](https://en.wikipedia.org/wiki/Chess_tactic) — Wikipedia (em inglês). Catálogo dos motivos táticos com diagramas.
+
 ---
 
 ## Caderno de Prática & Suas Notas Feynman

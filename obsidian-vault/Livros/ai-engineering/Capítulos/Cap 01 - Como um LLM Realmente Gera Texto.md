@@ -84,6 +84,10 @@ tags:
 > [!question]- Checkpoint de Compreensão: Por que um LLM é considerado stateless entre chamadas de API e o que isso implica para o histórico de chat?
 > **Resposta-chave:** Porque o modelo não armazena estado entre requisições; a aplicação cliente/backend precisa armazenar a conversa e reenviar os turnos relevantes dentro da janela de contexto a cada nova chamada.
 
+## Para se aprofundar
+
+- [Attention Is All You Need](https://arxiv.org/abs/1706.03762) — Vaswani et al., 2017. Self-attention e a arquitetura Transformer.
+
 ---
 
 ## Caderno de Prática & Suas Notas Feynman

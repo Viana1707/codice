@@ -113,6 +113,14 @@ export const comoInternetFuncionaBook: Book = {
           },
         },
       ],
+      furtherReading: [
+        {
+          "title": "High Performance Browser Networking — Primer on Latency and Bandwidth",
+          "author": "Ilya Grigorik",
+          "url": "https://hpbn.co/",
+          "note": "Como pacotes atravessam a rede e de onde vem o atraso."
+        }
+      ],
       practice: {
         activeRecall: [
           {
@@ -203,6 +211,20 @@ export const comoInternetFuncionaBook: Book = {
           },
         },
       ],
+      furtherReading: [
+        {
+          "title": "DNS",
+          "author": "MDN Web Docs",
+          "url": "https://developer.mozilla.org/en-US/docs/Glossary/DNS",
+          "note": "O que é e como funciona a resolução de nomes."
+        },
+        {
+          "title": "RFC 9293 — Transmission Control Protocol",
+          "author": "IETF",
+          "url": "https://www.rfc-editor.org/rfc/rfc9293",
+          "note": "O handshake de três vias na fonte."
+        }
+      ],
       practice: {
         activeRecall: [
           {
@@ -279,6 +301,20 @@ export const comoInternetFuncionaBook: Book = {
           },
         },
       ],
+      furtherReading: [
+        {
+          "title": "An overview of HTTP",
+          "author": "MDN Web Docs",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview",
+          "note": "Mensagens, métodos e headers com exemplos."
+        },
+        {
+          "title": "RFC 9110 — HTTP Semantics",
+          "author": "IETF",
+          "url": "https://www.rfc-editor.org/rfc/rfc9110",
+          "note": "Referência oficial de status codes."
+        }
+      ],
       practice: {
         activeRecall: [
           {
@@ -352,6 +388,20 @@ export const comoInternetFuncionaBook: Book = {
           },
         },
       ],
+      furtherReading: [
+        {
+          "title": "HTTP caching",
+          "author": "MDN Web Docs",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching",
+          "note": "Cache-Control, validação e boas práticas."
+        },
+        {
+          "title": "Latency",
+          "author": "MDN Web Docs",
+          "url": "https://developer.mozilla.org/en-US/docs/Glossary/Latency",
+          "note": "Definição e fatores que aumentam a latência."
+        }
+      ],
       practice: {
         activeRecall: [
           {
@@ -388,5 +438,31 @@ export const comoInternetFuncionaBook: Book = {
         ],
       },
     },
+  ],
+  references: [
+    {
+      "title": "High Performance Browser Networking",
+      "author": "Ilya Grigorik, O'Reilly (gratuito online)",
+      "url": "https://hpbn.co/",
+      "note": "TCP, TLS, HTTP e latência explicados em profundidade."
+    },
+    {
+      "title": "An overview of HTTP",
+      "author": "MDN Web Docs",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview",
+      "note": "Introdução clara a requisições, respostas e headers."
+    },
+    {
+      "title": "RFC 9110 — HTTP Semantics",
+      "author": "IETF",
+      "url": "https://www.rfc-editor.org/rfc/rfc9110",
+      "note": "A especificação oficial de métodos, status codes e headers."
+    },
+    {
+      "title": "RFC 9293 — Transmission Control Protocol",
+      "author": "IETF",
+      "url": "https://www.rfc-editor.org/rfc/rfc9293",
+      "note": "A especificação atual do TCP, incluindo o handshake."
+    }
   ],
 };

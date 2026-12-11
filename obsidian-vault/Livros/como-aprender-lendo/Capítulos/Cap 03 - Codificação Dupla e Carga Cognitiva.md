@@ -53,6 +53,11 @@ tags:
 > [!question]- Checkpoint de Compreensão: Qual é o ganho de combinar explicação verbal concisa com um diagrama relevante segundo Allan Paivio?
 > **Resposta-chave:** Ativa dois subsistemas complementares (verbal e visual/não-verbal), criando conexões duplas na memória e facilitando a construção do modelo mental.
 
+## Para se aprofundar
+
+- [Cognitive Load During Problem Solving](https://doi.org/10.1207/s15516709cog1202_4) — John Sweller, 1988. Carga intrínseca, extrínseca e por que menos distração ajuda.
+- **Mental Representations: A Dual Coding Approach** — Allan Paivio, 1986. Codificação dupla em profundidade.
+
 ---
 
 ## Caderno de Prática & Suas Notas Feynman

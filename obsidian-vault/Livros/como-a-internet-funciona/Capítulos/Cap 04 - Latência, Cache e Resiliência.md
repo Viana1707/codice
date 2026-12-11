@@ -53,6 +53,11 @@ tags:
 > [!question]- Checkpoint de Compreensão: Por que adicionamos "jitter" (um atraso aleatório) ao retry com backoff exponencial?
 > **Resposta-chave:** Para evitar que todos os clientes que falharam juntos tentem reconectar exatamente no mesmo instante e derrubem o servidor novamente.
 
+## Para se aprofundar
+
+- [HTTP caching](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching) — MDN Web Docs. Cache-Control, validação e boas práticas.
+- [Latency](https://developer.mozilla.org/en-US/docs/Glossary/Latency) — MDN Web Docs. Definição e fatores que aumentam a latência.
+
 ---
 
 ## Caderno de Prática & Suas Notas Feynman

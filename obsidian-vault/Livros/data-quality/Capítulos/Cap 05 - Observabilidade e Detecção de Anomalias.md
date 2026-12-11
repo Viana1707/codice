@@ -151,6 +151,11 @@ tags:
 > [!question]- Checkpoint de Compreensão: Em que sentido a linhagem é percorrida para encontrar a causa raiz de um número estranho num dashboard?
 > **Resposta-chave:** Para trás (rio acima): do dashboard em direção às fontes, verificando cada etapa até encontrar a primeira em que o problema aparece.
 
+## Para se aprofundar
+
+- [What Is Data Observability?](https://www.montecarlodata.com/blog-what-is-data-observability/) — Monte Carlo. Os pilares de observabilidade de dados: atualidade, volume, schema, distribuição e linhagem.
+- [Forecasting: Principles and Practice — decomposição de séries](https://otexts.com/fpp3/) — Hyndman e Athanasopoulos. Como separar tendência e sazonalidade antes de detectar anomalias.
+
 ---
 
 ## Caderno de Prática & Suas Notas Feynman

@@ -16,6 +16,8 @@ import { Book, Chapter, ReaderPreferences } from '../types/book';
 import { ProseContent } from './ProseContent';
 import { SvgIllustration } from './SvgIllustration';
 import { ChessBoardWidget } from './ChessBoardWidget';
+import { SqlExerciseWidget } from './SqlExerciseWidget';
+import { ReferenceList } from './ReferenceList';
 
 interface BookReaderViewProps {
   book: Book;
@@ -203,6 +205,10 @@ export const BookReaderView: React.FC<BookReaderViewProps> = ({
           <ChessBoardWidget key={b.id} board={b} />
         ))}
 
+        {section.sqlExercises?.map((x) => (
+          <SqlExerciseWidget key={x.id} exercise={x} />
+        ))}
+
         {/* Explicação Nível Criança (ELI5) */}
         {section.eli5 && (
           <aside className="eli5-box">
@@ -325,6 +331,10 @@ export const BookReaderView: React.FC<BookReaderViewProps> = ({
       </section>
 
       {/* Paginação inferior */}
+      {isLastSection && (
+        <ReferenceList title="Para se aprofundar" references={chapter.furtherReading} />
+      )}
+
       <footer
         style={{
           display: 'flex',

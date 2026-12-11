@@ -3,6 +3,7 @@ import { chessPositionSvg } from './chessSvg';
 import {
   Book,
   BookPhase,
+  BookReference,
   BookProgressMap,
   BookSection,
   Chapter,
@@ -189,6 +190,17 @@ function escapeYaml(value: string): string {
   return `"${value.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
 }
 
+function formatReference(ref: BookReference): string {
+  const safe =
+    ref.url && /^https:\/\/[^\s"'<>]+$/.test(ref.url)
+      ? ref.url.replace(/\(/g, '%28').replace(/\)/g, '%29')
+      : null;
+  const title = safe ? `[${ref.title.replace(/[[\]]/g, '')}](${safe})` : `**${ref.title}**`;
+  const author = ref.author ? ` — ${ref.author}` : '';
+  const note = ref.note ? `. ${ref.note}` : '';
+  return `- ${title}${author}${note}`;
+}
+
 function buildChapterMarkdown(params: {
   book: Book;
   chapter: Chapter;
@@ -292,8 +304,19 @@ function buildChapterMarkdown(params: {
       lines.push(toCalloutLines(section.technicalExample.walkthrough), '');
     }
 
+    for (const ex of section.sqlExercises ?? []) {
+      lines.push(`> [!example] Exercício SQL — ${ex.title}`);
+      lines.push(toCalloutLines(ex.prompt));
+      if (ex.hint) lines.push('>', toCalloutLines(`**Dica:** ${ex.hint}`));
+      lines.push('', `> [!success]- Solução — ${ex.title}`, '> ```sql', toCalloutLines(ex.solutionSql), '> ```', '');
+    }
+
     lines.push(`> [!question]- Checkpoint de Compreensão: ${section.microCheck.question}`);
     lines.push(toCalloutLines(`**Resposta-chave:** ${section.microCheck.answer}`), '');
+  }
+
+  if (chapter.furtherReading?.length) {
+    lines.push('## Para se aprofundar', '', ...chapter.furtherReading.map(formatReference), '');
   }
 
   lines.push('---', '', '## Caderno de Prática & Suas Notas Feynman', '');
@@ -385,6 +408,10 @@ function buildBookRoadmapMarkdown(
       );
     }
     lines.push('');
+  }
+
+  if (book.references?.length) {
+    lines.push('## Referências', '', ...book.references.map(formatReference), '');
   }
 
   return lines.join('\n');

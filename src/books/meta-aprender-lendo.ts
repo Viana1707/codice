@@ -92,6 +92,14 @@ export const metaAprenderLendoBook: Book = {
           },
         },
       ],
+      furtherReading: [
+        {
+          "title": "Improving Students’ Learning With Effective Learning Techniques",
+          "author": "Dunlosky et al., 2013",
+          "url": "https://doi.org/10.1177/1529100612453266",
+          "note": "Por que reler e grifar rendem pouco."
+        }
+      ],
       practice: {
         activeRecall: [
           {
@@ -182,6 +190,26 @@ export const metaAprenderLendoBook: Book = {
           },
         },
       ],
+      furtherReading: [
+        {
+          "title": "Test-Enhanced Learning",
+          "author": "Roediger e Karpicke, 2006",
+          "url": "https://doi.org/10.1111/j.1467-9280.2006.01693.x",
+          "note": "Testar-se vence reler, mesmo sem feedback."
+        },
+        {
+          "title": "Distributed practice in verbal recall tasks",
+          "author": "Cepeda et al., 2006",
+          "url": "https://doi.org/10.1037/0033-2909.132.3.354",
+          "note": "Quanto espaçar as revisões."
+        },
+        {
+          "title": "Learning Concepts and Categories: Is Spacing the \"Enemy of Induction\"?",
+          "author": "Kornell e Bjork, Psychological Science, 2008",
+          "url": "https://doi.org/10.1111/j.1467-9280.2008.02127.x",
+          "note": "O experimento que mostrou o ganho da prática intercalada."
+        }
+      ],
       practice: {
         activeRecall: [
           {
@@ -266,6 +294,19 @@ export const metaAprenderLendoBook: Book = {
           },
         },
       ],
+      furtherReading: [
+        {
+          "title": "Cognitive Load During Problem Solving",
+          "author": "John Sweller, 1988",
+          "url": "https://doi.org/10.1207/s15516709cog1202_4",
+          "note": "Carga intrínseca, extrínseca e por que menos distração ajuda."
+        },
+        {
+          "title": "Mental Representations: A Dual Coding Approach",
+          "author": "Allan Paivio, 1986",
+          "note": "Codificação dupla em profundidade."
+        }
+      ],
       practice: {
         activeRecall: [
           {
@@ -301,5 +342,36 @@ export const metaAprenderLendoBook: Book = {
         ],
       },
     },
+  ],
+  references: [
+    {
+      "title": "Improving Students’ Learning With Effective Learning Techniques",
+      "author": "Dunlosky et al., Psychological Science in the Public Interest, 2013",
+      "url": "https://doi.org/10.1177/1529100612453266",
+      "note": "A revisão que avaliou 10 técnicas de estudo; base de todo o livro."
+    },
+    {
+      "title": "Test-Enhanced Learning",
+      "author": "Roediger e Karpicke, Psychological Science, 2006",
+      "url": "https://doi.org/10.1111/j.1467-9280.2006.01693.x",
+      "note": "O experimento clássico do efeito de testagem (recordação ativa)."
+    },
+    {
+      "title": "Distributed practice in verbal recall tasks",
+      "author": "Cepeda et al., Psychological Bulletin, 2006",
+      "url": "https://doi.org/10.1037/0033-2909.132.3.354",
+      "note": "Meta-análise sobre o espaçamento das revisões."
+    },
+    {
+      "title": "Cognitive Load During Problem Solving: Effects on Learning",
+      "author": "John Sweller, Cognitive Science, 1988",
+      "url": "https://doi.org/10.1207/s15516709cog1202_4",
+      "note": "A origem da teoria da carga cognitiva."
+    },
+    {
+      "title": "Mental Representations: A Dual Coding Approach",
+      "author": "Allan Paivio, Oxford University Press, 1986",
+      "note": "A teoria da codificação dupla (palavra + imagem)."
+    }
   ],
 };

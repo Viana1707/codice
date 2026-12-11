@@ -1,7 +1,7 @@
 ---
 type: codice-moc
-updated_at: "2026-12-09T15:44:21.614Z"
-books_count: 5
+updated_at: "2026-12-11T15:10:06.241Z"
+books_count: 6
 due_reviews: 0
 tags:
   - codice
@@ -10,7 +10,7 @@ tags:
 
 # Índice Códice — Ecossistema de Aprendizado
 
-> Sincronizado em **09/12/2026, 12:44:21** · **0/24** capítulos dominados · **0** revisão(ões) espaçada(s) pendente(s) no Códice.
+> Sincronizado em **11/12/2026, 12:10:06** · **0/29** capítulos dominados · **0** revisão(ões) espaçada(s) pendente(s) no Códice.
 
 ## Seus Livros e Roadmaps
 
@@ -18,6 +18,7 @@ tags:
 - [[Livros/como-a-internet-funciona/00 - Roadmap.md|Como a Internet Realmente Funciona: Do Cabo à API]] — *Redes & Arquitetura Web* (0/4 capítulos) · [[Livros/como-a-internet-funciona/como-a-internet-funciona.canvas|Canvas]]
 - [[Livros/ai-engineering/00 - Roadmap.md|AI Engineering: Do Token à Produção Confiável]] — *AI Engineering* (0/5 capítulos) · [[Livros/ai-engineering/ai-engineering.canvas|Canvas]]
 - [[Livros/data-quality/00 - Roadmap.md|Qualidade de Dados a Fundo: Da Métrica ao Contrato]] — *Data Quality* (0/6 capítulos) · [[Livros/data-quality/data-quality.canvas|Canvas]]
+- [[Livros/sql/00 - Roadmap.md|SQL na Prática: Da Primeira Consulta à Performance]] — *SQL* (0/5 capítulos) · [[Livros/sql/sql.canvas|Canvas]]
 - [[Livros/xadrez/00 - Roadmap.md|Xadrez do Zero ao Plano: Regras, Táticas e Finais]] — *Xadrez* (0/6 capítulos) · [[Livros/xadrez/xadrez.canvas|Canvas]]
 
 ## Como explorar este Vault no Obsidian

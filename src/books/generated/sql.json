@@ -1,0 +1,1078 @@
+{
+  "id": "book-sql",
+  "slug": "sql",
+  "title": "SQL na Prática: Da Primeira Consulta à Performance",
+  "subtitle": "Consultas, agregações, JOINs, CTEs, funções de janela, transações e índices, com exercícios que rodam de verdade no seu navegador.",
+  "topic": "SQL",
+  "authorNote": "Cada seção tem exercícios executados num SQLite dentro do navegador, sobre a mesma loja de exemplo, com correção automática.",
+  "estimatedTotalMinutes": 94,
+  "createdAt": "2026-12-11T15:02:22.329Z",
+  "roadmap": [
+    {
+      "chapterId": "sql-cap-1",
+      "phase": "Fundamentos",
+      "title": "Tabelas e Consultas Básicas",
+      "estimatedMinutes": 18,
+      "summary": "Ler qualquer tabela com SELECT, filtrar com WHERE, ordenar com ORDER BY e tratar NULL corretamente."
+    },
+    {
+      "chapterId": "sql-cap-2",
+      "phase": "Mecanismos",
+      "title": "Agregações e Agrupamentos",
+      "estimatedMinutes": 18,
+      "summary": "Resumir dados com COUNT, SUM e AVG, agrupar com GROUP BY e filtrar grupos com HAVING."
+    },
+    {
+      "chapterId": "sql-cap-3",
+      "phase": "Mecanismos",
+      "title": "Juntando Tabelas com JOIN",
+      "estimatedMinutes": 20,
+      "summary": "Combinar tabelas com INNER JOIN e LEFT JOIN, encontrar registros sem correspondência e montar relatórios com várias tabelas."
+    },
+    {
+      "chapterId": "sql-cap-4",
+      "phase": "Aplicação",
+      "title": "Subconsultas, CTEs e Funções de Janela",
+      "estimatedMinutes": 20,
+      "summary": "Quebrar consultas complexas em etapas com subconsultas e WITH e calcular rankings e totais acumulados com funções de janela."
+    },
+    {
+      "chapterId": "sql-cap-5",
+      "phase": "Domínio",
+      "title": "Alterando Dados e Performance",
+      "estimatedMinutes": 18,
+      "summary": "Inserir, atualizar e apagar dados com segurança usando transações e acelerar consultas com índices e EXPLAIN."
+    }
+  ],
+  "chapters": [
+    {
+      "id": "sql-cap-1",
+      "order": 1,
+      "phase": "Fundamentos",
+      "title": "Tabelas e Consultas Básicas",
+      "objective": "Ler qualquer tabela com SELECT, filtrar com WHERE, ordenar com ORDER BY e tratar NULL corretamente.",
+      "estimatedMinutes": 18,
+      "prerequisites": [],
+      "concepts": [
+        "Modelo Relacional",
+        "SELECT",
+        "NULL"
+      ],
+      "sections": [
+        {
+          "id": "sql-1-1",
+          "heading": "Tabelas, linhas e chaves",
+          "essence": "Um banco relacional guarda dados em **tabelas**. Cada coluna tem um nome e um tipo (texto, número, data), e cada linha é um registro: um cliente, um produto, um pedido. A ideia vem de Edgar Codd (1970): os dados são conjuntos de linhas, e você descreve **o que** quer, não **como** buscar.\n\nToda tabela bem feita tem uma **chave primária**: uma coluna (ou combinação) que identifica cada linha sem repetir e sem ficar vazia. Em `clientes`, é `id`. Quando outra tabela guarda esse valor (como `pedidos.cliente_id`), temos uma **chave estrangeira**: é ela que liga um pedido ao seu cliente sem copiar nome e cidade em todo pedido.\n\nNeste livro você vai praticar numa loja pequena com quatro tabelas:\n\n- `clientes` (quem compra)\n- `produtos` (o que se vende)\n- `pedidos` (quem comprou e quando)\n- `itens_pedido` (o que veio em cada pedido, quantidade e preço pago)\n\nO SQL que você vai escrever roda de verdade no seu navegador, num SQLite. A sintaxe básica é praticamente a mesma do PostgreSQL, MySQL e SQL Server.",
+          "illustration": {
+            "svg": "<svg viewBox=\"0 0 640 200\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\"><defs><marker id=\"seta\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto\"><path d=\"M0,0 L10,5 L0,10 z\" fill=\"#9a4a24\"/></marker></defs><text x=\"20\" y=\"24\" font-size=\"13\" font-weight=\"bold\" fill=\"#24211d\">Tabela clientes</text>\n<rect x=\"20\" y=\"36\" width=\"420\" height=\"28\" fill=\"#e0eaff\" stroke=\"#1d4ed8\"/>\n<text x=\"40\" y=\"55\" font-size=\"12\" font-weight=\"bold\" fill=\"#1d4ed8\">id</text>\n<text x=\"110\" y=\"55\" font-size=\"12\" font-weight=\"bold\" fill=\"#1d4ed8\">nome</text>\n<text x=\"250\" y=\"55\" font-size=\"12\" font-weight=\"bold\" fill=\"#1d4ed8\">cidade</text>\n<text x=\"350\" y=\"55\" font-size=\"12\" font-weight=\"bold\" fill=\"#1d4ed8\">criado_em</text>\n<rect x=\"20\" y=\"64\" width=\"420\" height=\"26\" fill=\"#faefd9\" stroke=\"#a46313\"/>\n<text x=\"40\" y=\"82\" font-size=\"12\" fill=\"#24211d\">1</text><text x=\"110\" y=\"82\" font-size=\"12\" fill=\"#24211d\">Ana Souza</text><text x=\"250\" y=\"82\" font-size=\"12\" fill=\"#24211d\">Recife</text><text x=\"350\" y=\"82\" font-size=\"12\" fill=\"#24211d\">2024-01-10</text>\n<rect x=\"20\" y=\"90\" width=\"420\" height=\"26\" fill=\"#fffdf8\" stroke=\"#d9d1c3\"/>\n<text x=\"40\" y=\"108\" font-size=\"12\" fill=\"#24211d\">2</text><text x=\"110\" y=\"108\" font-size=\"12\" fill=\"#24211d\">Bruno Lima</text><text x=\"250\" y=\"108\" font-size=\"12\" fill=\"#24211d\">Natal</text><text x=\"350\" y=\"108\" font-size=\"12\" fill=\"#24211d\">2024-02-03</text>\n<rect x=\"20\" y=\"116\" width=\"420\" height=\"26\" fill=\"#fffdf8\" stroke=\"#d9d1c3\"/>\n<text x=\"40\" y=\"134\" font-size=\"12\" fill=\"#24211d\">7</text><text x=\"110\" y=\"134\" font-size=\"12\" fill=\"#24211d\">Gabi Costa</text><text x=\"250\" y=\"134\" font-size=\"12\" fill=\"#a53131\">NULL</text><text x=\"350\" y=\"134\" font-size=\"12\" fill=\"#24211d\">2024-06-02</text>\n<rect x=\"24\" y=\"38\" width=\"56\" height=\"102\" fill=\"none\" stroke=\"#15803d\" stroke-width=\"2.5\" stroke-dasharray=\"5 3\"/>\n<line x1=\"500\" y1=\"50\" x2=\"445\" y2=\"50\" stroke=\"#9a4a24\" stroke-width=\"2\" marker-end=\"url(#seta)\"/><text x=\"505\" y=\"54\" font-size=\"12\" fill=\"#24211d\">colunas (atributos)</text>\n<line x1=\"500\" y1=\"77\" x2=\"445\" y2=\"77\" stroke=\"#9a4a24\" stroke-width=\"2\" marker-end=\"url(#seta)\"/><text x=\"505\" y=\"81\" font-size=\"12\" fill=\"#24211d\">linha (registro)</text>\n<line x1=\"500\" y1=\"160\" x2=\"60\" y2=\"145\" stroke=\"#9a4a24\" stroke-width=\"2\" marker-end=\"url(#seta)\"/><text x=\"505\" y=\"164\" font-size=\"12\" fill=\"#15803d\">chave primária</text>\n<text x=\"505\" y=\"180\" font-size=\"11\" fill=\"#15803d\">única e nunca vazia</text>\n<line x1=\"500\" y1=\"128\" x2=\"300\" y2=\"130\" stroke=\"#9a4a24\" stroke-width=\"2\" marker-end=\"url(#seta)\"/><text x=\"505\" y=\"124\" font-size=\"12\" fill=\"#a53131\">NULL = desconhecido</text></svg>",
+            "caption": "Figura 1.1 — Anatomia de uma tabela: colunas, linhas, chave primária e um valor NULL."
+          },
+          "eli5": {
+            "title": "A planilha da escola",
+            "analogy": "Pense na lista de chamada da escola. Cada coluna é uma informação (número, nome, turma) e cada linha é um aluno. O número de chamada é a chave: não existem dois alunos com o mesmo número. Quando o professor anota uma nota, ele escreve só o número do aluno, não o nome inteiro de novo; é assim que uma tabela aponta para a outra."
+          },
+          "technicalExample": {
+            "title": "Ler colunas de uma tabela",
+            "language": "sql",
+            "codeOrCase": "SELECT nome, cidade\nFROM clientes;",
+            "walkthrough": "`FROM clientes` diz de onde ler. `SELECT nome, cidade` escolhe quais colunas aparecem no resultado, na ordem escrita. Sem filtro, todas as 7 linhas voltam. `SELECT *` traria todas as colunas, útil para explorar, mas em código de verdade prefira listar as colunas: a consulta fica clara e não quebra se alguém adicionar uma coluna."
+          },
+          "sqlExercises": [
+            {
+              "id": "sql-x-1-1",
+              "title": "Catálogo de produtos",
+              "prompt": "Liste o nome e o preço de todos os produtos.",
+              "setupSql": "CREATE TABLE clientes (\n  id INTEGER PRIMARY KEY,\n  nome TEXT NOT NULL,\n  cidade TEXT,\n  criado_em TEXT NOT NULL\n);\nINSERT INTO clientes VALUES\n  (1, 'Ana Souza', 'Recife', '2024-01-10'),\n  (2, 'Bruno Lima', 'Natal', '2024-02-03'),\n  (3, 'Carla Dias', 'Recife', '2024-02-20'),\n  (4, 'Diego Rocha', 'Fortaleza', '2024-03-15'),\n  (5, 'Elisa Melo', 'Natal', '2024-04-01'),\n  (6, 'Fábio Nunes', 'Salvador', '2024-05-12'),\n  (7, 'Gabi Costa', NULL, '2024-06-02');\n\nCREATE TABLE produtos (\n  id INTEGER PRIMARY KEY,\n  nome TEXT NOT NULL,\n  categoria TEXT NOT NULL,\n  preco REAL NOT NULL\n);\nINSERT INTO produtos VALUES\n  (1, 'Caderno', 'Papelaria', 18.90),\n  (2, 'Caneta', 'Papelaria', 4.50),\n  (3, 'Mochila', 'Acessórios', 149.90),\n  (4, 'Garrafa', 'Acessórios', 39.90),\n  (5, 'Fone de ouvido', 'Eletrônicos', 199.00),\n  (6, 'Carregador', 'Eletrônicos', 79.90),\n  (7, 'Agenda', 'Papelaria', 34.00);\n\nCREATE TABLE pedidos (\n  id INTEGER PRIMARY KEY,\n  cliente_id INTEGER NOT NULL REFERENCES clientes(id),\n  data TEXT NOT NULL,\n  status TEXT NOT NULL\n);\nINSERT INTO pedidos VALUES\n  (1, 1, '2024-03-01', 'entregue'),\n  (2, 1, '2024-04-11', 'entregue'),\n  (3, 2, '2024-04-15', 'cancelado'),\n  (4, 3, '2024-05-02', 'entregue'),\n  (5, 4, '2024-05-20', 'enviado'),\n  (6, 5, '2024-06-08', 'entregue'),\n  (7, 3, '2024-06-15', 'entregue'),\n  (8, 1, '2024-07-01', 'enviado');\n\nCREATE TABLE itens_pedido (\n  pedido_id INTEGER NOT NULL REFERENCES pedidos(id),\n  produto_id INTEGER NOT NULL REFERENCES produtos(id),\n  quantidade INTEGER NOT NULL,\n  preco_unitario REAL NOT NULL,\n  PRIMARY KEY (pedido_id, produto_id)\n);\nINSERT INTO itens_pedido VALUES\n  (1, 1, 2, 18.90), (1, 2, 5, 4.50),\n  (2, 5, 1, 199.00),\n  (3, 3, 1, 149.90),\n  (4, 4, 2, 39.90), (4, 2, 3, 4.50),\n  (5, 6, 1, 79.90), (5, 1, 1, 18.90),\n  (6, 3, 1, 149.90),\n  (7, 5, 1, 199.00), (7, 4, 1, 39.90),\n  (8, 2, 10, 4.50);",
+              "solutionSql": "SELECT nome, preco\nFROM produtos;",
+              "starterSql": "SELECT \nFROM produtos;",
+              "hint": "Escreva as duas colunas depois do SELECT, separadas por vírgula."
+            }
+          ],
+          "microCheck": {
+            "question": "Por que `pedidos` guarda `cliente_id` em vez do nome do cliente?",
+            "answer": "Porque `cliente_id` é uma chave estrangeira que aponta para a chave primária de `clientes`: o nome fica num lugar só e não se repete nem se desatualiza em cada pedido."
+          },
+          "concepts": [
+            "Modelo Relacional",
+            "Chave Primária",
+            "Chave Estrangeira"
+          ]
+        },
+        {
+          "id": "sql-1-2",
+          "heading": "Filtrando com WHERE",
+          "essence": "`WHERE` mantém só as linhas em que a condição é verdadeira. Ela é testada linha a linha, antes de o resultado ser montado.\n\nOs operadores mais usados:\n\n- comparação: `=`, `<>` (diferente), `<`, `<=`, `>`, `>=`\n- combinação: `AND` (as duas), `OR` (pelo menos uma), `NOT`\n- faixa e lista: `BETWEEN 10 AND 50`, `IN ('Recife', 'Natal')`\n- padrão de texto: `LIKE 'Ca%'` (`%` = qualquer sequência, `_` = um caractere)\n\nTexto vai entre aspas simples: `'Recife'`. Números vão sem aspas. Datas no SQLite são texto no formato `AAAA-MM-DD`, que ordena e compara certo justamente por estar nesse formato.\n\nCuidado com `AND` e `OR` juntos: `AND` é avaliado primeiro. `categoria = 'Papelaria' OR categoria = 'Acessórios' AND preco < 50` não significa o que parece. Use parênteses sempre que misturar os dois.",
+          "eli5": {
+            "title": "A peneira",
+            "analogy": "WHERE é uma peneira. Você joga todas as linhas da tabela e só passam as que cabem no furo que você desenhou, por exemplo \"cidade é Recife\". O que não passa simplesmente não aparece no resultado; a tabela original continua igual."
+          },
+          "technicalExample": {
+            "title": "Filtro com duas condições",
+            "language": "sql",
+            "codeOrCase": "SELECT nome, preco\nFROM produtos\nWHERE categoria = 'Acessórios'\n  AND preco < 100;",
+            "walkthrough": "Para cada produto o banco testa as duas condições. Mochila (149,90) falha no preço; Garrafa (39,90) passa nas duas. Só Garrafa volta. Trocar `AND` por `OR` traria todos os acessórios e todos os produtos baratos, inclusive cadernos e canetas."
+          },
+          "sqlExercises": [
+            {
+              "id": "sql-x-1-2a",
+              "title": "Clientes de Recife",
+              "prompt": "Liste o nome dos clientes que moram em Recife.",
+              "setupSql": "CREATE TABLE clientes (\n  id INTEGER PRIMARY KEY,\n  nome TEXT NOT NULL,\n  cidade TEXT,\n  criado_em TEXT NOT NULL\n);\nINSERT INTO clientes VALUES\n  (1, 'Ana Souza', 'Recife', '2024-01-10'),\n  (2, 'Bruno Lima', 'Natal', '2024-02-03'),\n  (3, 'Carla Dias', 'Recife', '2024-02-20'),\n  (4, 'Diego Rocha', 'Fortaleza', '2024-03-15'),\n  (5, 'Elisa Melo', 'Natal', '2024-04-01'),\n  (6, 'Fábio Nunes', 'Salvador', '2024-05-12'),\n  (7, 'Gabi Costa', NULL, '2024-06-02');\n\nCREATE TABLE produtos (\n  id INTEGER PRIMARY KEY,\n  nome TEXT NOT NULL,\n  categoria TEXT NOT NULL,\n  preco REAL NOT NULL\n);\nINSERT INTO produtos VALUES\n  (1, 'Caderno', 'Papelaria', 18.90),\n  (2, 'Caneta', 'Papelaria', 4.50),\n  (3, 'Mochila', 'Acessórios', 149.90),\n  (4, 'Garrafa', 'Acessórios', 39.90),\n  (5, 'Fone de ouvido', 'Eletrônicos', 199.00),\n  (6, 'Carregador', 'Eletrônicos', 79.90),\n  (7, 'Agenda', 'Papelaria', 34.00);\n\nCREATE TABLE pedidos (\n  id INTEGER PRIMARY KEY,\n  cliente_id INTEGER NOT NULL REFERENCES clientes(id),\n  data TEXT NOT NULL,\n  status TEXT NOT NULL\n);\nINSERT INTO pedidos VALUES\n  (1, 1, '2024-03-01', 'entregue'),\n  (2, 1, '2024-04-11', 'entregue'),\n  (3, 2, '2024-04-15', 'cancelado'),\n  (4, 3, '2024-05-02', 'entregue'),\n  (5, 4, '2024-05-20', 'enviado'),\n  (6, 5, '2024-06-08', 'entregue'),\n  (7, 3, '2024-06-15', 'entregue'),\n  (8, 1, '2024-07-01', 'enviado');\n\nCREATE TABLE itens_pedido (\n  pedido_id INTEGER NOT NULL REFERENCES pedidos(id),\n  produto_id INTEGER NOT NULL REFERENCES produtos(id),\n  quantidade INTEGER NOT NULL,\n  preco_unitario REAL NOT NULL,\n  PRIMARY KEY (pedido_id, produto_id)\n);\nINSERT INTO itens_pedido VALUES\n  (1, 1, 2, 18.90), (1, 2, 5, 4.50),\n  (2, 5, 1, 199.00),\n  (3, 3, 1, 149.90),\n  (4, 4, 2, 39.90), (4, 2, 3, 4.50),\n  (5, 6, 1, 79.90), (5, 1, 1, 18.90),\n  (6, 3, 1, 149.90),\n  (7, 5, 1, 199.00), (7, 4, 1, 39.90),\n  (8, 2, 10, 4.50);",
+              "solutionSql": "SELECT nome\nFROM clientes\nWHERE cidade = 'Recife';",
+              "hint": "Texto vai entre aspas simples: 'Recife'."
+            },
+            {
+              "id": "sql-x-1-2b",
+              "title": "Papelaria barata",
+              "prompt": "Liste nome e preço dos produtos da categoria Papelaria que custam menos de 20.",
+              "setupSql": "CREATE TABLE clientes (\n  id INTEGER PRIMARY KEY,\n  nome TEXT NOT NULL,\n  cidade TEXT,\n  criado_em TEXT NOT NULL\n);\nINSERT INTO clientes VALUES\n  (1, 'Ana Souza', 'Recife', '2024-01-10'),\n  (2, 'Bruno Lima', 'Natal', '2024-02-03'),\n  (3, 'Carla Dias', 'Recife', '2024-02-20'),\n  (4, 'Diego Rocha', 'Fortaleza', '2024-03-15'),\n  (5, 'Elisa Melo', 'Natal', '2024-04-01'),\n  (6, 'Fábio Nunes', 'Salvador', '2024-05-12'),\n  (7, 'Gabi Costa', NULL, '2024-06-02');\n\nCREATE TABLE produtos (\n  id INTEGER PRIMARY KEY,\n  nome TEXT NOT NULL,\n  categoria TEXT NOT NULL,\n  preco REAL NOT NULL\n);\nINSERT INTO produtos VALUES\n  (1, 'Caderno', 'Papelaria', 18.90),\n  (2, 'Caneta', 'Papelaria', 4.50),\n  (3, 'Mochila', 'Acessórios', 149.90),\n  (4, 'Garrafa', 'Acessórios', 39.90),\n  (5, 'Fone de ouvido', 'Eletrônicos', 199.00),\n  (6, 'Carregador', 'Eletrônicos', 79.90),\n  (7, 'Agenda', 'Papelaria', 34.00);\n\nCREATE TABLE pedidos (\n  id INTEGER PRIMARY KEY,\n  cliente_id INTEGER NOT NULL REFERENCES clientes(id),\n  data TEXT NOT NULL,\n  status TEXT NOT NULL\n);\nINSERT INTO pedidos VALUES\n  (1, 1, '2024-03-01', 'entregue'),\n  (2, 1, '2024-04-11', 'entregue'),\n  (3, 2, '2024-04-15', 'cancelado'),\n  (4, 3, '2024-05-02', 'entregue'),\n  (5, 4, '2024-05-20', 'enviado'),\n  (6, 5, '2024-06-08', 'entregue'),\n  (7, 3, '2024-06-15', 'entregue'),\n  (8, 1, '2024-07-01', 'enviado');\n\nCREATE TABLE itens_pedido (\n  pedido_id INTEGER NOT NULL REFERENCES pedidos(id),\n  produto_id INTEGER NOT NULL REFERENCES produtos(id),\n  quantidade INTEGER NOT NULL,\n  preco_unitario REAL NOT NULL,\n  PRIMARY KEY (pedido_id, produto_id)\n);\nINSERT INTO itens_pedido VALUES\n  (1, 1, 2, 18.90), (1, 2, 5, 4.50),\n  (2, 5, 1, 199.00),\n  (3, 3, 1, 149.90),\n  (4, 4, 2, 39.90), (4, 2, 3, 4.50),\n  (5, 6, 1, 79.90), (5, 1, 1, 18.90),\n  (6, 3, 1, 149.90),\n  (7, 5, 1, 199.00), (7, 4, 1, 39.90),\n  (8, 2, 10, 4.50);",
+              "solutionSql": "SELECT nome, preco\nFROM produtos\nWHERE categoria = 'Papelaria'\n  AND preco < 20;",
+              "hint": "São duas condições que precisam valer ao mesmo tempo: use AND."
+            }
+          ],
+          "microCheck": {
+            "question": "Qual o problema de `WHERE categoria = 'Papelaria' OR categoria = 'Acessórios' AND preco < 50`?",
+            "answer": "AND é avaliado antes de OR, então o filtro de preço só vale para Acessórios; toda a Papelaria passa. O certo é pôr parênteses no OR."
+          },
+          "concepts": [
+            "Cláusula WHERE",
+            "Operadores Lógicos"
+          ]
+        },
+        {
+          "id": "sql-1-3",
+          "heading": "Ordenar, limitar e o NULL",
+          "essence": "Uma tabela não tem ordem garantida. Se a ordem importa, peça: `ORDER BY preco DESC` (maior primeiro) ou `ASC` (menor primeiro, o padrão). Dá para ordenar por várias colunas: `ORDER BY cidade, nome`. `LIMIT 3` corta o resultado nas 3 primeiras linhas, e só faz sentido junto com `ORDER BY`.\n\n`NULL` não é zero nem texto vazio: significa **valor desconhecido**. Qualquer comparação com NULL dá \"desconhecido\", que o WHERE trata como falso. Por isso `cidade = NULL` nunca encontra nada, nem a linha da Gabi, que não tem cidade. O jeito certo é `cidade IS NULL` (ou `IS NOT NULL`).\n\nOutras armadilhas:\n\n- `cidade <> 'Recife'` também **não** traz quem tem cidade NULL\n- `COALESCE(cidade, 'sem cidade')` troca NULL por um valor padrão na saída\n- no SQLite, NULL aparece primeiro num `ORDER BY` crescente; em outros bancos pode ser o contrário",
+          "eli5": {
+            "title": "A ficha em branco",
+            "analogy": "NULL é uma ficha onde ninguém escreveu nada. Se alguém pergunta \"essa ficha diz Recife?\", a resposta honesta é \"não sei\", não \"não\". Por isso o banco não devolve essa ficha nem quando você pergunta \"é Recife?\" nem quando pergunta \"não é Recife?\". Para achar fichas em branco você precisa perguntar exatamente isso: \"está em branco?\"."
+          },
+          "technicalExample": {
+            "title": "Os 3 mais caros",
+            "language": "sql",
+            "codeOrCase": "SELECT nome, preco\nFROM produtos\nORDER BY preco DESC\nLIMIT 3;",
+            "walkthrough": "O banco ordena todos os produtos do mais caro para o mais barato e então corta nos três primeiros: Fone de ouvido (199), Mochila (149,90) e Carregador (79,90). Sem o ORDER BY, LIMIT 3 traria três produtos quaisquer."
+          },
+          "sqlExercises": [
+            {
+              "id": "sql-x-1-3a",
+              "title": "Top 3 mais caros",
+              "prompt": "Mostre nome e preço dos 3 produtos mais caros, do mais caro para o mais barato.",
+              "setupSql": "CREATE TABLE clientes (\n  id INTEGER PRIMARY KEY,\n  nome TEXT NOT NULL,\n  cidade TEXT,\n  criado_em TEXT NOT NULL\n);\nINSERT INTO clientes VALUES\n  (1, 'Ana Souza', 'Recife', '2024-01-10'),\n  (2, 'Bruno Lima', 'Natal', '2024-02-03'),\n  (3, 'Carla Dias', 'Recife', '2024-02-20'),\n  (4, 'Diego Rocha', 'Fortaleza', '2024-03-15'),\n  (5, 'Elisa Melo', 'Natal', '2024-04-01'),\n  (6, 'Fábio Nunes', 'Salvador', '2024-05-12'),\n  (7, 'Gabi Costa', NULL, '2024-06-02');\n\nCREATE TABLE produtos (\n  id INTEGER PRIMARY KEY,\n  nome TEXT NOT NULL,\n  categoria TEXT NOT NULL,\n  preco REAL NOT NULL\n);\nINSERT INTO produtos VALUES\n  (1, 'Caderno', 'Papelaria', 18.90),\n  (2, 'Caneta', 'Papelaria', 4.50),\n  (3, 'Mochila', 'Acessórios', 149.90),\n  (4, 'Garrafa', 'Acessórios', 39.90),\n  (5, 'Fone de ouvido', 'Eletrônicos', 199.00),\n  (6, 'Carregador', 'Eletrônicos', 79.90),\n  (7, 'Agenda', 'Papelaria', 34.00);\n\nCREATE TABLE pedidos (\n  id INTEGER PRIMARY KEY,\n  cliente_id INTEGER NOT NULL REFERENCES clientes(id),\n  data TEXT NOT NULL,\n  status TEXT NOT NULL\n);\nINSERT INTO pedidos VALUES\n  (1, 1, '2024-03-01', 'entregue'),\n  (2, 1, '2024-04-11', 'entregue'),\n  (3, 2, '2024-04-15', 'cancelado'),\n  (4, 3, '2024-05-02', 'entregue'),\n  (5, 4, '2024-05-20', 'enviado'),\n  (6, 5, '2024-06-08', 'entregue'),\n  (7, 3, '2024-06-15', 'entregue'),\n  (8, 1, '2024-07-01', 'enviado');\n\nCREATE TABLE itens_pedido (\n  pedido_id INTEGER NOT NULL REFERENCES pedidos(id),\n  produto_id INTEGER NOT NULL REFERENCES produtos(id),\n  quantidade INTEGER NOT NULL,\n  preco_unitario REAL NOT NULL,\n  PRIMARY KEY (pedido_id, produto_id)\n);\nINSERT INTO itens_pedido VALUES\n  (1, 1, 2, 18.90), (1, 2, 5, 4.50),\n  (2, 5, 1, 199.00),\n  (3, 3, 1, 149.90),\n  (4, 4, 2, 39.90), (4, 2, 3, 4.50),\n  (5, 6, 1, 79.90), (5, 1, 1, 18.90),\n  (6, 3, 1, 149.90),\n  (7, 5, 1, 199.00), (7, 4, 1, 39.90),\n  (8, 2, 10, 4.50);",
+              "solutionSql": "SELECT nome, preco\nFROM produtos\nORDER BY preco DESC\nLIMIT 3;",
+              "orderMatters": true,
+              "hint": "ORDER BY ... DESC e depois LIMIT."
+            },
+            {
+              "id": "sql-x-1-3b",
+              "title": "Cliente sem cidade",
+              "prompt": "Liste o nome dos clientes que não têm cidade cadastrada.",
+              "setupSql": "CREATE TABLE clientes (\n  id INTEGER PRIMARY KEY,\n  nome TEXT NOT NULL,\n  cidade TEXT,\n  criado_em TEXT NOT NULL\n);\nINSERT INTO clientes VALUES\n  (1, 'Ana Souza', 'Recife', '2024-01-10'),\n  (2, 'Bruno Lima', 'Natal', '2024-02-03'),\n  (3, 'Carla Dias', 'Recife', '2024-02-20'),\n  (4, 'Diego Rocha', 'Fortaleza', '2024-03-15'),\n  (5, 'Elisa Melo', 'Natal', '2024-04-01'),\n  (6, 'Fábio Nunes', 'Salvador', '2024-05-12'),\n  (7, 'Gabi Costa', NULL, '2024-06-02');\n\nCREATE TABLE produtos (\n  id INTEGER PRIMARY KEY,\n  nome TEXT NOT NULL,\n  categoria TEXT NOT NULL,\n  preco REAL NOT NULL\n);\nINSERT INTO produtos VALUES\n  (1, 'Caderno', 'Papelaria', 18.90),\n  (2, 'Caneta', 'Papelaria', 4.50),\n  (3, 'Mochila', 'Acessórios', 149.90),\n  (4, 'Garrafa', 'Acessórios', 39.90),\n  (5, 'Fone de ouvido', 'Eletrônicos', 199.00),\n  (6, 'Carregador', 'Eletrônicos', 79.90),\n  (7, 'Agenda', 'Papelaria', 34.00);\n\nCREATE TABLE pedidos (\n  id INTEGER PRIMARY KEY,\n  cliente_id INTEGER NOT NULL REFERENCES clientes(id),\n  data TEXT NOT NULL,\n  status TEXT NOT NULL\n);\nINSERT INTO pedidos VALUES\n  (1, 1, '2024-03-01', 'entregue'),\n  (2, 1, '2024-04-11', 'entregue'),\n  (3, 2, '2024-04-15', 'cancelado'),\n  (4, 3, '2024-05-02', 'entregue'),\n  (5, 4, '2024-05-20', 'enviado'),\n  (6, 5, '2024-06-08', 'entregue'),\n  (7, 3, '2024-06-15', 'entregue'),\n  (8, 1, '2024-07-01', 'enviado');\n\nCREATE TABLE itens_pedido (\n  pedido_id INTEGER NOT NULL REFERENCES pedidos(id),\n  produto_id INTEGER NOT NULL REFERENCES produtos(id),\n  quantidade INTEGER NOT NULL,\n  preco_unitario REAL NOT NULL,\n  PRIMARY KEY (pedido_id, produto_id)\n);\nINSERT INTO itens_pedido VALUES\n  (1, 1, 2, 18.90), (1, 2, 5, 4.50),\n  (2, 5, 1, 199.00),\n  (3, 3, 1, 149.90),\n  (4, 4, 2, 39.90), (4, 2, 3, 4.50),\n  (5, 6, 1, 79.90), (5, 1, 1, 18.90),\n  (6, 3, 1, 149.90),\n  (7, 5, 1, 199.00), (7, 4, 1, 39.90),\n  (8, 2, 10, 4.50);",
+              "solutionSql": "SELECT nome\nFROM clientes\nWHERE cidade IS NULL;",
+              "starterSql": "SELECT nome\nFROM clientes\nWHERE cidade = NULL;",
+              "hint": "Rode o código inicial e veja que ele não acha ninguém. Comparação com NULL usa IS."
+            }
+          ],
+          "microCheck": {
+            "question": "Por que `WHERE cidade = NULL` não encontra a Gabi?",
+            "answer": "Porque comparar qualquer coisa com NULL dá \"desconhecido\", tratado como falso. Para testar ausência de valor use `IS NULL`."
+          },
+          "concepts": [
+            "NULL",
+            "ORDER BY"
+          ]
+        }
+      ],
+      "furtherReading": [
+        {
+          "title": "SQLBolt — lições interativas de SQL",
+          "author": "SQLBolt",
+          "url": "https://sqlbolt.com/",
+          "note": "Exercícios curtos no navegador, em inglês, cobrindo SELECT, WHERE e ORDER BY."
+        },
+        {
+          "title": "SELECT",
+          "author": "Documentação oficial do SQLite",
+          "url": "https://www.sqlite.org/lang_select.html",
+          "note": "A referência completa do comando, com diagramas da sintaxe."
+        },
+        {
+          "title": "NULL Handling in SQLite Versus Other Database Engines",
+          "author": "Documentação oficial do SQLite",
+          "url": "https://www.sqlite.org/nulls.html",
+          "note": "Como cada banco trata NULL em comparações, ordenação e agregações."
+        }
+      ],
+      "practice": {
+        "activeRecall": [
+          {
+            "id": "sql1-ar-1",
+            "prompt": "O que é uma chave primária e o que é uma chave estrangeira? Dê um exemplo com clientes e pedidos.",
+            "idealAnswer": "Chave primária identifica cada linha de forma única e nunca é nula (clientes.id). Chave estrangeira é uma coluna que guarda a chave primária de outra tabela para ligar registros (pedidos.cliente_id aponta para clientes.id)."
+          },
+          {
+            "id": "sql1-ar-2",
+            "prompt": "Como encontrar linhas em que uma coluna não tem valor, e por que `= NULL` não funciona?",
+            "idealAnswer": "Usando `coluna IS NULL`. Comparar com `= NULL` dá \"desconhecido\" em vez de verdadeiro, e o WHERE descarta a linha; por isso nenhuma linha volta."
+          }
+        ],
+        "elaboration": [
+          {
+            "id": "sql1-el-1",
+            "whyQuestion": "Por que LIMIT sem ORDER BY é perigoso?",
+            "feynmanPrompt": "Explique para um colega por que \"os 3 primeiros\" de uma tabela não quer dizer nada sem uma ordem.",
+            "modelAnswer": "Uma tabela é um conjunto sem ordem garantida. O banco devolve as linhas na ordem que for mais conveniente para ele, que pode mudar com índices, atualizações ou outro banco. Sem ORDER BY, LIMIT 3 pega três linhas arbitrárias, e o resultado pode mudar de uma execução para outra."
+          }
+        ],
+        "interleavedQuiz": [
+          {
+            "id": "sql1-q-1",
+            "question": "Quais clientes `WHERE cidade <> 'Recife'` traz na nossa loja?",
+            "options": [
+              "Todos menos Ana e Carla, inclusive Gabi",
+              "Bruno, Diego, Elisa e Fábio; Gabi fica de fora porque a cidade dela é NULL",
+              "Nenhum, porque <> não funciona com texto",
+              "Só Gabi"
+            ],
+            "correctIndex": 1,
+            "explanation": "Comparar NULL com qualquer valor dá desconhecido, e o WHERE descarta. Para incluir Gabi seria preciso `OR cidade IS NULL`."
+          },
+          {
+            "id": "sql1-q-2",
+            "question": "Qual consulta traz os produtos de Papelaria ou Acessórios que custam menos de 50?",
+            "options": [
+              "WHERE categoria = 'Papelaria' OR categoria = 'Acessórios' AND preco < 50",
+              "WHERE categoria = 'Papelaria' AND categoria = 'Acessórios' AND preco < 50",
+              "WHERE categoria IN ('Papelaria', 'Acessórios') AND preco < 50",
+              "WHERE preco < 50 OR categoria IN ('Papelaria', 'Acessórios')"
+            ],
+            "correctIndex": 2,
+            "explanation": "IN resolve o \"ou\" entre categorias dentro de uma única condição, e o AND aplica o preço às duas. A primeira opção aplica o preço só a Acessórios."
+          }
+        ]
+      }
+    },
+    {
+      "id": "sql-cap-2",
+      "order": 2,
+      "phase": "Mecanismos",
+      "title": "Agregações e Agrupamentos",
+      "objective": "Resumir dados com COUNT, SUM e AVG, agrupar com GROUP BY e filtrar grupos com HAVING.",
+      "estimatedMinutes": 18,
+      "prerequisites": [
+        "sql-cap-1"
+      ],
+      "concepts": [
+        "Funções de Agregação",
+        "GROUP BY",
+        "HAVING"
+      ],
+      "sections": [
+        {
+          "id": "sql-2-1",
+          "heading": "Contar, somar e tirar média",
+          "essence": "Funções de agregação transformam muitas linhas em um único valor:\n\n- `COUNT(*)` conta linhas; `COUNT(coluna)` conta só os valores não nulos; `COUNT(DISTINCT coluna)` conta valores diferentes\n- `SUM(coluna)` soma; `AVG(coluna)` faz a média; `MIN` e `MAX` pegam extremos\n\nTodas ignoram NULL, exceto `COUNT(*)`. Isso muda resultados: `AVG` de (10, NULL, 20) é 15, não 10.\n\nVocê pode agregar expressões, não só colunas. O valor de um item é `quantidade * preco_unitario`, então o faturamento de todos os itens é `SUM(quantidade * preco_unitario)`. `ROUND(valor, 2)` arredonda para duas casas, o que evita resultados como 1037.6000000000001, um efeito normal de números com casas decimais no computador.\n\nPor que `itens_pedido` guarda `preco_unitario` se o produto já tem preço? Porque o preço muda com o tempo; o pedido precisa lembrar quanto foi cobrado naquele dia.",
+          "eli5": {
+            "title": "O caixa no fim do dia",
+            "analogy": "No fim do dia a dona da padaria não quer ver cada pão vendido; ela quer saber quantas vendas teve, quanto entrou no caixa e qual foi o ticket médio. Funções de agregação fazem esse fechamento: pegam a pilha de recibos e devolvem um número só."
+          },
+          "technicalExample": {
+            "title": "Faturamento total",
+            "language": "sql",
+            "codeOrCase": "SELECT ROUND(SUM(quantidade * preco_unitario), 2) AS faturamento\nFROM itens_pedido;",
+            "walkthrough": "Para cada item o banco calcula quantidade × preço; SUM soma tudo e ROUND arredonda. `AS faturamento` dá um nome à coluna do resultado. O valor inclui o pedido cancelado; no capítulo de JOIN você vai aprender a tirá-lo."
+          },
+          "sqlExercises": [
+            {
+              "id": "sql-x-2-1a",
+              "title": "Pedidos entregues",
+              "prompt": "Quantos pedidos têm status 'entregue'? Devolva uma linha com uma coluna.",
+              "setupSql": "CREATE TABLE clientes (\n  id INTEGER PRIMARY KEY,\n  nome TEXT NOT NULL,\n  cidade TEXT,\n  criado_em TEXT NOT NULL\n);\nINSERT INTO clientes VALUES\n  (1, 'Ana Souza', 'Recife', '2024-01-10'),\n  (2, 'Bruno Lima', 'Natal', '2024-02-03'),\n  (3, 'Carla Dias', 'Recife', '2024-02-20'),\n  (4, 'Diego Rocha', 'Fortaleza', '2024-03-15'),\n  (5, 'Elisa Melo', 'Natal', '2024-04-01'),\n  (6, 'Fábio Nunes', 'Salvador', '2024-05-12'),\n  (7, 'Gabi Costa', NULL, '2024-06-02');\n\nCREATE TABLE produtos (\n  id INTEGER PRIMARY KEY,\n  nome TEXT NOT NULL,\n  categoria TEXT NOT NULL,\n  preco REAL NOT NULL\n);\nINSERT INTO produtos VALUES\n  (1, 'Caderno', 'Papelaria', 18.90),\n  (2, 'Caneta', 'Papelaria', 4.50),\n  (3, 'Mochila', 'Acessórios', 149.90),\n  (4, 'Garrafa', 'Acessórios', 39.90),\n  (5, 'Fone de ouvido', 'Eletrônicos', 199.00),\n  (6, 'Carregador', 'Eletrônicos', 79.90),\n  (7, 'Agenda', 'Papelaria', 34.00);\n\nCREATE TABLE pedidos (\n  id INTEGER PRIMARY KEY,\n  cliente_id INTEGER NOT NULL REFERENCES clientes(id),\n  data TEXT NOT NULL,\n  status TEXT NOT NULL\n);\nINSERT INTO pedidos VALUES\n  (1, 1, '2024-03-01', 'entregue'),\n  (2, 1, '2024-04-11', 'entregue'),\n  (3, 2, '2024-04-15', 'cancelado'),\n  (4, 3, '2024-05-02', 'entregue'),\n  (5, 4, '2024-05-20', 'enviado'),\n  (6, 5, '2024-06-08', 'entregue'),\n  (7, 3, '2024-06-15', 'entregue'),\n  (8, 1, '2024-07-01', 'enviado');\n\nCREATE TABLE itens_pedido (\n  pedido_id INTEGER NOT NULL REFERENCES pedidos(id),\n  produto_id INTEGER NOT NULL REFERENCES produtos(id),\n  quantidade INTEGER NOT NULL,\n  preco_unitario REAL NOT NULL,\n  PRIMARY KEY (pedido_id, produto_id)\n);\nINSERT INTO itens_pedido VALUES\n  (1, 1, 2, 18.90), (1, 2, 5, 4.50),\n  (2, 5, 1, 199.00),\n  (3, 3, 1, 149.90),\n  (4, 4, 2, 39.90), (4, 2, 3, 4.50),\n  (5, 6, 1, 79.90), (5, 1, 1, 18.90),\n  (6, 3, 1, 149.90),\n  (7, 5, 1, 199.00), (7, 4, 1, 39.90),\n  (8, 2, 10, 4.50);",
+              "solutionSql": "SELECT COUNT(*) AS entregues\nFROM pedidos\nWHERE status = 'entregue';",
+              "hint": "Filtre com WHERE e conte com COUNT(*)."
+            },
+            {
+              "id": "sql-x-2-1b",
+              "title": "Faturamento bruto",
+              "prompt": "Calcule o faturamento total de todos os itens vendidos (quantidade vezes preço unitário), arredondado para 2 casas.",
+              "setupSql": "CREATE TABLE clientes (\n  id INTEGER PRIMARY KEY,\n  nome TEXT NOT NULL,\n  cidade TEXT,\n  criado_em TEXT NOT NULL\n);\nINSERT INTO clientes VALUES\n  (1, 'Ana Souza', 'Recife', '2024-01-10'),\n  (2, 'Bruno Lima', 'Natal', '2024-02-03'),\n  (3, 'Carla Dias', 'Recife', '2024-02-20'),\n  (4, 'Diego Rocha', 'Fortaleza', '2024-03-15'),\n  (5, 'Elisa Melo', 'Natal', '2024-04-01'),\n  (6, 'Fábio Nunes', 'Salvador', '2024-05-12'),\n  (7, 'Gabi Costa', NULL, '2024-06-02');\n\nCREATE TABLE produtos (\n  id INTEGER PRIMARY KEY,\n  nome TEXT NOT NULL,\n  categoria TEXT NOT NULL,\n  preco REAL NOT NULL\n);\nINSERT INTO produtos VALUES\n  (1, 'Caderno', 'Papelaria', 18.90),\n  (2, 'Caneta', 'Papelaria', 4.50),\n  (3, 'Mochila', 'Acessórios', 149.90),\n  (4, 'Garrafa', 'Acessórios', 39.90),\n  (5, 'Fone de ouvido', 'Eletrônicos', 199.00),\n  (6, 'Carregador', 'Eletrônicos', 79.90),\n  (7, 'Agenda', 'Papelaria', 34.00);\n\nCREATE TABLE pedidos (\n  id INTEGER PRIMARY KEY,\n  cliente_id INTEGER NOT NULL REFERENCES clientes(id),\n  data TEXT NOT NULL,\n  status TEXT NOT NULL\n);\nINSERT INTO pedidos VALUES\n  (1, 1, '2024-03-01', 'entregue'),\n  (2, 1, '2024-04-11', 'entregue'),\n  (3, 2, '2024-04-15', 'cancelado'),\n  (4, 3, '2024-05-02', 'entregue'),\n  (5, 4, '2024-05-20', 'enviado'),\n  (6, 5, '2024-06-08', 'entregue'),\n  (7, 3, '2024-06-15', 'entregue'),\n  (8, 1, '2024-07-01', 'enviado');\n\nCREATE TABLE itens_pedido (\n  pedido_id INTEGER NOT NULL REFERENCES pedidos(id),\n  produto_id INTEGER NOT NULL REFERENCES produtos(id),\n  quantidade INTEGER NOT NULL,\n  preco_unitario REAL NOT NULL,\n  PRIMARY KEY (pedido_id, produto_id)\n);\nINSERT INTO itens_pedido VALUES\n  (1, 1, 2, 18.90), (1, 2, 5, 4.50),\n  (2, 5, 1, 199.00),\n  (3, 3, 1, 149.90),\n  (4, 4, 2, 39.90), (4, 2, 3, 4.50),\n  (5, 6, 1, 79.90), (5, 1, 1, 18.90),\n  (6, 3, 1, 149.90),\n  (7, 5, 1, 199.00), (7, 4, 1, 39.90),\n  (8, 2, 10, 4.50);",
+              "solutionSql": "SELECT ROUND(SUM(quantidade * preco_unitario), 2) AS faturamento\nFROM itens_pedido;",
+              "hint": "SUM(quantidade * preco_unitario), por fora um ROUND(..., 2)."
+            }
+          ],
+          "microCheck": {
+            "question": "Qual a diferença entre `COUNT(*)` e `COUNT(cidade)` na tabela clientes?",
+            "answer": "COUNT(*) conta as 7 linhas; COUNT(cidade) ignora NULL e conta 6, porque Gabi não tem cidade."
+          },
+          "concepts": [
+            "Funções de Agregação"
+          ]
+        },
+        {
+          "id": "sql-2-2",
+          "heading": "GROUP BY: um resumo por grupo",
+          "essence": "`GROUP BY` separa as linhas em grupos com o mesmo valor e calcula a agregação **para cada grupo**. `SELECT cidade, COUNT(*) FROM clientes GROUP BY cidade` devolve uma linha por cidade com quantos clientes ela tem.\n\nA regra de ouro: toda coluna no SELECT precisa estar no `GROUP BY` ou dentro de uma agregação. Se você agrupa por cidade e pede `nome`, qual dos nomes daquela cidade o banco deveria mostrar? PostgreSQL recusa a consulta; o SQLite aceita e escolhe um nome qualquer, o que esconde erros. Não conte com isso.\n\nVocê pode agrupar por várias colunas (`GROUP BY cidade, status`) e por expressões, como o mês de uma data: `strftime('%Y-%m', data)` no SQLite.\n\nLembre a ordem de execução: o WHERE roda antes do agrupamento. Use WHERE para tirar linhas que não devem entrar em nenhum grupo, como pedidos cancelados ou clientes sem cidade.",
+          "illustration": {
+            "svg": "<svg viewBox=\"0 0 640 200\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\"><defs><marker id=\"seta\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto\"><path d=\"M0,0 L10,5 L0,10 z\" fill=\"#9a4a24\"/></marker></defs><text x=\"20\" y=\"22\" font-size=\"13\" font-weight=\"bold\" fill=\"#24211d\">GROUP BY cidade: linhas viram grupos, grupos viram uma linha</text>\n<rect x=\"20\" y=\"40\" width=\"150\" height=\"140\" rx=\"8\" fill=\"#fffdf8\" stroke=\"#d9d1c3\" stroke-width=\"1.5\"/><text x=\"95\" y=\"58\" text-anchor=\"middle\" font-size=\"12\" fill=\"#24211d\">Ana · Recife</text><text x=\"95\" y=\"74\" text-anchor=\"middle\" font-size=\"12\" fill=\"#24211d\">Bruno · Natal</text><text x=\"95\" y=\"90\" text-anchor=\"middle\" font-size=\"12\" fill=\"#24211d\">Carla · Recife</text><text x=\"95\" y=\"106\" text-anchor=\"middle\" font-size=\"12\" fill=\"#24211d\">Diego · Fortaleza</text><text x=\"95\" y=\"122\" text-anchor=\"middle\" font-size=\"12\" fill=\"#24211d\">Elisa · Natal</text><text x=\"95\" y=\"138\" text-anchor=\"middle\" font-size=\"12\" fill=\"#24211d\">Fábio · Salvador</text>\n<line x1=\"176\" y1=\"110\" x2=\"226\" y2=\"110\" stroke=\"#9a4a24\" stroke-width=\"2\" marker-end=\"url(#seta)\"/>\n<rect x=\"232\" y=\"36\" width=\"150\" height=\"40\" rx=\"8\" fill=\"#faefd9\" stroke=\"#a46313\" stroke-width=\"1.5\"/><text x=\"307\" y=\"54\" text-anchor=\"middle\" font-size=\"12\" fill=\"#24211d\">Recife: Ana, Carla</text>\n<rect x=\"232\" y=\"82\" width=\"150\" height=\"40\" rx=\"8\" fill=\"#e0eaff\" stroke=\"#1d4ed8\" stroke-width=\"1.5\"/><text x=\"307\" y=\"100\" text-anchor=\"middle\" font-size=\"12\" fill=\"#24211d\">Natal: Bruno, Elisa</text>\n<rect x=\"232\" y=\"128\" width=\"150\" height=\"52\" rx=\"8\" fill=\"#dcfce7\" stroke=\"#15803d\" stroke-width=\"1.5\"/><text x=\"307\" y=\"146\" text-anchor=\"middle\" font-size=\"12\" fill=\"#24211d\">Fortaleza: Diego</text><text x=\"307\" y=\"162\" text-anchor=\"middle\" font-size=\"12\" fill=\"#24211d\">Salvador: Fábio</text>\n<line x1=\"388\" y1=\"110\" x2=\"438\" y2=\"110\" stroke=\"#9a4a24\" stroke-width=\"2\" marker-end=\"url(#seta)\"/>\n<rect x=\"444\" y=\"44\" width=\"180\" height=\"128\" rx=\"8\" fill=\"#fffdf8\" stroke=\"#9a4a24\" stroke-width=\"1.5\"/><text x=\"534\" y=\"62\" text-anchor=\"middle\" font-size=\"12\" fill=\"#24211d\">cidade | COUNT(*)</text><text x=\"534\" y=\"78\" text-anchor=\"middle\" font-size=\"12\" fill=\"#24211d\">Recife | 2</text><text x=\"534\" y=\"94\" text-anchor=\"middle\" font-size=\"12\" fill=\"#24211d\">Natal | 2</text><text x=\"534\" y=\"110\" text-anchor=\"middle\" font-size=\"12\" fill=\"#24211d\">Fortaleza | 1</text><text x=\"534\" y=\"126\" text-anchor=\"middle\" font-size=\"12\" fill=\"#24211d\">Salvador | 1</text></svg>",
+            "caption": "Figura 2.1 — GROUP BY separa as linhas por cidade e cada grupo vira uma linha do resultado."
+          },
+          "eli5": {
+            "title": "As caixas de LEGO",
+            "analogy": "Você despeja todas as peças de LEGO no chão e separa em caixas por cor. Depois conta quantas peças tem em cada caixa. Separar por cor é o GROUP BY; contar cada caixa é o COUNT. No fim você tem uma linha por caixa, não uma por peça."
+          },
+          "technicalExample": {
+            "title": "Unidades vendidas por produto",
+            "language": "sql",
+            "codeOrCase": "SELECT produto_id, SUM(quantidade) AS unidades\nFROM itens_pedido\nGROUP BY produto_id\nORDER BY unidades DESC;",
+            "walkthrough": "Os itens são separados por produto_id; dentro de cada grupo as quantidades são somadas. Caneta (produto 2) lidera com 18 unidades: 5 + 3 + 10. O produto 7 (Agenda) não aparece porque nunca foi vendido, então não existe linha dele em itens_pedido."
+          },
+          "sqlExercises": [
+            {
+              "id": "sql-x-2-2a",
+              "title": "Clientes por cidade",
+              "prompt": "Mostre cada cidade e quantos clientes ela tem. Ignore clientes sem cidade.",
+              "setupSql": "CREATE TABLE clientes (\n  id INTEGER PRIMARY KEY,\n  nome TEXT NOT NULL,\n  cidade TEXT,\n  criado_em TEXT NOT NULL\n);\nINSERT INTO clientes VALUES\n  (1, 'Ana Souza', 'Recife', '2024-01-10'),\n  (2, 'Bruno Lima', 'Natal', '2024-02-03'),\n  (3, 'Carla Dias', 'Recife', '2024-02-20'),\n  (4, 'Diego Rocha', 'Fortaleza', '2024-03-15'),\n  (5, 'Elisa Melo', 'Natal', '2024-04-01'),\n  (6, 'Fábio Nunes', 'Salvador', '2024-05-12'),\n  (7, 'Gabi Costa', NULL, '2024-06-02');\n\nCREATE TABLE produtos (\n  id INTEGER PRIMARY KEY,\n  nome TEXT NOT NULL,\n  categoria TEXT NOT NULL,\n  preco REAL NOT NULL\n);\nINSERT INTO produtos VALUES\n  (1, 'Caderno', 'Papelaria', 18.90),\n  (2, 'Caneta', 'Papelaria', 4.50),\n  (3, 'Mochila', 'Acessórios', 149.90),\n  (4, 'Garrafa', 'Acessórios', 39.90),\n  (5, 'Fone de ouvido', 'Eletrônicos', 199.00),\n  (6, 'Carregador', 'Eletrônicos', 79.90),\n  (7, 'Agenda', 'Papelaria', 34.00);\n\nCREATE TABLE pedidos (\n  id INTEGER PRIMARY KEY,\n  cliente_id INTEGER NOT NULL REFERENCES clientes(id),\n  data TEXT NOT NULL,\n  status TEXT NOT NULL\n);\nINSERT INTO pedidos VALUES\n  (1, 1, '2024-03-01', 'entregue'),\n  (2, 1, '2024-04-11', 'entregue'),\n  (3, 2, '2024-04-15', 'cancelado'),\n  (4, 3, '2024-05-02', 'entregue'),\n  (5, 4, '2024-05-20', 'enviado'),\n  (6, 5, '2024-06-08', 'entregue'),\n  (7, 3, '2024-06-15', 'entregue'),\n  (8, 1, '2024-07-01', 'enviado');\n\nCREATE TABLE itens_pedido (\n  pedido_id INTEGER NOT NULL REFERENCES pedidos(id),\n  produto_id INTEGER NOT NULL REFERENCES produtos(id),\n  quantidade INTEGER NOT NULL,\n  preco_unitario REAL NOT NULL,\n  PRIMARY KEY (pedido_id, produto_id)\n);\nINSERT INTO itens_pedido VALUES\n  (1, 1, 2, 18.90), (1, 2, 5, 4.50),\n  (2, 5, 1, 199.00),\n  (3, 3, 1, 149.90),\n  (4, 4, 2, 39.90), (4, 2, 3, 4.50),\n  (5, 6, 1, 79.90), (5, 1, 1, 18.90),\n  (6, 3, 1, 149.90),\n  (7, 5, 1, 199.00), (7, 4, 1, 39.90),\n  (8, 2, 10, 4.50);",
+              "solutionSql": "SELECT cidade, COUNT(*) AS clientes\nFROM clientes\nWHERE cidade IS NOT NULL\nGROUP BY cidade;",
+              "hint": "Tire os NULL com WHERE antes de agrupar."
+            },
+            {
+              "id": "sql-x-2-2b",
+              "title": "Pedidos por mês",
+              "prompt": "Mostre quantos pedidos houve em cada mês (formato AAAA-MM), em ordem cronológica. Use strftime('%Y-%m', data).",
+              "setupSql": "CREATE TABLE clientes (\n  id INTEGER PRIMARY KEY,\n  nome TEXT NOT NULL,\n  cidade TEXT,\n  criado_em TEXT NOT NULL\n);\nINSERT INTO clientes VALUES\n  (1, 'Ana Souza', 'Recife', '2024-01-10'),\n  (2, 'Bruno Lima', 'Natal', '2024-02-03'),\n  (3, 'Carla Dias', 'Recife', '2024-02-20'),\n  (4, 'Diego Rocha', 'Fortaleza', '2024-03-15'),\n  (5, 'Elisa Melo', 'Natal', '2024-04-01'),\n  (6, 'Fábio Nunes', 'Salvador', '2024-05-12'),\n  (7, 'Gabi Costa', NULL, '2024-06-02');\n\nCREATE TABLE produtos (\n  id INTEGER PRIMARY KEY,\n  nome TEXT NOT NULL,\n  categoria TEXT NOT NULL,\n  preco REAL NOT NULL\n);\nINSERT INTO produtos VALUES\n  (1, 'Caderno', 'Papelaria', 18.90),\n  (2, 'Caneta', 'Papelaria', 4.50),\n  (3, 'Mochila', 'Acessórios', 149.90),\n  (4, 'Garrafa', 'Acessórios', 39.90),\n  (5, 'Fone de ouvido', 'Eletrônicos', 199.00),\n  (6, 'Carregador', 'Eletrônicos', 79.90),\n  (7, 'Agenda', 'Papelaria', 34.00);\n\nCREATE TABLE pedidos (\n  id INTEGER PRIMARY KEY,\n  cliente_id INTEGER NOT NULL REFERENCES clientes(id),\n  data TEXT NOT NULL,\n  status TEXT NOT NULL\n);\nINSERT INTO pedidos VALUES\n  (1, 1, '2024-03-01', 'entregue'),\n  (2, 1, '2024-04-11', 'entregue'),\n  (3, 2, '2024-04-15', 'cancelado'),\n  (4, 3, '2024-05-02', 'entregue'),\n  (5, 4, '2024-05-20', 'enviado'),\n  (6, 5, '2024-06-08', 'entregue'),\n  (7, 3, '2024-06-15', 'entregue'),\n  (8, 1, '2024-07-01', 'enviado');\n\nCREATE TABLE itens_pedido (\n  pedido_id INTEGER NOT NULL REFERENCES pedidos(id),\n  produto_id INTEGER NOT NULL REFERENCES produtos(id),\n  quantidade INTEGER NOT NULL,\n  preco_unitario REAL NOT NULL,\n  PRIMARY KEY (pedido_id, produto_id)\n);\nINSERT INTO itens_pedido VALUES\n  (1, 1, 2, 18.90), (1, 2, 5, 4.50),\n  (2, 5, 1, 199.00),\n  (3, 3, 1, 149.90),\n  (4, 4, 2, 39.90), (4, 2, 3, 4.50),\n  (5, 6, 1, 79.90), (5, 1, 1, 18.90),\n  (6, 3, 1, 149.90),\n  (7, 5, 1, 199.00), (7, 4, 1, 39.90),\n  (8, 2, 10, 4.50);",
+              "solutionSql": "SELECT strftime('%Y-%m', data) AS mes, COUNT(*) AS pedidos\nFROM pedidos\nGROUP BY mes\nORDER BY mes;",
+              "orderMatters": true,
+              "hint": "Agrupe pela expressão do mês e ordene por ela."
+            }
+          ],
+          "microCheck": {
+            "question": "Por que `SELECT cidade, nome, COUNT(*) FROM clientes GROUP BY cidade` é um erro de lógica?",
+            "answer": "Porque cada cidade vira uma só linha e pode ter vários nomes; nome não está no GROUP BY nem numa agregação, então o banco não tem como saber qual mostrar."
+          },
+          "concepts": [
+            "GROUP BY"
+          ]
+        },
+        {
+          "id": "sql-2-3",
+          "heading": "HAVING: filtrar grupos",
+          "essence": "WHERE filtra **linhas** antes de agrupar. `HAVING` filtra **grupos** depois de agregados. Por isso só o HAVING pode usar agregações na condição: `HAVING COUNT(*) >= 2` mantém os grupos com pelo menos duas linhas.\n\nUm mesmo pedido de relatório costuma usar os dois:\n\n```\nSELECT cliente_id, COUNT(*) AS pedidos\nFROM pedidos\nWHERE status <> 'cancelado'   -- linhas\nGROUP BY cliente_id\nHAVING COUNT(*) >= 2;          -- grupos\n```\n\nSe uma condição não depende de agregação, coloque no WHERE: além de mais clara, ela reduz as linhas antes do trabalho de agrupar.\n\nErro clássico: escrever `WHERE COUNT(*) > 1`. O banco recusa, porque na hora do WHERE os grupos ainda não existem.",
+          "eli5": {
+            "title": "Times do recreio",
+            "analogy": "Na hora do recreio, primeiro a professora deixa de fora quem está de castigo (WHERE). Depois as crianças formam times por turma (GROUP BY). Por fim só podem jogar os times com pelo menos 5 crianças (HAVING). Não dá para saber o tamanho do time antes de formar os times."
+          },
+          "technicalExample": {
+            "title": "Categorias com ticket alto",
+            "language": "sql",
+            "codeOrCase": "SELECT categoria, ROUND(AVG(preco), 2) AS preco_medio\nFROM produtos\nGROUP BY categoria\nHAVING AVG(preco) > 50;",
+            "walkthrough": "Os produtos são agrupados por categoria e a média de cada uma é calculada. Papelaria tem média 19,13 e é descartada pelo HAVING; Acessórios (94,90) e Eletrônicos (139,45) ficam."
+          },
+          "sqlExercises": [
+            {
+              "id": "sql-x-2-3",
+              "title": "Clientes recorrentes",
+              "prompt": "Liste o cliente_id e a quantidade de pedidos dos clientes com 2 ou mais pedidos, sem contar pedidos cancelados.",
+              "setupSql": "CREATE TABLE clientes (\n  id INTEGER PRIMARY KEY,\n  nome TEXT NOT NULL,\n  cidade TEXT,\n  criado_em TEXT NOT NULL\n);\nINSERT INTO clientes VALUES\n  (1, 'Ana Souza', 'Recife', '2024-01-10'),\n  (2, 'Bruno Lima', 'Natal', '2024-02-03'),\n  (3, 'Carla Dias', 'Recife', '2024-02-20'),\n  (4, 'Diego Rocha', 'Fortaleza', '2024-03-15'),\n  (5, 'Elisa Melo', 'Natal', '2024-04-01'),\n  (6, 'Fábio Nunes', 'Salvador', '2024-05-12'),\n  (7, 'Gabi Costa', NULL, '2024-06-02');\n\nCREATE TABLE produtos (\n  id INTEGER PRIMARY KEY,\n  nome TEXT NOT NULL,\n  categoria TEXT NOT NULL,\n  preco REAL NOT NULL\n);\nINSERT INTO produtos VALUES\n  (1, 'Caderno', 'Papelaria', 18.90),\n  (2, 'Caneta', 'Papelaria', 4.50),\n  (3, 'Mochila', 'Acessórios', 149.90),\n  (4, 'Garrafa', 'Acessórios', 39.90),\n  (5, 'Fone de ouvido', 'Eletrônicos', 199.00),\n  (6, 'Carregador', 'Eletrônicos', 79.90),\n  (7, 'Agenda', 'Papelaria', 34.00);\n\nCREATE TABLE pedidos (\n  id INTEGER PRIMARY KEY,\n  cliente_id INTEGER NOT NULL REFERENCES clientes(id),\n  data TEXT NOT NULL,\n  status TEXT NOT NULL\n);\nINSERT INTO pedidos VALUES\n  (1, 1, '2024-03-01', 'entregue'),\n  (2, 1, '2024-04-11', 'entregue'),\n  (3, 2, '2024-04-15', 'cancelado'),\n  (4, 3, '2024-05-02', 'entregue'),\n  (5, 4, '2024-05-20', 'enviado'),\n  (6, 5, '2024-06-08', 'entregue'),\n  (7, 3, '2024-06-15', 'entregue'),\n  (8, 1, '2024-07-01', 'enviado');\n\nCREATE TABLE itens_pedido (\n  pedido_id INTEGER NOT NULL REFERENCES pedidos(id),\n  produto_id INTEGER NOT NULL REFERENCES produtos(id),\n  quantidade INTEGER NOT NULL,\n  preco_unitario REAL NOT NULL,\n  PRIMARY KEY (pedido_id, produto_id)\n);\nINSERT INTO itens_pedido VALUES\n  (1, 1, 2, 18.90), (1, 2, 5, 4.50),\n  (2, 5, 1, 199.00),\n  (3, 3, 1, 149.90),\n  (4, 4, 2, 39.90), (4, 2, 3, 4.50),\n  (5, 6, 1, 79.90), (5, 1, 1, 18.90),\n  (6, 3, 1, 149.90),\n  (7, 5, 1, 199.00), (7, 4, 1, 39.90),\n  (8, 2, 10, 4.50);",
+              "solutionSql": "SELECT cliente_id, COUNT(*) AS pedidos\nFROM pedidos\nWHERE status <> 'cancelado'\nGROUP BY cliente_id\nHAVING COUNT(*) >= 2;",
+              "hint": "Cancelados saem no WHERE; o mínimo de 2 pedidos vai no HAVING."
+            }
+          ],
+          "microCheck": {
+            "question": "Quando usar WHERE e quando usar HAVING?",
+            "answer": "WHERE para condições sobre linhas, antes de agrupar; HAVING para condições sobre o resultado de agregações, depois de agrupar."
+          },
+          "concepts": [
+            "HAVING",
+            "Ordem de Execução SQL"
+          ],
+          "illustration": {
+            "svg": "<svg viewBox=\"0 0 640 200\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\"><defs><marker id=\"seta\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto\"><path d=\"M0,0 L10,5 L0,10 z\" fill=\"#9a4a24\"/></marker></defs><text x=\"20\" y=\"22\" font-size=\"13\" font-weight=\"bold\" fill=\"#24211d\">Ordem em que o banco executa um SELECT</text>\n<rect x=\"14\" y=\"50\" width=\"92\" height=\"56\" rx=\"8\" fill=\"#e0eaff\" stroke=\"#1d4ed8\" stroke-width=\"1.5\"/><text x=\"60\" y=\"68\" text-anchor=\"middle\" font-size=\"12\" fill=\"#24211d\">1. FROM</text><text x=\"60\" y=\"84\" text-anchor=\"middle\" font-size=\"12\" fill=\"#24211d\">e JOINs</text>\n<rect x=\"120\" y=\"50\" width=\"92\" height=\"56\" rx=\"8\" fill=\"#faefd9\" stroke=\"#a46313\" stroke-width=\"1.5\"/><text x=\"166\" y=\"68\" text-anchor=\"middle\" font-size=\"12\" fill=\"#24211d\">2. WHERE</text><text x=\"166\" y=\"84\" text-anchor=\"middle\" font-size=\"12\" fill=\"#24211d\">filtra linhas</text>\n<rect x=\"226\" y=\"50\" width=\"92\" height=\"56\" rx=\"8\" fill=\"#e0eaff\" stroke=\"#1d4ed8\" stroke-width=\"1.5\"/><text x=\"272\" y=\"68\" text-anchor=\"middle\" font-size=\"12\" fill=\"#24211d\">3. GROUP BY</text><text x=\"272\" y=\"84\" text-anchor=\"middle\" font-size=\"12\" fill=\"#24211d\">agrupa</text>\n<rect x=\"332\" y=\"50\" width=\"92\" height=\"56\" rx=\"8\" fill=\"#faefd9\" stroke=\"#a46313\" stroke-width=\"1.5\"/><text x=\"378\" y=\"68\" text-anchor=\"middle\" font-size=\"12\" fill=\"#24211d\">4. HAVING</text><text x=\"378\" y=\"84\" text-anchor=\"middle\" font-size=\"12\" fill=\"#24211d\">filtra grupos</text>\n<rect x=\"438\" y=\"50\" width=\"92\" height=\"56\" rx=\"8\" fill=\"#dcfce7\" stroke=\"#15803d\" stroke-width=\"1.5\"/><text x=\"484\" y=\"68\" text-anchor=\"middle\" font-size=\"12\" fill=\"#24211d\">5. SELECT</text><text x=\"484\" y=\"84\" text-anchor=\"middle\" font-size=\"12\" fill=\"#24211d\">colunas</text>\n<rect x=\"544\" y=\"50\" width=\"86\" height=\"56\" rx=\"8\" fill=\"#e0eaff\" stroke=\"#1d4ed8\" stroke-width=\"1.5\"/><text x=\"587\" y=\"68\" text-anchor=\"middle\" font-size=\"12\" fill=\"#24211d\">6. ORDER BY</text><text x=\"587\" y=\"84\" text-anchor=\"middle\" font-size=\"12\" fill=\"#24211d\">7. LIMIT</text>\n<line x1=\"106\" y1=\"78\" x2=\"118\" y2=\"78\" stroke=\"#9a4a24\" stroke-width=\"2\" marker-end=\"url(#seta)\"/><line x1=\"212\" y1=\"78\" x2=\"224\" y2=\"78\" stroke=\"#9a4a24\" stroke-width=\"2\" marker-end=\"url(#seta)\"/><line x1=\"318\" y1=\"78\" x2=\"330\" y2=\"78\" stroke=\"#9a4a24\" stroke-width=\"2\" marker-end=\"url(#seta)\"/><line x1=\"424\" y1=\"78\" x2=\"436\" y2=\"78\" stroke=\"#9a4a24\" stroke-width=\"2\" marker-end=\"url(#seta)\"/><line x1=\"530\" y1=\"78\" x2=\"542\" y2=\"78\" stroke=\"#9a4a24\" stroke-width=\"2\" marker-end=\"url(#seta)\"/>\n<text x=\"20\" y=\"140\" font-size=\"12\" fill=\"#24211d\">Você escreve SELECT primeiro, mas ele roda quase no fim.</text>\n<text x=\"20\" y=\"160\" font-size=\"12\" fill=\"#24211d\">Por isso um apelido criado no SELECT não pode ser usado no WHERE,</text>\n<text x=\"20\" y=\"180\" font-size=\"12\" fill=\"#24211d\">mas pode ser usado no ORDER BY.</text></svg>",
+            "caption": "Figura 2.2 — A ordem lógica de execução: WHERE vem antes do GROUP BY, HAVING vem depois."
+          }
+        }
+      ],
+      "furtherReading": [
+        {
+          "title": "Aggregate Functions",
+          "author": "PostgreSQL — tutorial oficial",
+          "url": "https://www.postgresql.org/docs/current/tutorial-agg.html",
+          "note": "Explica GROUP BY, HAVING e a diferença para WHERE com exemplos curtos."
+        },
+        {
+          "title": "Built-in Aggregate Functions",
+          "author": "Documentação oficial do SQLite",
+          "url": "https://www.sqlite.org/lang_aggfunc.html",
+          "note": "Lista de todas as funções de agregação do SQLite e como tratam NULL."
+        }
+      ],
+      "practice": {
+        "activeRecall": [
+          {
+            "id": "sql2-ar-1",
+            "prompt": "Qual a regra para as colunas do SELECT numa consulta com GROUP BY?",
+            "idealAnswer": "Cada coluna precisa estar no GROUP BY ou dentro de uma função de agregação; senão o valor dela dentro do grupo é ambíguo."
+          },
+          {
+            "id": "sql2-ar-2",
+            "prompt": "Descreva a ordem lógica de execução de um SELECT com WHERE, GROUP BY, HAVING e ORDER BY.",
+            "idealAnswer": "FROM (e JOINs), WHERE, GROUP BY, HAVING, SELECT, ORDER BY e LIMIT."
+          }
+        ],
+        "elaboration": [
+          {
+            "id": "sql2-el-1",
+            "whyQuestion": "Por que AVG ignorar NULL pode distorcer um relatório?",
+            "feynmanPrompt": "Explique com um exemplo de notas de alunos o que acontece quando faltam valores.",
+            "modelAnswer": "Se três alunos tiraram 10, 6 e NULL (faltou), AVG dá 8, a média de quem fez a prova. Se a regra da escola é que falta vale zero, o correto seria 5,33, e você precisaria de `AVG(COALESCE(nota, 0))`. Sem decidir isso conscientemente, o relatório mostra um número que parece certo e não é."
+          }
+        ],
+        "interleavedQuiz": [
+          {
+            "id": "sql2-q-1",
+            "question": "Qual consulta lista as cidades com mais de 1 cliente?",
+            "options": [
+              "SELECT cidade FROM clientes WHERE COUNT(*) > 1 GROUP BY cidade",
+              "SELECT cidade FROM clientes GROUP BY cidade HAVING COUNT(*) > 1",
+              "SELECT cidade, COUNT(*) > 1 FROM clientes",
+              "SELECT DISTINCT cidade FROM clientes LIMIT 1"
+            ],
+            "correctIndex": 1,
+            "explanation": "A condição depende de COUNT, então vai no HAVING, depois do GROUP BY. WHERE não aceita agregações."
+          },
+          {
+            "id": "sql2-q-2",
+            "question": "Revisão do capítulo 1: qual filtro acha os produtos cujo nome começa com \"Ca\"?",
+            "options": [
+              "nome = 'Ca%'",
+              "nome LIKE 'Ca%'",
+              "nome LIKE '%Ca'",
+              "nome IN ('Ca')"
+            ],
+            "correctIndex": 1,
+            "explanation": "LIKE com % no fim aceita qualquer continuação: Caderno, Caneta, Carregador. Com = o % é tratado como caractere literal.",
+            "reviewsPreviousChapter": true
+          },
+          {
+            "id": "sql2-q-3",
+            "question": "Na tabela clientes, quanto vale COUNT(cidade)?",
+            "options": [
+              "7",
+              "5",
+              "6",
+              "0"
+            ],
+            "correctIndex": 2,
+            "explanation": "COUNT(coluna) ignora NULL. São 7 clientes, e só Gabi não tem cidade."
+          }
+        ]
+      }
+    },
+    {
+      "id": "sql-cap-3",
+      "order": 3,
+      "phase": "Mecanismos",
+      "title": "Juntando Tabelas com JOIN",
+      "objective": "Combinar tabelas com INNER JOIN e LEFT JOIN, encontrar registros sem correspondência e montar relatórios com várias tabelas.",
+      "estimatedMinutes": 20,
+      "prerequisites": [
+        "sql-cap-2"
+      ],
+      "concepts": [
+        "INNER JOIN",
+        "LEFT JOIN"
+      ],
+      "sections": [
+        {
+          "id": "sql-3-1",
+          "heading": "INNER JOIN: casando linhas pela chave",
+          "essence": "Os dados ficam espalhados em tabelas para não se repetirem. `JOIN` junta de novo na hora da consulta. `INNER JOIN ... ON` combina cada linha de uma tabela com as linhas da outra em que a condição é verdadeira, quase sempre chave estrangeira = chave primária:\n\n```\nFROM pedidos p\nJOIN clientes c ON c.id = p.cliente_id\n```\n\n`p` e `c` são apelidos de tabela; com eles você escreve `c.nome` em vez de `clientes.nome`, e evita ambiguidade quando as duas tabelas têm colunas com o mesmo nome, como `id`.\n\nNo INNER JOIN, linhas sem par somem do resultado. Fábio não tem pedidos, então não aparece. E a relação pode multiplicar linhas: um cliente com 3 pedidos aparece 3 vezes. Isso é esperado, mas é a causa número um de somas infladas: se você juntar pedidos com itens e depois somar um valor que está no pedido, ele vai ser contado uma vez por item.\n\n`JOIN` sozinho significa `INNER JOIN`.",
+          "illustration": {
+            "svg": "<svg viewBox=\"0 0 640 210\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\"><defs><marker id=\"seta\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto\"><path d=\"M0,0 L10,5 L0,10 z\" fill=\"#9a4a24\"/></marker></defs><text x=\"20\" y=\"22\" font-size=\"13\" font-weight=\"bold\" fill=\"#24211d\">JOIN: casa cada pedido com o cliente pela chave</text>\n<rect x=\"20\" y=\"40\" width=\"170\" height=\"120\" rx=\"8\" fill=\"#e0eaff\" stroke=\"#1d4ed8\" stroke-width=\"1.5\"/><text x=\"105\" y=\"58\" text-anchor=\"middle\" font-size=\"12\" fill=\"#24211d\">pedidos</text><text x=\"105\" y=\"74\" text-anchor=\"middle\" font-size=\"12\" fill=\"#24211d\">id 1 · cliente_id 1</text><text x=\"105\" y=\"90\" text-anchor=\"middle\" font-size=\"12\" fill=\"#24211d\">id 3 · cliente_id 2</text><text x=\"105\" y=\"106\" text-anchor=\"middle\" font-size=\"12\" fill=\"#24211d\">id 4 · cliente_id 3</text>\n<rect x=\"450\" y=\"40\" width=\"170\" height=\"140\" rx=\"8\" fill=\"#faefd9\" stroke=\"#a46313\" stroke-width=\"1.5\"/><text x=\"535\" y=\"58\" text-anchor=\"middle\" font-size=\"12\" fill=\"#24211d\">clientes</text><text x=\"535\" y=\"74\" text-anchor=\"middle\" font-size=\"12\" fill=\"#24211d\">id 1 · Ana</text><text x=\"535\" y=\"90\" text-anchor=\"middle\" font-size=\"12\" fill=\"#24211d\">id 2 · Bruno</text><text x=\"535\" y=\"106\" text-anchor=\"middle\" font-size=\"12\" fill=\"#24211d\">id 3 · Carla</text><text x=\"535\" y=\"122\" text-anchor=\"middle\" font-size=\"12\" fill=\"#24211d\">id 6 · Fábio</text>\n<line x1=\"192\" y1=\"78\" x2=\"448\" y2=\"78\" stroke=\"#9a4a24\" stroke-width=\"2\" marker-end=\"url(#seta)\"/><line x1=\"192\" y1=\"94\" x2=\"448\" y2=\"94\" stroke=\"#9a4a24\" stroke-width=\"2\" marker-end=\"url(#seta)\"/><line x1=\"192\" y1=\"110\" x2=\"448\" y2=\"110\" stroke=\"#9a4a24\" stroke-width=\"2\" marker-end=\"url(#seta)\"/>\n<text x=\"250\" y=\"70\" font-size=\"11\" fill=\"#9a4a24\">ON pedidos.cliente_id = clientes.id</text>\n<text x=\"20\" y=\"182\" font-size=\"12\" fill=\"#24211d\">INNER JOIN: só os pares que casam. Fábio some.</text>\n<text x=\"20\" y=\"198\" font-size=\"12\" fill=\"#15803d\">LEFT JOIN a partir de clientes: Fábio aparece, com NULL nas colunas do pedido.</text></svg>",
+            "caption": "Figura 3.1 — O JOIN liga pedidos a clientes pela chave; o INNER descarta quem não tem par."
+          },
+          "eli5": {
+            "title": "Ligar os pontos",
+            "analogy": "Imagine duas listas: uma de crachás com números e outra de armários com números. O JOIN liga cada crachá ao armário com o mesmo número. Crachá sem armário (ou armário sem dono) fica de fora quando o JOIN é INNER."
+          },
+          "technicalExample": {
+            "title": "Pedido com o nome do cliente",
+            "language": "sql",
+            "codeOrCase": "SELECT p.id, c.nome, p.data, p.status\nFROM pedidos p\nJOIN clientes c ON c.id = p.cliente_id\nORDER BY p.data;",
+            "walkthrough": "Para cada pedido o banco procura em clientes a linha cujo id é igual ao cliente_id do pedido e junta as colunas das duas. Ana aparece em três linhas, uma por pedido. O resultado tem 8 linhas, o mesmo número de pedidos, porque todo pedido tem exatamente um cliente."
+          },
+          "sqlExercises": [
+            {
+              "id": "sql-x-3-1",
+              "title": "Quem comprou o quê",
+              "prompt": "Para cada item vendido, mostre o id do pedido, o nome do produto e a quantidade.",
+              "setupSql": "CREATE TABLE clientes (\n  id INTEGER PRIMARY KEY,\n  nome TEXT NOT NULL,\n  cidade TEXT,\n  criado_em TEXT NOT NULL\n);\nINSERT INTO clientes VALUES\n  (1, 'Ana Souza', 'Recife', '2024-01-10'),\n  (2, 'Bruno Lima', 'Natal', '2024-02-03'),\n  (3, 'Carla Dias', 'Recife', '2024-02-20'),\n  (4, 'Diego Rocha', 'Fortaleza', '2024-03-15'),\n  (5, 'Elisa Melo', 'Natal', '2024-04-01'),\n  (6, 'Fábio Nunes', 'Salvador', '2024-05-12'),\n  (7, 'Gabi Costa', NULL, '2024-06-02');\n\nCREATE TABLE produtos (\n  id INTEGER PRIMARY KEY,\n  nome TEXT NOT NULL,\n  categoria TEXT NOT NULL,\n  preco REAL NOT NULL\n);\nINSERT INTO produtos VALUES\n  (1, 'Caderno', 'Papelaria', 18.90),\n  (2, 'Caneta', 'Papelaria', 4.50),\n  (3, 'Mochila', 'Acessórios', 149.90),\n  (4, 'Garrafa', 'Acessórios', 39.90),\n  (5, 'Fone de ouvido', 'Eletrônicos', 199.00),\n  (6, 'Carregador', 'Eletrônicos', 79.90),\n  (7, 'Agenda', 'Papelaria', 34.00);\n\nCREATE TABLE pedidos (\n  id INTEGER PRIMARY KEY,\n  cliente_id INTEGER NOT NULL REFERENCES clientes(id),\n  data TEXT NOT NULL,\n  status TEXT NOT NULL\n);\nINSERT INTO pedidos VALUES\n  (1, 1, '2024-03-01', 'entregue'),\n  (2, 1, '2024-04-11', 'entregue'),\n  (3, 2, '2024-04-15', 'cancelado'),\n  (4, 3, '2024-05-02', 'entregue'),\n  (5, 4, '2024-05-20', 'enviado'),\n  (6, 5, '2024-06-08', 'entregue'),\n  (7, 3, '2024-06-15', 'entregue'),\n  (8, 1, '2024-07-01', 'enviado');\n\nCREATE TABLE itens_pedido (\n  pedido_id INTEGER NOT NULL REFERENCES pedidos(id),\n  produto_id INTEGER NOT NULL REFERENCES produtos(id),\n  quantidade INTEGER NOT NULL,\n  preco_unitario REAL NOT NULL,\n  PRIMARY KEY (pedido_id, produto_id)\n);\nINSERT INTO itens_pedido VALUES\n  (1, 1, 2, 18.90), (1, 2, 5, 4.50),\n  (2, 5, 1, 199.00),\n  (3, 3, 1, 149.90),\n  (4, 4, 2, 39.90), (4, 2, 3, 4.50),\n  (5, 6, 1, 79.90), (5, 1, 1, 18.90),\n  (6, 3, 1, 149.90),\n  (7, 5, 1, 199.00), (7, 4, 1, 39.90),\n  (8, 2, 10, 4.50);",
+              "solutionSql": "SELECT i.pedido_id, pr.nome, i.quantidade\nFROM itens_pedido i\nJOIN produtos pr ON pr.id = i.produto_id;",
+              "hint": "Junte itens_pedido com produtos usando produto_id = produtos.id."
+            }
+          ],
+          "microCheck": {
+            "question": "Por que um JOIN entre clientes e pedidos pode devolver mais linhas do que a tabela clientes tem?",
+            "answer": "Porque cada cliente aparece uma vez para cada pedido que tem; um cliente com 3 pedidos gera 3 linhas."
+          },
+          "concepts": [
+            "INNER JOIN",
+            "Apelido de Tabela"
+          ]
+        },
+        {
+          "id": "sql-3-2",
+          "heading": "LEFT JOIN e o que está faltando",
+          "essence": "`LEFT JOIN` mantém **todas** as linhas da tabela da esquerda (a do FROM), mesmo sem par. Quando não há correspondência, as colunas da tabela da direita vêm como NULL.\n\nIsso resolve perguntas do tipo \"quem não fez algo\": clientes que nunca compraram, produtos nunca vendidos.\n\n```\nSELECT c.nome\nFROM clientes c\nLEFT JOIN pedidos p ON p.cliente_id = c.id\nWHERE p.id IS NULL;\n```\n\nO LEFT JOIN traz todos os clientes; quem não tem pedido fica com `p.id` NULL, e o WHERE mantém só esses.\n\nArmadilha importante: filtrar a tabela da direita no WHERE desfaz o LEFT. `WHERE p.status = 'entregue'` descarta as linhas com NULL e o resultado volta a ser um INNER JOIN. Se a intenção é \"todos os clientes, com seus pedidos entregues se houver\", a condição vai no `ON`: `LEFT JOIN pedidos p ON p.cliente_id = c.id AND p.status = 'entregue'`.\n\nPara contar com LEFT JOIN use `COUNT(p.id)`, não `COUNT(*)`: assim quem não tem pedido conta 0, e não 1.",
+          "eli5": {
+            "title": "A lista de presença com faltas",
+            "analogy": "O INNER JOIN é a foto da festa: só aparece quem veio. O LEFT JOIN é a lista de convidados com uma coluna \"chegou às\": todo mundo está na lista, e quem não veio fica com o horário em branco. Para achar quem faltou, basta procurar os horários em branco."
+          },
+          "technicalExample": {
+            "title": "Quantos pedidos cada cliente fez, inclusive zero",
+            "language": "sql",
+            "codeOrCase": "SELECT c.nome, COUNT(p.id) AS pedidos\nFROM clientes c\nLEFT JOIN pedidos p ON p.cliente_id = c.id\nGROUP BY c.id, c.nome\nORDER BY pedidos DESC;",
+            "walkthrough": "Todos os 7 clientes entram. Fábio e Gabi não têm pedidos, então p.id é NULL para eles e COUNT(p.id) dá 0. Com COUNT(*) eles apareceriam com 1, porque a linha com NULL ainda é uma linha."
+          },
+          "sqlExercises": [
+            {
+              "id": "sql-x-3-2a",
+              "title": "Clientes que nunca compraram",
+              "prompt": "Liste o nome dos clientes que não fizeram nenhum pedido.",
+              "setupSql": "CREATE TABLE clientes (\n  id INTEGER PRIMARY KEY,\n  nome TEXT NOT NULL,\n  cidade TEXT,\n  criado_em TEXT NOT NULL\n);\nINSERT INTO clientes VALUES\n  (1, 'Ana Souza', 'Recife', '2024-01-10'),\n  (2, 'Bruno Lima', 'Natal', '2024-02-03'),\n  (3, 'Carla Dias', 'Recife', '2024-02-20'),\n  (4, 'Diego Rocha', 'Fortaleza', '2024-03-15'),\n  (5, 'Elisa Melo', 'Natal', '2024-04-01'),\n  (6, 'Fábio Nunes', 'Salvador', '2024-05-12'),\n  (7, 'Gabi Costa', NULL, '2024-06-02');\n\nCREATE TABLE produtos (\n  id INTEGER PRIMARY KEY,\n  nome TEXT NOT NULL,\n  categoria TEXT NOT NULL,\n  preco REAL NOT NULL\n);\nINSERT INTO produtos VALUES\n  (1, 'Caderno', 'Papelaria', 18.90),\n  (2, 'Caneta', 'Papelaria', 4.50),\n  (3, 'Mochila', 'Acessórios', 149.90),\n  (4, 'Garrafa', 'Acessórios', 39.90),\n  (5, 'Fone de ouvido', 'Eletrônicos', 199.00),\n  (6, 'Carregador', 'Eletrônicos', 79.90),\n  (7, 'Agenda', 'Papelaria', 34.00);\n\nCREATE TABLE pedidos (\n  id INTEGER PRIMARY KEY,\n  cliente_id INTEGER NOT NULL REFERENCES clientes(id),\n  data TEXT NOT NULL,\n  status TEXT NOT NULL\n);\nINSERT INTO pedidos VALUES\n  (1, 1, '2024-03-01', 'entregue'),\n  (2, 1, '2024-04-11', 'entregue'),\n  (3, 2, '2024-04-15', 'cancelado'),\n  (4, 3, '2024-05-02', 'entregue'),\n  (5, 4, '2024-05-20', 'enviado'),\n  (6, 5, '2024-06-08', 'entregue'),\n  (7, 3, '2024-06-15', 'entregue'),\n  (8, 1, '2024-07-01', 'enviado');\n\nCREATE TABLE itens_pedido (\n  pedido_id INTEGER NOT NULL REFERENCES pedidos(id),\n  produto_id INTEGER NOT NULL REFERENCES produtos(id),\n  quantidade INTEGER NOT NULL,\n  preco_unitario REAL NOT NULL,\n  PRIMARY KEY (pedido_id, produto_id)\n);\nINSERT INTO itens_pedido VALUES\n  (1, 1, 2, 18.90), (1, 2, 5, 4.50),\n  (2, 5, 1, 199.00),\n  (3, 3, 1, 149.90),\n  (4, 4, 2, 39.90), (4, 2, 3, 4.50),\n  (5, 6, 1, 79.90), (5, 1, 1, 18.90),\n  (6, 3, 1, 149.90),\n  (7, 5, 1, 199.00), (7, 4, 1, 39.90),\n  (8, 2, 10, 4.50);",
+              "solutionSql": "SELECT c.nome\nFROM clientes c\nLEFT JOIN pedidos p ON p.cliente_id = c.id\nWHERE p.id IS NULL;",
+              "hint": "LEFT JOIN de clientes para pedidos e procure onde o pedido ficou NULL."
+            },
+            {
+              "id": "sql-x-3-2b",
+              "title": "Produtos encalhados",
+              "prompt": "Liste o nome dos produtos que nunca apareceram em nenhum pedido.",
+              "setupSql": "CREATE TABLE clientes (\n  id INTEGER PRIMARY KEY,\n  nome TEXT NOT NULL,\n  cidade TEXT,\n  criado_em TEXT NOT NULL\n);\nINSERT INTO clientes VALUES\n  (1, 'Ana Souza', 'Recife', '2024-01-10'),\n  (2, 'Bruno Lima', 'Natal', '2024-02-03'),\n  (3, 'Carla Dias', 'Recife', '2024-02-20'),\n  (4, 'Diego Rocha', 'Fortaleza', '2024-03-15'),\n  (5, 'Elisa Melo', 'Natal', '2024-04-01'),\n  (6, 'Fábio Nunes', 'Salvador', '2024-05-12'),\n  (7, 'Gabi Costa', NULL, '2024-06-02');\n\nCREATE TABLE produtos (\n  id INTEGER PRIMARY KEY,\n  nome TEXT NOT NULL,\n  categoria TEXT NOT NULL,\n  preco REAL NOT NULL\n);\nINSERT INTO produtos VALUES\n  (1, 'Caderno', 'Papelaria', 18.90),\n  (2, 'Caneta', 'Papelaria', 4.50),\n  (3, 'Mochila', 'Acessórios', 149.90),\n  (4, 'Garrafa', 'Acessórios', 39.90),\n  (5, 'Fone de ouvido', 'Eletrônicos', 199.00),\n  (6, 'Carregador', 'Eletrônicos', 79.90),\n  (7, 'Agenda', 'Papelaria', 34.00);\n\nCREATE TABLE pedidos (\n  id INTEGER PRIMARY KEY,\n  cliente_id INTEGER NOT NULL REFERENCES clientes(id),\n  data TEXT NOT NULL,\n  status TEXT NOT NULL\n);\nINSERT INTO pedidos VALUES\n  (1, 1, '2024-03-01', 'entregue'),\n  (2, 1, '2024-04-11', 'entregue'),\n  (3, 2, '2024-04-15', 'cancelado'),\n  (4, 3, '2024-05-02', 'entregue'),\n  (5, 4, '2024-05-20', 'enviado'),\n  (6, 5, '2024-06-08', 'entregue'),\n  (7, 3, '2024-06-15', 'entregue'),\n  (8, 1, '2024-07-01', 'enviado');\n\nCREATE TABLE itens_pedido (\n  pedido_id INTEGER NOT NULL REFERENCES pedidos(id),\n  produto_id INTEGER NOT NULL REFERENCES produtos(id),\n  quantidade INTEGER NOT NULL,\n  preco_unitario REAL NOT NULL,\n  PRIMARY KEY (pedido_id, produto_id)\n);\nINSERT INTO itens_pedido VALUES\n  (1, 1, 2, 18.90), (1, 2, 5, 4.50),\n  (2, 5, 1, 199.00),\n  (3, 3, 1, 149.90),\n  (4, 4, 2, 39.90), (4, 2, 3, 4.50),\n  (5, 6, 1, 79.90), (5, 1, 1, 18.90),\n  (6, 3, 1, 149.90),\n  (7, 5, 1, 199.00), (7, 4, 1, 39.90),\n  (8, 2, 10, 4.50);",
+              "solutionSql": "SELECT pr.nome\nFROM produtos pr\nLEFT JOIN itens_pedido i ON i.produto_id = pr.id\nWHERE i.pedido_id IS NULL;",
+              "hint": "Mesma ideia: produtos à esquerda, itens_pedido à direita."
+            }
+          ],
+          "microCheck": {
+            "question": "Por que `LEFT JOIN pedidos p ... WHERE p.status = 'entregue'` volta a se comportar como INNER JOIN?",
+            "answer": "Porque para clientes sem pedido p.status é NULL, e a comparação descarta essas linhas. A condição deveria ir no ON."
+          },
+          "concepts": [
+            "LEFT JOIN",
+            "Anti-Join"
+          ]
+        },
+        {
+          "id": "sql-3-3",
+          "heading": "Relatórios com várias tabelas",
+          "essence": "Perguntas de negócio quase sempre cruzam várias tabelas. \"Quanto cada categoria faturou?\" precisa de `itens_pedido` (quantidade e preço), `produtos` (categoria) e `pedidos` (para tirar os cancelados). Cada JOIN acrescenta uma tabela à cadeia:\n\n```\nFROM itens_pedido i\nJOIN produtos pr ON pr.id = i.produto_id\nJOIN pedidos p ON p.id = i.pedido_id\n```\n\nUm método que evita erros:\n\n1. Ache a tabela com a granularidade certa: aqui, um item por linha.\n2. Junte as tabelas que trazem atributos (categoria, status), sempre de \"muitos para um\", para não multiplicar linhas.\n3. Filtre no WHERE.\n4. Agrupe e agregue.\n5. Confira um número conhecido à mão antes de confiar no resto.\n\nO passo 2 é o que evita somas infladas: juntar itens com produtos não multiplica nada, porque cada item tem um só produto. Já juntar pedidos com itens e somar algo que está no pedido conta o mesmo valor várias vezes.",
+          "eli5": {
+            "title": "A receita de bolo",
+            "analogy": "Para saber quanto custou um bolo você junta a lista de ingredientes usados (itens), a tabela de preços do mercado (produtos) e risca o bolo que queimou e foi para o lixo (pedido cancelado). Só depois soma. Se você somasse antes de riscar, o bolo queimado entraria na conta."
+          },
+          "technicalExample": {
+            "title": "Faturamento por cliente",
+            "language": "sql",
+            "codeOrCase": "SELECT c.nome,\n       ROUND(SUM(i.quantidade * i.preco_unitario), 2) AS total\nFROM itens_pedido i\nJOIN pedidos p  ON p.id = i.pedido_id\nJOIN clientes c ON c.id = p.cliente_id\nWHERE p.status <> 'cancelado'\nGROUP BY c.id, c.nome\nORDER BY total DESC;",
+            "walkthrough": "A base é itens_pedido; cada item ganha o pedido (status e cliente) e o cliente (nome). O pedido cancelado do Bruno sai no WHERE, então ele nem aparece. Ana lidera com 300,80: 60,30 do primeiro pedido, 199 do segundo e 45 do terceiro."
+          },
+          "sqlExercises": [
+            {
+              "id": "sql-x-3-3",
+              "title": "Faturamento por categoria",
+              "prompt": "Mostre cada categoria e quanto ela faturou (quantidade × preço unitário, arredondado para 2 casas), sem contar pedidos cancelados, da categoria que mais faturou para a que menos faturou.",
+              "setupSql": "CREATE TABLE clientes (\n  id INTEGER PRIMARY KEY,\n  nome TEXT NOT NULL,\n  cidade TEXT,\n  criado_em TEXT NOT NULL\n);\nINSERT INTO clientes VALUES\n  (1, 'Ana Souza', 'Recife', '2024-01-10'),\n  (2, 'Bruno Lima', 'Natal', '2024-02-03'),\n  (3, 'Carla Dias', 'Recife', '2024-02-20'),\n  (4, 'Diego Rocha', 'Fortaleza', '2024-03-15'),\n  (5, 'Elisa Melo', 'Natal', '2024-04-01'),\n  (6, 'Fábio Nunes', 'Salvador', '2024-05-12'),\n  (7, 'Gabi Costa', NULL, '2024-06-02');\n\nCREATE TABLE produtos (\n  id INTEGER PRIMARY KEY,\n  nome TEXT NOT NULL,\n  categoria TEXT NOT NULL,\n  preco REAL NOT NULL\n);\nINSERT INTO produtos VALUES\n  (1, 'Caderno', 'Papelaria', 18.90),\n  (2, 'Caneta', 'Papelaria', 4.50),\n  (3, 'Mochila', 'Acessórios', 149.90),\n  (4, 'Garrafa', 'Acessórios', 39.90),\n  (5, 'Fone de ouvido', 'Eletrônicos', 199.00),\n  (6, 'Carregador', 'Eletrônicos', 79.90),\n  (7, 'Agenda', 'Papelaria', 34.00);\n\nCREATE TABLE pedidos (\n  id INTEGER PRIMARY KEY,\n  cliente_id INTEGER NOT NULL REFERENCES clientes(id),\n  data TEXT NOT NULL,\n  status TEXT NOT NULL\n);\nINSERT INTO pedidos VALUES\n  (1, 1, '2024-03-01', 'entregue'),\n  (2, 1, '2024-04-11', 'entregue'),\n  (3, 2, '2024-04-15', 'cancelado'),\n  (4, 3, '2024-05-02', 'entregue'),\n  (5, 4, '2024-05-20', 'enviado'),\n  (6, 5, '2024-06-08', 'entregue'),\n  (7, 3, '2024-06-15', 'entregue'),\n  (8, 1, '2024-07-01', 'enviado');\n\nCREATE TABLE itens_pedido (\n  pedido_id INTEGER NOT NULL REFERENCES pedidos(id),\n  produto_id INTEGER NOT NULL REFERENCES produtos(id),\n  quantidade INTEGER NOT NULL,\n  preco_unitario REAL NOT NULL,\n  PRIMARY KEY (pedido_id, produto_id)\n);\nINSERT INTO itens_pedido VALUES\n  (1, 1, 2, 18.90), (1, 2, 5, 4.50),\n  (2, 5, 1, 199.00),\n  (3, 3, 1, 149.90),\n  (4, 4, 2, 39.90), (4, 2, 3, 4.50),\n  (5, 6, 1, 79.90), (5, 1, 1, 18.90),\n  (6, 3, 1, 149.90),\n  (7, 5, 1, 199.00), (7, 4, 1, 39.90),\n  (8, 2, 10, 4.50);",
+              "solutionSql": "SELECT pr.categoria,\n       ROUND(SUM(i.quantidade * i.preco_unitario), 2) AS faturamento\nFROM itens_pedido i\nJOIN produtos pr ON pr.id = i.produto_id\nJOIN pedidos p ON p.id = i.pedido_id\nWHERE p.status <> 'cancelado'\nGROUP BY pr.categoria\nORDER BY faturamento DESC;",
+              "orderMatters": true,
+              "hint": "Três tabelas: itens_pedido (base), produtos (categoria) e pedidos (status)."
+            }
+          ],
+          "microCheck": {
+            "question": "Por que começar o relatório de faturamento por itens_pedido?",
+            "answer": "Porque é a tabela com a granularidade do valor (um item por linha). As outras só acrescentam atributos de muitos para um, sem multiplicar linhas."
+          },
+          "concepts": [
+            "Granularidade",
+            "Relacionamento Muitos-para-Um"
+          ]
+        }
+      ],
+      "furtherReading": [
+        {
+          "title": "Joins Between Tables",
+          "author": "PostgreSQL — tutorial oficial",
+          "url": "https://www.postgresql.org/docs/current/tutorial-join.html",
+          "note": "INNER, LEFT e self-join explicados passo a passo."
+        },
+        {
+          "title": "SQLBolt — lições de JOIN",
+          "author": "SQLBolt",
+          "url": "https://sqlbolt.com/",
+          "note": "As lições 6 e 7 praticam INNER e OUTER JOIN no navegador."
+        }
+      ],
+      "practice": {
+        "activeRecall": [
+          {
+            "id": "sql3-ar-1",
+            "prompt": "Qual a diferença entre INNER JOIN e LEFT JOIN no que acontece com linhas sem correspondência?",
+            "idealAnswer": "INNER descarta linhas sem par dos dois lados. LEFT mantém todas as linhas da tabela da esquerda e preenche as colunas da direita com NULL quando não há par."
+          },
+          {
+            "id": "sql3-ar-2",
+            "prompt": "Como listar registros de uma tabela que não têm correspondência em outra?",
+            "idealAnswer": "LEFT JOIN da tabela principal para a outra e WHERE na chave da tabela da direita IS NULL (um anti-join). NOT EXISTS também resolve."
+          }
+        ],
+        "elaboration": [
+          {
+            "id": "sql3-el-1",
+            "whyQuestion": "Por que juntar tabelas pode inflar uma soma?",
+            "feynmanPrompt": "Explique com pedidos e itens como um mesmo valor acaba contado várias vezes.",
+            "modelAnswer": "Se cada pedido tivesse uma coluna frete e você juntasse pedidos com itens, um pedido com 3 itens viraria 3 linhas, todas com o mesmo frete. SUM(frete) somaria o frete três vezes. A saída é agregar na granularidade certa: somar o frete a partir de pedidos, ou agregar os itens antes de juntar."
+          }
+        ],
+        "interleavedQuiz": [
+          {
+            "id": "sql3-q-1",
+            "question": "Para listar todos os clientes com o número de pedidos, inclusive quem tem zero, qual combinação é correta?",
+            "options": [
+              "INNER JOIN e COUNT(*)",
+              "LEFT JOIN e COUNT(*)",
+              "LEFT JOIN e COUNT(p.id)",
+              "INNER JOIN e COUNT(p.id)"
+            ],
+            "correctIndex": 2,
+            "explanation": "LEFT mantém quem não tem pedido; COUNT(p.id) ignora o NULL e dá 0. COUNT(*) contaria a linha com NULL como 1."
+          },
+          {
+            "id": "sql3-q-2",
+            "question": "Revisão do capítulo 2: onde vai a condição \"somente categorias que faturaram mais de 100\"?",
+            "options": [
+              "No WHERE",
+              "No ON do JOIN",
+              "No HAVING",
+              "No ORDER BY"
+            ],
+            "correctIndex": 2,
+            "explanation": "Faturamento é uma agregação (SUM), calculada depois do agrupamento, então o filtro vai no HAVING.",
+            "reviewsPreviousChapter": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "sql-cap-4",
+      "order": 4,
+      "phase": "Aplicação",
+      "title": "Subconsultas, CTEs e Funções de Janela",
+      "objective": "Quebrar consultas complexas em etapas com subconsultas e WITH e calcular rankings e totais acumulados com funções de janela.",
+      "estimatedMinutes": 20,
+      "prerequisites": [
+        "sql-cap-3"
+      ],
+      "concepts": [
+        "Subconsulta",
+        "CTE",
+        "Funções de Janela"
+      ],
+      "sections": [
+        {
+          "id": "sql-4-1",
+          "heading": "Subconsultas",
+          "essence": "Uma subconsulta é um SELECT dentro de outro. Ela aparece em três formas:\n\n- **escalar**: devolve um único valor e pode ser usada como um número. `WHERE preco > (SELECT AVG(preco) FROM produtos)`\n- **lista**: devolve uma coluna e é usada com `IN`. `WHERE id IN (SELECT cliente_id FROM pedidos)`\n- **tabela**: devolve linhas e colunas e é usada no FROM, com um apelido. `FROM (SELECT ...) AS t`\n\n`EXISTS (subconsulta)` testa se a subconsulta devolve pelo menos uma linha. `NOT EXISTS` é a forma mais segura de perguntar \"quem não tem\": ao contrário de `NOT IN`, ele não quebra quando a lista contém NULL. Se a lista de um `NOT IN` tiver um único NULL, a consulta não devolve nada, porque \"x diferente de desconhecido\" é desconhecido.\n\nSubconsultas correlacionadas usam colunas da consulta de fora (`WHERE p.cliente_id = c.id`) e, conceitualmente, rodam uma vez por linha. Os bancos modernos costumam otimizá-las, mas, quando a lógica cresce, uma CTE deixa a leitura bem mais fácil.",
+          "eli5": {
+            "title": "A pergunta dentro da pergunta",
+            "analogy": "\"Quem é mais alto que a média da turma?\" tem duas perguntas: primeiro você mede todo mundo e calcula a média, depois compara cada um com esse número. A subconsulta é a primeira pergunta, respondida antes e usada pela segunda."
+          },
+          "technicalExample": {
+            "title": "Clientes que já compraram, com EXISTS",
+            "language": "sql",
+            "codeOrCase": "SELECT c.nome\nFROM clientes c\nWHERE EXISTS (\n  SELECT 1 FROM pedidos p\n  WHERE p.cliente_id = c.id\n);",
+            "walkthrough": "Para cada cliente, o EXISTS pergunta se há algum pedido com o id dele. Basta encontrar um para responder sim, então o banco para de procurar. O `SELECT 1` é convenção: o que importa é se há linha, não o valor. Diferente do JOIN, Ana aparece uma vez só, mesmo tendo três pedidos."
+          },
+          "sqlExercises": [
+            {
+              "id": "sql-x-4-1",
+              "title": "Acima da média",
+              "prompt": "Liste nome e preço dos produtos que custam mais do que o preço médio de todos os produtos.",
+              "setupSql": "CREATE TABLE clientes (\n  id INTEGER PRIMARY KEY,\n  nome TEXT NOT NULL,\n  cidade TEXT,\n  criado_em TEXT NOT NULL\n);\nINSERT INTO clientes VALUES\n  (1, 'Ana Souza', 'Recife', '2024-01-10'),\n  (2, 'Bruno Lima', 'Natal', '2024-02-03'),\n  (3, 'Carla Dias', 'Recife', '2024-02-20'),\n  (4, 'Diego Rocha', 'Fortaleza', '2024-03-15'),\n  (5, 'Elisa Melo', 'Natal', '2024-04-01'),\n  (6, 'Fábio Nunes', 'Salvador', '2024-05-12'),\n  (7, 'Gabi Costa', NULL, '2024-06-02');\n\nCREATE TABLE produtos (\n  id INTEGER PRIMARY KEY,\n  nome TEXT NOT NULL,\n  categoria TEXT NOT NULL,\n  preco REAL NOT NULL\n);\nINSERT INTO produtos VALUES\n  (1, 'Caderno', 'Papelaria', 18.90),\n  (2, 'Caneta', 'Papelaria', 4.50),\n  (3, 'Mochila', 'Acessórios', 149.90),\n  (4, 'Garrafa', 'Acessórios', 39.90),\n  (5, 'Fone de ouvido', 'Eletrônicos', 199.00),\n  (6, 'Carregador', 'Eletrônicos', 79.90),\n  (7, 'Agenda', 'Papelaria', 34.00);\n\nCREATE TABLE pedidos (\n  id INTEGER PRIMARY KEY,\n  cliente_id INTEGER NOT NULL REFERENCES clientes(id),\n  data TEXT NOT NULL,\n  status TEXT NOT NULL\n);\nINSERT INTO pedidos VALUES\n  (1, 1, '2024-03-01', 'entregue'),\n  (2, 1, '2024-04-11', 'entregue'),\n  (3, 2, '2024-04-15', 'cancelado'),\n  (4, 3, '2024-05-02', 'entregue'),\n  (5, 4, '2024-05-20', 'enviado'),\n  (6, 5, '2024-06-08', 'entregue'),\n  (7, 3, '2024-06-15', 'entregue'),\n  (8, 1, '2024-07-01', 'enviado');\n\nCREATE TABLE itens_pedido (\n  pedido_id INTEGER NOT NULL REFERENCES pedidos(id),\n  produto_id INTEGER NOT NULL REFERENCES produtos(id),\n  quantidade INTEGER NOT NULL,\n  preco_unitario REAL NOT NULL,\n  PRIMARY KEY (pedido_id, produto_id)\n);\nINSERT INTO itens_pedido VALUES\n  (1, 1, 2, 18.90), (1, 2, 5, 4.50),\n  (2, 5, 1, 199.00),\n  (3, 3, 1, 149.90),\n  (4, 4, 2, 39.90), (4, 2, 3, 4.50),\n  (5, 6, 1, 79.90), (5, 1, 1, 18.90),\n  (6, 3, 1, 149.90),\n  (7, 5, 1, 199.00), (7, 4, 1, 39.90),\n  (8, 2, 10, 4.50);",
+              "solutionSql": "SELECT nome, preco\nFROM produtos\nWHERE preco > (SELECT AVG(preco) FROM produtos);",
+              "hint": "Calcule a média numa subconsulta entre parênteses dentro do WHERE."
+            }
+          ],
+          "microCheck": {
+            "question": "Por que NOT EXISTS é mais seguro que NOT IN?",
+            "answer": "Porque se a subconsulta do NOT IN devolver algum NULL, nenhuma comparação dá verdadeira e o resultado fica vazio; NOT EXISTS não sofre com isso."
+          },
+          "concepts": [
+            "Subconsulta",
+            "EXISTS"
+          ]
+        },
+        {
+          "id": "sql-4-2",
+          "heading": "CTEs: consultas em etapas com WITH",
+          "essence": "Uma CTE (Common Table Expression) dá nome a uma subconsulta e a coloca no início:\n\n```\nWITH totais AS (\n  SELECT pedido_id, SUM(quantidade * preco_unitario) AS total\n  FROM itens_pedido\n  GROUP BY pedido_id\n)\nSELECT ... FROM totais ...\n```\n\nVocê pode encadear várias, separadas por vírgula, e cada uma pode ler as anteriores. A consulta passa a ser lida de cima para baixo como uma receita, em vez de de dentro para fora como subconsultas aninhadas.\n\nVantagens práticas:\n\n- cada etapa pode ser testada sozinha: rode só o SELECT de dentro\n- nomes como `totais_por_pedido` documentam a intenção\n- uma CTE usada duas vezes é escrita uma vez só\n\nCTEs também resolvem o problema de granularidade do capítulo anterior: agregue os itens por pedido numa CTE e só depois junte com outras tabelas, sem risco de multiplicar linhas.\n\nExiste ainda o `WITH RECURSIVE`, que percorre hierarquias como categorias e subcategorias ou um organograma.",
+          "illustration": {
+            "svg": "<svg viewBox=\"0 0 640 200\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\"><defs><marker id=\"seta\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto\"><path d=\"M0,0 L10,5 L0,10 z\" fill=\"#9a4a24\"/></marker></defs><text x=\"20\" y=\"22\" font-size=\"13\" font-weight=\"bold\" fill=\"#24211d\">CTE: a consulta em etapas com nome</text>\n<rect x=\"20\" y=\"50\" width=\"170\" height=\"70\" rx=\"8\" fill=\"#e0eaff\" stroke=\"#1d4ed8\" stroke-width=\"1.5\"/><text x=\"105\" y=\"68\" text-anchor=\"middle\" font-size=\"12\" fill=\"#24211d\">WITH totais AS (</text><text x=\"105\" y=\"84\" text-anchor=\"middle\" font-size=\"12\" fill=\"#24211d\">soma por pedido</text><text x=\"105\" y=\"100\" text-anchor=\"middle\" font-size=\"12\" fill=\"#24211d\">)</text>\n<rect x=\"235\" y=\"50\" width=\"170\" height=\"70\" rx=\"8\" fill=\"#faefd9\" stroke=\"#a46313\" stroke-width=\"1.5\"/><text x=\"320\" y=\"68\" text-anchor=\"middle\" font-size=\"12\" fill=\"#24211d\">, por_cliente AS (</text><text x=\"320\" y=\"84\" text-anchor=\"middle\" font-size=\"12\" fill=\"#24211d\">soma os totais</text><text x=\"320\" y=\"100\" text-anchor=\"middle\" font-size=\"12\" fill=\"#24211d\">de cada cliente )</text>\n<rect x=\"450\" y=\"50\" width=\"170\" height=\"70\" rx=\"8\" fill=\"#dcfce7\" stroke=\"#15803d\" stroke-width=\"1.5\"/><text x=\"535\" y=\"68\" text-anchor=\"middle\" font-size=\"12\" fill=\"#24211d\">SELECT ...</text><text x=\"535\" y=\"84\" text-anchor=\"middle\" font-size=\"12\" fill=\"#24211d\">FROM por_cliente</text><text x=\"535\" y=\"100\" text-anchor=\"middle\" font-size=\"12\" fill=\"#24211d\">ORDER BY total</text>\n<line x1=\"192\" y1=\"85\" x2=\"233\" y2=\"85\" stroke=\"#9a4a24\" stroke-width=\"2\" marker-end=\"url(#seta)\"/><line x1=\"407\" y1=\"85\" x2=\"448\" y2=\"85\" stroke=\"#9a4a24\" stroke-width=\"2\" marker-end=\"url(#seta)\"/>\n<text x=\"20\" y=\"160\" font-size=\"12\" fill=\"#24211d\">Cada etapa lê a anterior como se fosse uma tabela.</text>\n<text x=\"20\" y=\"180\" font-size=\"12\" fill=\"#24211d\">Funções de janela (OVER) calculam sobre um grupo sem juntar as linhas.</text></svg>",
+            "caption": "Figura 4.1 — Cada CTE é uma etapa com nome que a próxima lê como se fosse uma tabela."
+          },
+          "eli5": {
+            "title": "A receita em passos",
+            "analogy": "Uma receita não diz \"misture o bolo que é feito da massa que é feita da farinha peneirada\". Ela diz: passo 1, peneire a farinha; passo 2, faça a massa; passo 3, asse. Cada CTE é um passo com nome, e o passo seguinte usa o resultado do anterior."
+          },
+          "technicalExample": {
+            "title": "Ticket médio dos pedidos entregues",
+            "language": "sql",
+            "codeOrCase": "WITH totais AS (\n  SELECT i.pedido_id, SUM(i.quantidade * i.preco_unitario) AS total\n  FROM itens_pedido i\n  JOIN pedidos p ON p.id = i.pedido_id\n  WHERE p.status = 'entregue'\n  GROUP BY i.pedido_id\n)\nSELECT ROUND(AVG(total), 2) AS ticket_medio\nFROM totais;",
+            "walkthrough": "A CTE calcula um total por pedido entregue (5 pedidos). O SELECT final tira a média desses totais. Fazer AVG direto sobre os itens daria a média por item, que é outra pergunta e outro número."
+          },
+          "sqlExercises": [
+            {
+              "id": "sql-x-4-2",
+              "title": "Ranking de clientes com CTE",
+              "prompt": "Usando WITH, calcule quanto cada cliente gastou somando apenas pedidos com status 'entregue'. Mostre nome e total (arredondado para 2 casas), do maior para o menor.",
+              "setupSql": "CREATE TABLE clientes (\n  id INTEGER PRIMARY KEY,\n  nome TEXT NOT NULL,\n  cidade TEXT,\n  criado_em TEXT NOT NULL\n);\nINSERT INTO clientes VALUES\n  (1, 'Ana Souza', 'Recife', '2024-01-10'),\n  (2, 'Bruno Lima', 'Natal', '2024-02-03'),\n  (3, 'Carla Dias', 'Recife', '2024-02-20'),\n  (4, 'Diego Rocha', 'Fortaleza', '2024-03-15'),\n  (5, 'Elisa Melo', 'Natal', '2024-04-01'),\n  (6, 'Fábio Nunes', 'Salvador', '2024-05-12'),\n  (7, 'Gabi Costa', NULL, '2024-06-02');\n\nCREATE TABLE produtos (\n  id INTEGER PRIMARY KEY,\n  nome TEXT NOT NULL,\n  categoria TEXT NOT NULL,\n  preco REAL NOT NULL\n);\nINSERT INTO produtos VALUES\n  (1, 'Caderno', 'Papelaria', 18.90),\n  (2, 'Caneta', 'Papelaria', 4.50),\n  (3, 'Mochila', 'Acessórios', 149.90),\n  (4, 'Garrafa', 'Acessórios', 39.90),\n  (5, 'Fone de ouvido', 'Eletrônicos', 199.00),\n  (6, 'Carregador', 'Eletrônicos', 79.90),\n  (7, 'Agenda', 'Papelaria', 34.00);\n\nCREATE TABLE pedidos (\n  id INTEGER PRIMARY KEY,\n  cliente_id INTEGER NOT NULL REFERENCES clientes(id),\n  data TEXT NOT NULL,\n  status TEXT NOT NULL\n);\nINSERT INTO pedidos VALUES\n  (1, 1, '2024-03-01', 'entregue'),\n  (2, 1, '2024-04-11', 'entregue'),\n  (3, 2, '2024-04-15', 'cancelado'),\n  (4, 3, '2024-05-02', 'entregue'),\n  (5, 4, '2024-05-20', 'enviado'),\n  (6, 5, '2024-06-08', 'entregue'),\n  (7, 3, '2024-06-15', 'entregue'),\n  (8, 1, '2024-07-01', 'enviado');\n\nCREATE TABLE itens_pedido (\n  pedido_id INTEGER NOT NULL REFERENCES pedidos(id),\n  produto_id INTEGER NOT NULL REFERENCES produtos(id),\n  quantidade INTEGER NOT NULL,\n  preco_unitario REAL NOT NULL,\n  PRIMARY KEY (pedido_id, produto_id)\n);\nINSERT INTO itens_pedido VALUES\n  (1, 1, 2, 18.90), (1, 2, 5, 4.50),\n  (2, 5, 1, 199.00),\n  (3, 3, 1, 149.90),\n  (4, 4, 2, 39.90), (4, 2, 3, 4.50),\n  (5, 6, 1, 79.90), (5, 1, 1, 18.90),\n  (6, 3, 1, 149.90),\n  (7, 5, 1, 199.00), (7, 4, 1, 39.90),\n  (8, 2, 10, 4.50);",
+              "solutionSql": "WITH gasto AS (\n  SELECT p.cliente_id, SUM(i.quantidade * i.preco_unitario) AS total\n  FROM pedidos p\n  JOIN itens_pedido i ON i.pedido_id = p.id\n  WHERE p.status = 'entregue'\n  GROUP BY p.cliente_id\n)\nSELECT c.nome, ROUND(g.total, 2) AS total\nFROM gasto g\nJOIN clientes c ON c.id = g.cliente_id\nORDER BY g.total DESC;",
+              "orderMatters": true,
+              "hint": "Primeiro some por cliente_id na CTE; depois junte com clientes para pegar o nome."
+            }
+          ],
+          "microCheck": {
+            "question": "Qual a principal vantagem de uma CTE sobre subconsultas aninhadas?",
+            "answer": "Legibilidade e teste por etapas: a lógica fica de cima para baixo, com nomes, e cada etapa pode ser executada sozinha."
+          },
+          "concepts": [
+            "CTE"
+          ]
+        },
+        {
+          "id": "sql-4-3",
+          "heading": "Funções de janela",
+          "essence": "GROUP BY resume e **junta** as linhas. Uma função de janela calcula sobre um grupo de linhas e **mantém** cada linha. A sintaxe é `função() OVER (PARTITION BY ... ORDER BY ...)`:\n\n- `PARTITION BY` define os grupos (como um GROUP BY que não junta)\n- `ORDER BY` dentro do OVER define a ordem dentro de cada grupo\n\nFunções mais úteis:\n\n- `ROW_NUMBER()`: 1, 2, 3… sem empates\n- `RANK()`: empate recebe o mesmo número e o seguinte pula (1, 1, 3)\n- `DENSE_RANK()`: empate sem pular (1, 1, 2)\n- `SUM(x) OVER (ORDER BY data)`: total acumulado\n- `LAG(x)` / `LEAD(x)`: valor da linha anterior / seguinte\n\nExemplos de perguntas que só ficam simples com janela: \"o primeiro pedido de cada cliente\", \"o produto mais vendido de cada categoria\", \"quanto o faturamento cresceu de um mês para o outro\".\n\nComo as janelas são calculadas na etapa do SELECT, você não pode usá-las no WHERE da mesma consulta. Para filtrar (\"só o primeiro de cada cliente\"), calcule numa CTE e filtre fora.",
+          "eli5": {
+            "title": "A fila de cada sala",
+            "analogy": "Na escola cada sala organiza a fila por altura. Ninguém sai da fila e ninguém vira uma média: cada criança só ganha um número dizendo sua posição dentro da própria sala. PARTITION BY é \"cada sala\", ORDER BY é \"por altura\" e ROW_NUMBER é o número da posição."
+          },
+          "technicalExample": {
+            "title": "Primeiro pedido de cada cliente",
+            "language": "sql",
+            "codeOrCase": "WITH ordenados AS (\n  SELECT cliente_id, id, data,\n         ROW_NUMBER() OVER (PARTITION BY cliente_id ORDER BY data) AS n\n  FROM pedidos\n)\nSELECT cliente_id, id AS primeiro_pedido, data\nFROM ordenados\nWHERE n = 1;",
+            "walkthrough": "Dentro de cada cliente os pedidos são numerados por data. A CTE mantém todas as linhas com o número; o SELECT de fora fica só com o número 1. Ana tem os pedidos 1, 2 e 8, e só o pedido 1 (de março) sobrevive."
+          },
+          "sqlExercises": [
+            {
+              "id": "sql-x-4-3",
+              "title": "Ranking de preços por categoria",
+              "prompt": "Para cada produto, mostre categoria, nome, preço e a posição do preço dentro da categoria (1 = mais caro), usando RANK(). Ordene por categoria e posição.",
+              "setupSql": "CREATE TABLE clientes (\n  id INTEGER PRIMARY KEY,\n  nome TEXT NOT NULL,\n  cidade TEXT,\n  criado_em TEXT NOT NULL\n);\nINSERT INTO clientes VALUES\n  (1, 'Ana Souza', 'Recife', '2024-01-10'),\n  (2, 'Bruno Lima', 'Natal', '2024-02-03'),\n  (3, 'Carla Dias', 'Recife', '2024-02-20'),\n  (4, 'Diego Rocha', 'Fortaleza', '2024-03-15'),\n  (5, 'Elisa Melo', 'Natal', '2024-04-01'),\n  (6, 'Fábio Nunes', 'Salvador', '2024-05-12'),\n  (7, 'Gabi Costa', NULL, '2024-06-02');\n\nCREATE TABLE produtos (\n  id INTEGER PRIMARY KEY,\n  nome TEXT NOT NULL,\n  categoria TEXT NOT NULL,\n  preco REAL NOT NULL\n);\nINSERT INTO produtos VALUES\n  (1, 'Caderno', 'Papelaria', 18.90),\n  (2, 'Caneta', 'Papelaria', 4.50),\n  (3, 'Mochila', 'Acessórios', 149.90),\n  (4, 'Garrafa', 'Acessórios', 39.90),\n  (5, 'Fone de ouvido', 'Eletrônicos', 199.00),\n  (6, 'Carregador', 'Eletrônicos', 79.90),\n  (7, 'Agenda', 'Papelaria', 34.00);\n\nCREATE TABLE pedidos (\n  id INTEGER PRIMARY KEY,\n  cliente_id INTEGER NOT NULL REFERENCES clientes(id),\n  data TEXT NOT NULL,\n  status TEXT NOT NULL\n);\nINSERT INTO pedidos VALUES\n  (1, 1, '2024-03-01', 'entregue'),\n  (2, 1, '2024-04-11', 'entregue'),\n  (3, 2, '2024-04-15', 'cancelado'),\n  (4, 3, '2024-05-02', 'entregue'),\n  (5, 4, '2024-05-20', 'enviado'),\n  (6, 5, '2024-06-08', 'entregue'),\n  (7, 3, '2024-06-15', 'entregue'),\n  (8, 1, '2024-07-01', 'enviado');\n\nCREATE TABLE itens_pedido (\n  pedido_id INTEGER NOT NULL REFERENCES pedidos(id),\n  produto_id INTEGER NOT NULL REFERENCES produtos(id),\n  quantidade INTEGER NOT NULL,\n  preco_unitario REAL NOT NULL,\n  PRIMARY KEY (pedido_id, produto_id)\n);\nINSERT INTO itens_pedido VALUES\n  (1, 1, 2, 18.90), (1, 2, 5, 4.50),\n  (2, 5, 1, 199.00),\n  (3, 3, 1, 149.90),\n  (4, 4, 2, 39.90), (4, 2, 3, 4.50),\n  (5, 6, 1, 79.90), (5, 1, 1, 18.90),\n  (6, 3, 1, 149.90),\n  (7, 5, 1, 199.00), (7, 4, 1, 39.90),\n  (8, 2, 10, 4.50);",
+              "solutionSql": "SELECT categoria, nome, preco,\n       RANK() OVER (PARTITION BY categoria ORDER BY preco DESC) AS posicao\nFROM produtos\nORDER BY categoria, posicao;",
+              "orderMatters": true,
+              "hint": "RANK() OVER (PARTITION BY categoria ORDER BY preco DESC)."
+            }
+          ],
+          "microCheck": {
+            "question": "Qual a diferença entre GROUP BY categoria e PARTITION BY categoria?",
+            "answer": "GROUP BY junta cada categoria numa linha; PARTITION BY mantém todas as linhas e só define o grupo sobre o qual a função de janela calcula."
+          },
+          "concepts": [
+            "Funções de Janela",
+            "ROW_NUMBER"
+          ]
+        }
+      ],
+      "furtherReading": [
+        {
+          "title": "WITH Queries (Common Table Expressions)",
+          "author": "PostgreSQL — documentação oficial",
+          "url": "https://www.postgresql.org/docs/current/queries-with.html",
+          "note": "CTEs, encadeamento e WITH RECURSIVE com exemplos."
+        },
+        {
+          "title": "Window Functions",
+          "author": "PostgreSQL — tutorial oficial",
+          "url": "https://www.postgresql.org/docs/current/tutorial-window.html",
+          "note": "A introdução mais clara a OVER, PARTITION BY e ranking."
+        },
+        {
+          "title": "Window Functions",
+          "author": "Documentação oficial do SQLite",
+          "url": "https://www.sqlite.org/windowfunctions.html",
+          "note": "Todas as funções de janela suportadas pelo SQLite e as opções de moldura (frame)."
+        }
+      ],
+      "practice": {
+        "activeRecall": [
+          {
+            "id": "sql4-ar-1",
+            "prompt": "Quais são as três formas de subconsulta e onde cada uma é usada?",
+            "idealAnswer": "Escalar (um valor, usada como número em WHERE ou SELECT), lista (uma coluna, usada com IN) e tabela (linhas e colunas, usada no FROM com apelido)."
+          },
+          {
+            "id": "sql4-ar-2",
+            "prompt": "Como pegar \"o primeiro pedido de cada cliente\" com funções de janela?",
+            "idealAnswer": "Numa CTE, numerar os pedidos com ROW_NUMBER() OVER (PARTITION BY cliente_id ORDER BY data) e, fora dela, filtrar onde o número é 1."
+          }
+        ],
+        "elaboration": [
+          {
+            "id": "sql4-el-1",
+            "whyQuestion": "Por que não dá para usar uma função de janela direto no WHERE?",
+            "feynmanPrompt": "Use a ordem de execução do SELECT para explicar.",
+            "modelAnswer": "O WHERE roda antes do SELECT, e as funções de janela são calculadas na etapa do SELECT, depois de as linhas já terem sido filtradas. Quando o WHERE roda, o número ainda não existe. Por isso calculamos a janela numa CTE ou subconsulta e filtramos na consulta de fora."
+          }
+        ],
+        "interleavedQuiz": [
+          {
+            "id": "sql4-q-1",
+            "question": "Dois produtos empatados no topo de preço. Que posições RANK() dá aos três primeiros?",
+            "options": [
+              "1, 2, 3",
+              "1, 1, 2",
+              "1, 1, 3",
+              "0, 0, 1"
+            ],
+            "correctIndex": 2,
+            "explanation": "RANK repete a posição no empate e pula a seguinte. DENSE_RANK daria 1, 1, 2 e ROW_NUMBER daria 1, 2, 3."
+          },
+          {
+            "id": "sql4-q-2",
+            "question": "Revisão do capítulo 3: para achar clientes sem pedidos, qual abordagem é correta?",
+            "options": [
+              "INNER JOIN pedidos e WHERE p.id IS NULL",
+              "LEFT JOIN pedidos e WHERE p.id IS NULL",
+              "LEFT JOIN pedidos e WHERE p.id IS NOT NULL",
+              "GROUP BY cliente_id HAVING COUNT(*) = 0 em pedidos"
+            ],
+            "correctIndex": 1,
+            "explanation": "O LEFT JOIN mantém todos os clientes e deixa NULL onde não há pedido. Com INNER JOIN quem não tem pedido já some antes do WHERE.",
+            "reviewsPreviousChapter": true
+          },
+          {
+            "id": "sql4-q-3",
+            "question": "A subconsulta de um NOT IN devolve (1, 2, NULL). O que a consulta retorna?",
+            "options": [
+              "Todas as linhas exceto 1 e 2",
+              "Nenhuma linha",
+              "Só a linha NULL",
+              "Um erro de sintaxe"
+            ],
+            "correctIndex": 1,
+            "explanation": "Com um NULL na lista, \"x NOT IN (...)\" nunca dá verdadeiro, então nada volta. NOT EXISTS evita o problema."
+          }
+        ]
+      }
+    },
+    {
+      "id": "sql-cap-5",
+      "order": 5,
+      "phase": "Domínio",
+      "title": "Alterando Dados e Performance",
+      "objective": "Inserir, atualizar e apagar dados com segurança usando transações e acelerar consultas com índices e EXPLAIN.",
+      "estimatedMinutes": 18,
+      "prerequisites": [
+        "sql-cap-4"
+      ],
+      "concepts": [
+        "Transação",
+        "Índice B-Tree"
+      ],
+      "sections": [
+        {
+          "id": "sql-5-1",
+          "heading": "INSERT, UPDATE, DELETE e transações",
+          "essence": "Três comandos mudam dados:\n\n- `INSERT INTO tabela (colunas) VALUES (...)` cria linhas\n- `UPDATE tabela SET coluna = valor WHERE ...` altera linhas\n- `DELETE FROM tabela WHERE ...` apaga linhas\n\nUPDATE e DELETE sem WHERE afetam **a tabela inteira**. O hábito que evita desastres: antes, rode um `SELECT` com o mesmo WHERE e confira quais linhas serão atingidas.\n\nUma **transação** agrupa vários comandos num só bloco tudo-ou-nada: `BEGIN;` … `COMMIT;` grava tudo; `ROLLBACK;` desfaz tudo. É ela que garante que um pedido nunca fique gravado sem seus itens, ou que uma transferência não tire dinheiro de uma conta sem pôr na outra. Bancos relacionais prometem as propriedades ACID: atomicidade (tudo ou nada), consistência (regras respeitadas), isolamento (transações simultâneas não se atrapalham) e durabilidade (depois do COMMIT, não se perde).\n\nRestrições como `NOT NULL`, `PRIMARY KEY` e `REFERENCES` fazem o banco recusar dados inválidos. Elas são sua primeira linha de defesa de qualidade de dados.",
+          "eli5": {
+            "title": "Rascunho a lápis",
+            "analogy": "Uma transação é escrever a lápis. Você pode fazer várias mudanças no caderno e, se algo der errado no meio, apaga tudo e o caderno volta como estava (ROLLBACK). Quando tudo está certo, passa a caneta por cima (COMMIT) e aí fica para sempre."
+          },
+          "technicalExample": {
+            "title": "Um pedido completo, tudo ou nada",
+            "language": "sql",
+            "codeOrCase": "BEGIN;\nINSERT INTO pedidos (id, cliente_id, data, status)\n  VALUES (9, 6, '2024-07-10', 'enviado');\nINSERT INTO itens_pedido VALUES (9, 7, 2, 34.00);\nCOMMIT;",
+            "walkthrough": "O pedido e o item entram juntos. Se o segundo INSERT falhasse, por exemplo por um produto inexistente, um ROLLBACK desfaria também o primeiro, e não ficaria um pedido vazio no banco. Fábio deixa de ser um cliente sem pedidos."
+          },
+          "sqlExercises": [
+            {
+              "id": "sql-x-5-1a",
+              "title": "Reajuste da papelaria",
+              "prompt": "Aumente em 10% o preço dos produtos da categoria Papelaria, arredondando o novo preço para 2 casas com ROUND. A conferência mostra id e preço de todos os produtos depois do seu comando.",
+              "setupSql": "CREATE TABLE clientes (\n  id INTEGER PRIMARY KEY,\n  nome TEXT NOT NULL,\n  cidade TEXT,\n  criado_em TEXT NOT NULL\n);\nINSERT INTO clientes VALUES\n  (1, 'Ana Souza', 'Recife', '2024-01-10'),\n  (2, 'Bruno Lima', 'Natal', '2024-02-03'),\n  (3, 'Carla Dias', 'Recife', '2024-02-20'),\n  (4, 'Diego Rocha', 'Fortaleza', '2024-03-15'),\n  (5, 'Elisa Melo', 'Natal', '2024-04-01'),\n  (6, 'Fábio Nunes', 'Salvador', '2024-05-12'),\n  (7, 'Gabi Costa', NULL, '2024-06-02');\n\nCREATE TABLE produtos (\n  id INTEGER PRIMARY KEY,\n  nome TEXT NOT NULL,\n  categoria TEXT NOT NULL,\n  preco REAL NOT NULL\n);\nINSERT INTO produtos VALUES\n  (1, 'Caderno', 'Papelaria', 18.90),\n  (2, 'Caneta', 'Papelaria', 4.50),\n  (3, 'Mochila', 'Acessórios', 149.90),\n  (4, 'Garrafa', 'Acessórios', 39.90),\n  (5, 'Fone de ouvido', 'Eletrônicos', 199.00),\n  (6, 'Carregador', 'Eletrônicos', 79.90),\n  (7, 'Agenda', 'Papelaria', 34.00);\n\nCREATE TABLE pedidos (\n  id INTEGER PRIMARY KEY,\n  cliente_id INTEGER NOT NULL REFERENCES clientes(id),\n  data TEXT NOT NULL,\n  status TEXT NOT NULL\n);\nINSERT INTO pedidos VALUES\n  (1, 1, '2024-03-01', 'entregue'),\n  (2, 1, '2024-04-11', 'entregue'),\n  (3, 2, '2024-04-15', 'cancelado'),\n  (4, 3, '2024-05-02', 'entregue'),\n  (5, 4, '2024-05-20', 'enviado'),\n  (6, 5, '2024-06-08', 'entregue'),\n  (7, 3, '2024-06-15', 'entregue'),\n  (8, 1, '2024-07-01', 'enviado');\n\nCREATE TABLE itens_pedido (\n  pedido_id INTEGER NOT NULL REFERENCES pedidos(id),\n  produto_id INTEGER NOT NULL REFERENCES produtos(id),\n  quantidade INTEGER NOT NULL,\n  preco_unitario REAL NOT NULL,\n  PRIMARY KEY (pedido_id, produto_id)\n);\nINSERT INTO itens_pedido VALUES\n  (1, 1, 2, 18.90), (1, 2, 5, 4.50),\n  (2, 5, 1, 199.00),\n  (3, 3, 1, 149.90),\n  (4, 4, 2, 39.90), (4, 2, 3, 4.50),\n  (5, 6, 1, 79.90), (5, 1, 1, 18.90),\n  (6, 3, 1, 149.90),\n  (7, 5, 1, 199.00), (7, 4, 1, 39.90),\n  (8, 2, 10, 4.50);",
+              "solutionSql": "UPDATE produtos\nSET preco = ROUND(preco * 1.10, 2)\nWHERE categoria = 'Papelaria';",
+              "checkSql": "SELECT id, preco FROM produtos ORDER BY id;",
+              "orderMatters": true,
+              "hint": "UPDATE ... SET preco = ROUND(preco * 1.10, 2) WHERE categoria = 'Papelaria'. Sem WHERE, todos os produtos sobem."
+            },
+            {
+              "id": "sql-x-5-1b",
+              "title": "Limpando o pedido cancelado",
+              "prompt": "Apague o pedido cancelado e os itens dele. Lembre que os itens apontam para o pedido. A conferência mostra quantos pedidos e itens sobraram.",
+              "setupSql": "CREATE TABLE clientes (\n  id INTEGER PRIMARY KEY,\n  nome TEXT NOT NULL,\n  cidade TEXT,\n  criado_em TEXT NOT NULL\n);\nINSERT INTO clientes VALUES\n  (1, 'Ana Souza', 'Recife', '2024-01-10'),\n  (2, 'Bruno Lima', 'Natal', '2024-02-03'),\n  (3, 'Carla Dias', 'Recife', '2024-02-20'),\n  (4, 'Diego Rocha', 'Fortaleza', '2024-03-15'),\n  (5, 'Elisa Melo', 'Natal', '2024-04-01'),\n  (6, 'Fábio Nunes', 'Salvador', '2024-05-12'),\n  (7, 'Gabi Costa', NULL, '2024-06-02');\n\nCREATE TABLE produtos (\n  id INTEGER PRIMARY KEY,\n  nome TEXT NOT NULL,\n  categoria TEXT NOT NULL,\n  preco REAL NOT NULL\n);\nINSERT INTO produtos VALUES\n  (1, 'Caderno', 'Papelaria', 18.90),\n  (2, 'Caneta', 'Papelaria', 4.50),\n  (3, 'Mochila', 'Acessórios', 149.90),\n  (4, 'Garrafa', 'Acessórios', 39.90),\n  (5, 'Fone de ouvido', 'Eletrônicos', 199.00),\n  (6, 'Carregador', 'Eletrônicos', 79.90),\n  (7, 'Agenda', 'Papelaria', 34.00);\n\nCREATE TABLE pedidos (\n  id INTEGER PRIMARY KEY,\n  cliente_id INTEGER NOT NULL REFERENCES clientes(id),\n  data TEXT NOT NULL,\n  status TEXT NOT NULL\n);\nINSERT INTO pedidos VALUES\n  (1, 1, '2024-03-01', 'entregue'),\n  (2, 1, '2024-04-11', 'entregue'),\n  (3, 2, '2024-04-15', 'cancelado'),\n  (4, 3, '2024-05-02', 'entregue'),\n  (5, 4, '2024-05-20', 'enviado'),\n  (6, 5, '2024-06-08', 'entregue'),\n  (7, 3, '2024-06-15', 'entregue'),\n  (8, 1, '2024-07-01', 'enviado');\n\nCREATE TABLE itens_pedido (\n  pedido_id INTEGER NOT NULL REFERENCES pedidos(id),\n  produto_id INTEGER NOT NULL REFERENCES produtos(id),\n  quantidade INTEGER NOT NULL,\n  preco_unitario REAL NOT NULL,\n  PRIMARY KEY (pedido_id, produto_id)\n);\nINSERT INTO itens_pedido VALUES\n  (1, 1, 2, 18.90), (1, 2, 5, 4.50),\n  (2, 5, 1, 199.00),\n  (3, 3, 1, 149.90),\n  (4, 4, 2, 39.90), (4, 2, 3, 4.50),\n  (5, 6, 1, 79.90), (5, 1, 1, 18.90),\n  (6, 3, 1, 149.90),\n  (7, 5, 1, 199.00), (7, 4, 1, 39.90),\n  (8, 2, 10, 4.50);",
+              "solutionSql": "DELETE FROM itens_pedido\nWHERE pedido_id IN (SELECT id FROM pedidos WHERE status = 'cancelado');\nDELETE FROM pedidos\nWHERE status = 'cancelado';",
+              "checkSql": "SELECT (SELECT COUNT(*) FROM pedidos) AS pedidos, (SELECT COUNT(*) FROM itens_pedido) AS itens;",
+              "hint": "Primeiro os itens (com uma subconsulta nos pedidos cancelados), depois o pedido."
+            }
+          ],
+          "microCheck": {
+            "question": "O que acontece com um `UPDATE produtos SET preco = 0;` e como se proteger?",
+            "answer": "Sem WHERE, todos os produtos ficam com preço zero. Rode antes um SELECT com o mesmo WHERE e faça mudanças dentro de uma transação, que pode ser desfeita com ROLLBACK."
+          },
+          "concepts": [
+            "Transação",
+            "ACID"
+          ]
+        },
+        {
+          "id": "sql-5-2",
+          "heading": "Índices e o plano de execução",
+          "essence": "Sem índice, para achar os pedidos do cliente 3 o banco precisa ler a tabela inteira: um **scan**. Com um índice em `pedidos(cliente_id)`, ele desce uma árvore ordenada (B-tree) e chega direto às linhas: uma **busca** (search). Em um milhão de linhas a diferença é de um milhão de leituras para cerca de vinte passos.\n\n```\nCREATE INDEX idx_pedidos_cliente ON pedidos(cliente_id);\n```\n\nPara ver o que o banco decidiu fazer, peça o plano: `EXPLAIN QUERY PLAN SELECT ...` no SQLite, `EXPLAIN` (ou `EXPLAIN ANALYZE`) no PostgreSQL. Procure `SCAN` (leu tudo) versus `SEARCH ... USING INDEX` (usou o índice).\n\nÍndices não são de graça:\n\n- ocupam espaço\n- deixam INSERT, UPDATE e DELETE mais lentos, porque cada índice precisa ser atualizado também\n- só ajudam se a consulta filtra, junta ou ordena pelas colunas indexadas, a partir da primeira coluna do índice\n\nBons candidatos: chaves estrangeiras usadas em JOIN e colunas muito usadas em WHERE. Chaves primárias já têm índice automaticamente. Envolver a coluna numa função (`WHERE lower(nome) = ...`) costuma impedir o uso do índice comum.",
+          "illustration": {
+            "svg": "<svg viewBox=\"0 0 640 205\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\"><defs><marker id=\"seta\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto\"><path d=\"M0,0 L10,5 L0,10 z\" fill=\"#9a4a24\"/></marker></defs><text x=\"20\" y=\"22\" font-size=\"13\" font-weight=\"bold\" fill=\"#24211d\">Buscar cliente_id = 3 em 1 milhão de pedidos</text>\n<rect x=\"20\" y=\"40\" width=\"280\" height=\"70\" rx=\"8\" fill=\"#fbe8e8\" stroke=\"#a53131\" stroke-width=\"1.5\"/><text x=\"160\" y=\"58\" text-anchor=\"middle\" font-size=\"12\" fill=\"#24211d\">Sem índice: SCAN</text><text x=\"160\" y=\"74\" text-anchor=\"middle\" font-size=\"12\" fill=\"#24211d\">lê todas as linhas, uma a uma</text><text x=\"160\" y=\"90\" text-anchor=\"middle\" font-size=\"12\" fill=\"#24211d\">≈ 1.000.000 leituras</text>\n<rect x=\"340\" y=\"40\" width=\"280\" height=\"70\" rx=\"8\" fill=\"#dcfce7\" stroke=\"#15803d\" stroke-width=\"1.5\"/><text x=\"480\" y=\"58\" text-anchor=\"middle\" font-size=\"12\" fill=\"#24211d\">Com índice: SEARCH</text><text x=\"480\" y=\"74\" text-anchor=\"middle\" font-size=\"12\" fill=\"#24211d\">desce a árvore ordenada (B-tree)</text><text x=\"480\" y=\"90\" text-anchor=\"middle\" font-size=\"12\" fill=\"#24211d\">≈ 20 passos + as linhas achadas</text>\n<rect x=\"420\" y=\"130\" width=\"120\" height=\"28\" rx=\"8\" fill=\"#fffdf8\" stroke=\"#9a4a24\" stroke-width=\"1.5\"/><text x=\"480\" y=\"148\" text-anchor=\"middle\" font-size=\"12\" fill=\"#24211d\">raiz</text>\n<rect x=\"350\" y=\"172\" width=\"110\" height=\"24\" rx=\"8\" fill=\"#fffdf8\" stroke=\"#9a4a24\" stroke-width=\"1.5\"/><text x=\"405\" y=\"190\" text-anchor=\"middle\" font-size=\"11\" fill=\"#24211d\">1 … 499 999</text>\n<rect x=\"500\" y=\"172\" width=\"110\" height=\"24\" rx=\"8\" fill=\"#fffdf8\" stroke=\"#9a4a24\" stroke-width=\"1.5\"/><text x=\"555\" y=\"190\" text-anchor=\"middle\" font-size=\"11\" fill=\"#24211d\">500 000 …</text>\n<line x1=\"470\" y1=\"158\" x2=\"410\" y2=\"170\" stroke=\"#9a4a24\" stroke-width=\"2\" marker-end=\"url(#seta)\"/><line x1=\"490\" y1=\"158\" x2=\"550\" y2=\"170\" stroke=\"#9a4a24\" stroke-width=\"2\" marker-end=\"url(#seta)\"/></svg>",
+            "caption": "Figura 5.1 — SCAN lê tudo; com um índice B-tree o banco desce a árvore até as linhas certas."
+          },
+          "eli5": {
+            "title": "O índice do livro",
+            "analogy": "Para achar \"fotossíntese\" num livro de 500 páginas você pode folhear página por página (scan) ou ir ao índice remissivo no final, que está em ordem alfabética e diz a página exata (search). Mas toda vez que o autor muda o livro, alguém tem que atualizar o índice também; por isso não se faz índice de todas as palavras."
+          },
+          "technicalExample": {
+            "title": "Vendo o plano mudar",
+            "language": "sql",
+            "codeOrCase": "EXPLAIN QUERY PLAN\nSELECT * FROM pedidos WHERE cliente_id = 3;\n-- SCAN pedidos\n\nCREATE INDEX idx_pedidos_cliente ON pedidos(cliente_id);\n\nEXPLAIN QUERY PLAN\nSELECT * FROM pedidos WHERE cliente_id = 3;\n-- SEARCH pedidos USING INDEX idx_pedidos_cliente (cliente_id=?)",
+            "walkthrough": "Antes do índice o plano é SCAN: a tabela inteira é lida. Depois, o mesmo SELECT vira SEARCH usando o índice. Com 8 pedidos a diferença é invisível; com milhões, é a diferença entre milissegundos e segundos. Rode esses comandos no editor do exercício para ver o plano de verdade."
+          },
+          "sqlExercises": [
+            {
+              "id": "sql-x-5-2",
+              "title": "Crie o índice certo",
+              "prompt": "A consulta mais frequente da loja busca os pedidos de um cliente (WHERE cliente_id = ?). Crie um índice que acelere essa busca, com o nome que quiser. A conferência lista as colunas indexadas na tabela pedidos.",
+              "setupSql": "CREATE TABLE clientes (\n  id INTEGER PRIMARY KEY,\n  nome TEXT NOT NULL,\n  cidade TEXT,\n  criado_em TEXT NOT NULL\n);\nINSERT INTO clientes VALUES\n  (1, 'Ana Souza', 'Recife', '2024-01-10'),\n  (2, 'Bruno Lima', 'Natal', '2024-02-03'),\n  (3, 'Carla Dias', 'Recife', '2024-02-20'),\n  (4, 'Diego Rocha', 'Fortaleza', '2024-03-15'),\n  (5, 'Elisa Melo', 'Natal', '2024-04-01'),\n  (6, 'Fábio Nunes', 'Salvador', '2024-05-12'),\n  (7, 'Gabi Costa', NULL, '2024-06-02');\n\nCREATE TABLE produtos (\n  id INTEGER PRIMARY KEY,\n  nome TEXT NOT NULL,\n  categoria TEXT NOT NULL,\n  preco REAL NOT NULL\n);\nINSERT INTO produtos VALUES\n  (1, 'Caderno', 'Papelaria', 18.90),\n  (2, 'Caneta', 'Papelaria', 4.50),\n  (3, 'Mochila', 'Acessórios', 149.90),\n  (4, 'Garrafa', 'Acessórios', 39.90),\n  (5, 'Fone de ouvido', 'Eletrônicos', 199.00),\n  (6, 'Carregador', 'Eletrônicos', 79.90),\n  (7, 'Agenda', 'Papelaria', 34.00);\n\nCREATE TABLE pedidos (\n  id INTEGER PRIMARY KEY,\n  cliente_id INTEGER NOT NULL REFERENCES clientes(id),\n  data TEXT NOT NULL,\n  status TEXT NOT NULL\n);\nINSERT INTO pedidos VALUES\n  (1, 1, '2024-03-01', 'entregue'),\n  (2, 1, '2024-04-11', 'entregue'),\n  (3, 2, '2024-04-15', 'cancelado'),\n  (4, 3, '2024-05-02', 'entregue'),\n  (5, 4, '2024-05-20', 'enviado'),\n  (6, 5, '2024-06-08', 'entregue'),\n  (7, 3, '2024-06-15', 'entregue'),\n  (8, 1, '2024-07-01', 'enviado');\n\nCREATE TABLE itens_pedido (\n  pedido_id INTEGER NOT NULL REFERENCES pedidos(id),\n  produto_id INTEGER NOT NULL REFERENCES produtos(id),\n  quantidade INTEGER NOT NULL,\n  preco_unitario REAL NOT NULL,\n  PRIMARY KEY (pedido_id, produto_id)\n);\nINSERT INTO itens_pedido VALUES\n  (1, 1, 2, 18.90), (1, 2, 5, 4.50),\n  (2, 5, 1, 199.00),\n  (3, 3, 1, 149.90),\n  (4, 4, 2, 39.90), (4, 2, 3, 4.50),\n  (5, 6, 1, 79.90), (5, 1, 1, 18.90),\n  (6, 3, 1, 149.90),\n  (7, 5, 1, 199.00), (7, 4, 1, 39.90),\n  (8, 2, 10, 4.50);",
+              "solutionSql": "CREATE INDEX idx_pedidos_cliente ON pedidos(cliente_id);",
+              "checkSql": "SELECT ii.name AS coluna_indexada\nFROM pragma_index_list('pedidos') il\nJOIN pragma_index_info(il.name) ii;",
+              "hint": "CREATE INDEX nome_do_indice ON pedidos(cliente_id);"
+            }
+          ],
+          "microCheck": {
+            "question": "Por que não criar índice em todas as colunas?",
+            "answer": "Porque cada índice ocupa espaço e precisa ser atualizado em todo INSERT, UPDATE e DELETE; índices só valem para colunas usadas em filtros, junções e ordenações frequentes."
+          },
+          "concepts": [
+            "Índice B-Tree",
+            "Plano de Execução"
+          ]
+        }
+      ],
+      "furtherReading": [
+        {
+          "title": "Use The Index, Luke!",
+          "author": "Markus Winand",
+          "url": "https://use-the-index-luke.com/",
+          "note": "Guia gratuito e completo sobre índices e performance de SQL para desenvolvedores."
+        },
+        {
+          "title": "EXPLAIN QUERY PLAN",
+          "author": "Documentação oficial do SQLite",
+          "url": "https://www.sqlite.org/eqp.html",
+          "note": "Como ler SCAN, SEARCH e o uso de índices no plano do SQLite."
+        },
+        {
+          "title": "Transaction",
+          "author": "Documentação oficial do SQLite",
+          "url": "https://www.sqlite.org/lang_transaction.html",
+          "note": "BEGIN, COMMIT, ROLLBACK e os modos de transação."
+        }
+      ],
+      "practice": {
+        "activeRecall": [
+          {
+            "id": "sql5-ar-1",
+            "prompt": "O que garante uma transação e quando ela é indispensável?",
+            "idealAnswer": "Que um grupo de comandos é aplicado por inteiro ou nada (COMMIT ou ROLLBACK). É indispensável quando várias mudanças só fazem sentido juntas, como um pedido e seus itens ou uma transferência entre contas."
+          },
+          {
+            "id": "sql5-ar-2",
+            "prompt": "Como saber se uma consulta está usando um índice?",
+            "idealAnswer": "Pedindo o plano de execução (EXPLAIN QUERY PLAN no SQLite, EXPLAIN no PostgreSQL) e verificando se aparece SEARCH USING INDEX em vez de SCAN."
+          }
+        ],
+        "elaboration": [
+          {
+            "id": "sql5-el-1",
+            "whyQuestion": "Por que um índice acelera a leitura mas atrasa a escrita?",
+            "feynmanPrompt": "Explique com o índice remissivo de um livro.",
+            "modelAnswer": "O índice é uma cópia ordenada de algumas colunas com o endereço de cada linha. Para ler, seguir a ordem é muito mais rápido que olhar tudo. Para escrever, toda linha nova ou alterada precisa ser colocada também na posição certa de cada índice, como atualizar o índice remissivo sempre que o livro muda."
+          }
+        ],
+        "interleavedQuiz": [
+          {
+            "id": "sql5-q-1",
+            "question": "Qual comando desfaz as mudanças feitas desde o BEGIN?",
+            "options": [
+              "COMMIT",
+              "ROLLBACK",
+              "DELETE",
+              "TRUNCATE"
+            ],
+            "correctIndex": 1,
+            "explanation": "ROLLBACK descarta tudo o que a transação fez; COMMIT grava."
+          },
+          {
+            "id": "sql5-q-2",
+            "question": "Revisão do capítulo 4: qual função numera as linhas de cada grupo sem repetir números em empates?",
+            "options": [
+              "RANK()",
+              "DENSE_RANK()",
+              "COUNT()",
+              "ROW_NUMBER()"
+            ],
+            "correctIndex": 3,
+            "explanation": "ROW_NUMBER sempre dá 1, 2, 3… RANK e DENSE_RANK repetem a posição em empates.",
+            "reviewsPreviousChapter": true
+          },
+          {
+            "id": "sql5-q-3",
+            "question": "Existe um índice em clientes(nome). Qual filtro tende a NÃO usar esse índice?",
+            "options": [
+              "WHERE nome = 'Ana Souza'",
+              "WHERE nome LIKE 'Ana%'",
+              "WHERE lower(nome) = 'ana souza'",
+              "ORDER BY nome"
+            ],
+            "correctIndex": 2,
+            "explanation": "Ao aplicar uma função na coluna, o banco não pode usar a ordem do índice comum; seria preciso um índice sobre a expressão lower(nome)."
+          }
+        ]
+      }
+    }
+  ],
+  "references": [
+    {
+      "title": "A Relational Model of Data for Large Shared Data Banks",
+      "author": "E. F. Codd, Communications of the ACM, 1970",
+      "url": "https://doi.org/10.1145/362384.362685",
+      "note": "O artigo que criou o modelo relacional em que todo banco SQL se baseia."
+    },
+    {
+      "title": "The SQL Language",
+      "author": "PostgreSQL — tutorial oficial",
+      "url": "https://www.postgresql.org/docs/current/tutorial-sql.html",
+      "note": "Tutorial oficial, gratuito e muito bem escrito, do básico a JOINs e agregações."
+    },
+    {
+      "title": "SQL As Understood By SQLite",
+      "author": "Documentação oficial do SQLite",
+      "url": "https://www.sqlite.org/lang_select.html",
+      "note": "Referência do dialeto usado nos exercícios deste livro."
+    },
+    {
+      "title": "Use The Index, Luke!",
+      "author": "Markus Winand",
+      "url": "https://use-the-index-luke.com/",
+      "note": "Performance de SQL e índices, gratuito online."
+    },
+    {
+      "title": "SQLBolt",
+      "author": "SQLBolt",
+      "url": "https://sqlbolt.com/",
+      "note": "Mais exercícios interativos para fixar a sintaxe."
+    }
+  ]
+}

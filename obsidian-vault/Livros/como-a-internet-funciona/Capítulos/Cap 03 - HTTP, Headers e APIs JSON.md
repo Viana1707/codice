@@ -59,6 +59,11 @@ tags:
 > [!question]- Checkpoint de Compreensão: Qual família de status HTTP indica que o problema está na requisição enviada pelo cliente (e não em uma falha interna do servidor)?
 > **Resposta-chave:** Códigos 4xx (como 400 Bad Request, 401 Unauthorized ou 404 Not Found). Erros internos do servidor usam 5xx.
 
+## Para se aprofundar
+
+- [An overview of HTTP](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview) — MDN Web Docs. Mensagens, métodos e headers com exemplos.
+- [RFC 9110 — HTTP Semantics](https://www.rfc-editor.org/rfc/rfc9110) — IETF. Referência oficial de status codes.
+
 ---
 
 ## Caderno de Prática & Suas Notas Feynman
