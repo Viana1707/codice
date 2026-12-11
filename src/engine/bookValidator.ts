@@ -34,6 +34,33 @@ function validateSqlExercise(raw: unknown, where: string): string[] {
   return errors;
 }
 
+const CODE_LANGUAGES = ['python', 'javascript', 'typescript'];
+
+/** Checks a programming exercise's shape (execution is checked by the test suite). */
+function validateCodeExercise(raw: unknown, where: string): string[] {
+  const e = raw as Record<string, unknown> | null;
+  if (!e || typeof e !== 'object') return [`${where}: exercício de código deve ser um objeto.`];
+  const label = isNonEmptyString(e.id) ? `${where}, exercício "${e.id}"` : where;
+  const errors: string[] = [];
+  if (!isNonEmptyString(e.id)) errors.push(`${where}: exercício de código sem id.`);
+  for (const field of ['title', 'prompt', 'solution']) {
+    if (!isNonEmptyString(e[field])) errors.push(`${label}: ${field} obrigatório.`);
+  }
+  if (!CODE_LANGUAGES.includes(e.language as string)) {
+    errors.push(`${label}: language deve ser python, javascript ou typescript.`);
+  }
+  for (const field of ['hint', 'starterCode']) {
+    if (e[field] !== undefined && typeof e[field] !== 'string') errors.push(`${label}: ${field} deve ser texto.`);
+  }
+  const tests = e.tests;
+  if (!Array.isArray(tests) || tests.length === 0) {
+    errors.push(`${label}: tests precisa de ao menos 1 teste.`);
+  } else if (tests.some((t) => !t || !isNonEmptyString((t as Record<string, unknown>).description) || !isNonEmptyString((t as Record<string, unknown>).code))) {
+    errors.push(`${label}: todo teste precisa de description e code.`);
+  }
+  return errors;
+}
+
 /** Checks a list of references: title required, url must be https. */
 function validateReferences(raw: unknown, where: string): string[] {
   if (raw === undefined) return [];
@@ -127,6 +154,7 @@ function checkCrossReferences(book: Book): string[] {
       claim(s.id, `seção do capítulo ${ch.id}`);
       for (const b of s.boards ?? []) claim(b.id, `tabuleiro da seção ${s.id}`);
       for (const x of s.sqlExercises ?? []) claim(x.id, `exercício SQL da seção ${s.id}`);
+      for (const x of s.codeExercises ?? []) claim(x.id, `exercício de código da seção ${s.id}`);
     });
     for (const item of [
       ...ch.practice.activeRecall,
@@ -220,6 +248,14 @@ export function validateBook(input: unknown): BookValidationResult {
               errors.push(`${sPrefix}: sqlExercises deve ser uma lista.`);
             } else {
               sec.sqlExercises.forEach((x) => errors.push(...validateSqlExercise(x, sPrefix)));
+            }
+          }
+
+          if (sec?.codeExercises !== undefined) {
+            if (!Array.isArray(sec.codeExercises)) {
+              errors.push(`${sPrefix}: codeExercises deve ser uma lista.`);
+            } else {
+              sec.codeExercises.forEach((x) => errors.push(...validateCodeExercise(x, sPrefix)));
             }
           }
 

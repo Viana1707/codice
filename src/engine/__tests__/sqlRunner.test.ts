@@ -54,6 +54,16 @@ describe('sqlRunner', () => {
     expect(gradeExercise(SQL, ex, "UPDATE clientes SET cidade='Olinda'").verdict?.ok).toBe(false);
   });
 
+  it('names the wrong column when the result is a single row', () => {
+    const ex = {
+      setupSql: setup,
+      solutionSql: "SELECT COUNT(*) AS total, SUM(cidade = 'Recife') AS em_recife FROM clientes",
+    };
+    expect(gradeExercise(SQL, ex, 'SELECT COUNT(*), COUNT(*) FROM clientes').verdict?.message).toBe(
+      'Quase lá. em_recife: seu resultado deu 3, o esperado é 2.'
+    );
+  });
+
   it('compares numbers with tolerance and NULLs', () => {
     expect(compareResults({ columns: ['a'], rows: [[0.1 + 0.2]] }, { columns: ['b'], rows: [[0.3]] }).ok).toBe(true);
     expect(compareResults({ columns: ['a'], rows: [[null]] }, { columns: ['a'], rows: [['']] }).ok).toBe(false);

@@ -57,6 +57,38 @@ tags:
 >
 > Calcula o cosseno do ângulo entre dois vetores normalizados. Valores próximos de 1 indicam alta semelhança semântica entre a consulta e o trecho do documento.
 
+> [!example] Exercício de programação — Busca semântica com cosseno
+> Implemente cosseno(a, b) e maisParecidos(consulta, docs, k), que devolve os ids dos k documentos com maior similaridade de cosseno com a consulta, do mais parecido para o menos parecido.
+>
+> **Testes:**
+> - vetores perpendiculares dão 0
+> - mesma direção dá 1, mesmo com tamanhos diferentes
+> - direções opostas dão -1
+> - maisParecidos devolve os 2 mais próximos em ordem
+>
+> **Dica:** Calcule a similaridade de cada documento, ordene de forma decrescente e corte em k.
+
+> [!success]- Solução — Busca semântica com cosseno
+> ```ts
+> function cosseno(a: number[], b: number[]): number {
+>   let dot = 0, na = 0, nb = 0;
+>   for (let i = 0; i < a.length; i++) {
+>     dot += a[i] * b[i];
+>     na += a[i] * a[i];
+>     nb += b[i] * b[i];
+>   }
+>   return dot / (Math.sqrt(na) * Math.sqrt(nb));
+> }
+> 
+> function maisParecidos(consulta: number[], docs: { id: string; vetor: number[] }[], k: number): string[] {
+>   return docs
+>     .map((d) => ({ id: d.id, s: cosseno(consulta, d.vetor) }))
+>     .sort((x, y) => y.s - x.s)
+>     .slice(0, k)
+>     .map((d) => d.id);
+> }
+> ```
+
 > [!question]- Checkpoint de Compreensão: Por que combinar busca vetorial com busca por palavra-chave (BM25) costuma vencer a busca vetorial pura?
 > **Resposta-chave:** Porque embeddings acertam sinônimos e intenções, enquanto BM25 garante correspondência exata em códigos de erro, siglas, números de contrato e nomes próprios.
 

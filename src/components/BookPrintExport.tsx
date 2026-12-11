@@ -5,6 +5,7 @@ import { ProseContent } from './ProseContent';
 import { SvgIllustration } from './SvgIllustration';
 import { ChessBoardStatic } from './ChessBoardStatic';
 import { SqlExerciseStatic } from './SqlExerciseStatic';
+import { CodeExerciseStatic } from './CodeExerciseStatic';
 import { ReferenceList } from './ReferenceList';
 
 interface BookPrintExportProps {
@@ -112,6 +113,10 @@ export const BookPrintExport: React.FC<BookPrintExportProps> = ({ book, onBack }
 
               {section.sqlExercises?.map((x) => (
                 <SqlExerciseStatic key={x.id} exercise={x} />
+              ))}
+
+              {section.codeExercises?.map((x) => (
+                <CodeExerciseStatic key={x.id} exercise={x} />
               ))}
 
               {section.eli5 && (

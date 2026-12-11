@@ -152,6 +152,13 @@ export function compareResults(
   const sortedExp = [...expKeys].sort();
   const sortedAct = [...actKeys].sort();
   const sameSet = sortedExp.every((k, i) => k === sortedAct[i]);
+  if (!sameSet && exp.rows.length === 1) {
+    const diffs = exp.columns
+      .map((name, i) => ({ name, want: exp.rows[0][i], got: actual.rows[0][i] }))
+      .filter((d) => normalizeValue(d.want) !== normalizeValue(d.got))
+      .map((d) => `${d.name}: seu resultado deu ${d.got === null ? 'NULL' : String(d.got)}, o esperado é ${d.want === null ? 'NULL' : String(d.want)}`);
+    return { ok: false, message: `Quase lá. ${diffs.join('; ')}.` };
+  }
   if (!sameSet) {
     const missing = exp.rows.find((r) => !actKeys.includes(rowKey(r)));
     const sample = missing ? ` Por exemplo, faltou a linha (${missing.map((v) => (v === null ? 'NULL' : String(v))).join(', ')}).` : '';

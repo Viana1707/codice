@@ -99,6 +99,44 @@ tags:
 >
 > Cada coluna vira uma métrica entre 0 e 1 (ou um timestamp, para atualidade). `unicidade_pedido` abaixo de 1 indica duplicatas. `registro_mais_recente` comparado com o relógio mede atraso. Exatidão não aparece aqui de propósito: ela exige comparar com uma fonte externa, como o ERP.
 
+> [!example] Exercício SQL — Medindo completude e unicidade
+> No lote da tabela pedidos, calcule a completude do CEP (fração de linhas com CEP preenchido) e a unicidade de pedido_id (ids distintos dividido pelo total de linhas), as duas arredondadas para 2 casas.
+>
+> **Dica:** AVG de um CASE que vale 1 para preenchido e 0 para nulo dá a fração. Multiplique por 1.0 antes de dividir para não cair em divisão inteira.
+
+> [!success]- Solução — Medindo completude e unicidade
+> ```sql
+> SELECT
+>   ROUND(AVG(CASE WHEN cep IS NULL THEN 0.0 ELSE 1 END), 2) AS completude_cep,
+>   ROUND(COUNT(DISTINCT pedido_id) * 1.0 / COUNT(*), 2) AS unicidade_pedido
+> FROM pedidos;
+> ```
+
+> [!example] Exercício SQL — Achando as duplicatas
+> Liste cada pedido_id que aparece mais de uma vez e quantas vezes ele aparece.
+>
+> **Dica:** Agrupe por pedido_id e filtre os grupos com HAVING.
+
+> [!success]- Solução — Achando as duplicatas
+> ```sql
+> SELECT pedido_id, COUNT(*) AS vezes
+> FROM pedidos
+> GROUP BY pedido_id
+> HAVING COUNT(*) > 1;
+> ```
+
+> [!example] Exercício SQL — Validade do status
+> Os status válidos são aberto, pago, enviado e cancelado. Liste pedido_id e status das linhas com status fora dessa lista.
+>
+> **Dica:** NOT IN com a lista de valores permitidos.
+
+> [!success]- Solução — Validade do status
+> ```sql
+> SELECT pedido_id, status
+> FROM pedidos
+> WHERE status NOT IN ('aberto', 'pago', 'enviado', 'cancelado');
+> ```
+
 > [!question]- Checkpoint de Compreensão: Um CPF passou na verificação de dígitos. Isso prova que o dado é exato? Por quê?
 > **Resposta-chave:** Não. Prova apenas validade (formato e regra corretos). Exatidão exige que o CPF seja de fato da pessoa cadastrada, o que só se confirma comparando com uma fonte de verdade.
 

@@ -46,16 +46,36 @@ Se o tema for xadrez (ou envolver posições de xadrez), acrescente às seções
 - Lances em coordenadas: `e2e4`, roque `e1g1`, promoção `e7e8q`. Não escreva a notação: o app gera a notação em português (Cf3, O-O, Dxf7#).
 - Na FEN, informe a vez (`w`/`b`) e os direitos de roque corretos. O validador recusa lance ilegal, FEN inválida e ids repetidos.
 
-### Exercícios práticos de SQL (temas de banco de dados)
+### Prática real em todo tema (obrigatório)
 
-Se o tema envolver SQL ou bancos relacionais, acrescente às seções um campo `sqlExercises`. Eles rodam num SQLite dentro do navegador e o app corrige comparando o resultado do leitor com o do gabarito. Ponha 1 a 2 por seção, do mais simples ao mais difícil:
+Além do caderno de prática, o leitor precisa **fazer** algo de verdade em cada capítulo, no próprio app. Escolha o formato pelo tipo de conteúdo:
+
+- Programação (Python, JavaScript, TypeScript): `codeExercises`, descrito abaixo. Toda seção com código executável ganha pelo menos 1.
+- SQL e bancos de dados: `sqlExercises`.
+- Xadrez: `boards`, descrito acima.
+- Temas sem código (história, gestão, idiomas, conceitos): o caderno de prática (recordação ativa, Feynman, quiz intercalado) é a prática. Se uma parte do tema virar cálculo ou regra, por exemplo juros, estatística ou um algoritmo, transforme essa parte num exercício de Python.
+
+### Exercícios de programação (Python, JavaScript, TypeScript)
+
+O código do leitor roda no navegador, num Web Worker com limite de 8 segundos: Python via Pyodide e TypeScript sem checagem de tipos. Depois rodam os testes do exercício no mesmo escopo, e o app mostra cada teste com ✓ ou ✗ e a mensagem de erro.
+
+- `{ "id": "<prefixo>-c-<cap>-<n>", "title": "...", "prompt": "o que implementar, com nomes de funções e parâmetros", "language": "python" | "javascript" | "typescript", "starterCode": "assinaturas com ... ou // ...", "solution": "...", "tests": [{ "description": "frase que o leitor entende", "code": "..." }], "hint": "..." }`.
+- Testes em Python usam `assert expr, f"recebido {valor}"`; a mensagem depois da vírgula aparece para o leitor. Em JS/TS use `assertEqual(atual, esperado)` (comparação profunda de objetos e arrays), `assertClose(atual, esperado, tolerancia)` para números com casas decimais e `assert(condição, "mensagem")`.
+- De 3 a 5 testes por exercício: o caso do livro, um caso simples, um caso de borda (lista vazia, divisão por zero, None/null, empate) e, se houver, a pegadinha que o texto ensina.
+- Peça funções puras que recebem os dados por parâmetro. Nada de `input()`, rede, arquivos, `async` ou bibliotecas fora da biblioteca padrão.
+- O exercício deve treinar o exemplo técnico da seção (implementar, completar ou corrigir aquele código), não um assunto novo.
+- Os testes (`npm test`) rodam a solução e o código inicial de todos os exercícios: a solução precisa passar em tudo e o código inicial precisa falhar.
+
+### Exercícios práticos de SQL (qualquer tema que use SQL)
+
+Toda seção cujo `technicalExample` ou texto use SQL ganha um campo `sqlExercises`, seja qual for o tema do livro (SQL, qualidade de dados, engenharia de dados, analytics, backend…). Se o exemplo usar sintaxe de outro banco (PostgreSQL, warehouse), adapte o exercício para SQLite e diga isso no `prompt`. Eles rodam num SQLite dentro do navegador e o app corrige comparando o resultado do leitor com o do gabarito. Ponha 1 a 2 por seção, do mais simples ao mais difícil:
 
 - `{ "id": "<prefixo>-x-<cap>-<n>", "title": "...", "prompt": "o que a consulta deve devolver", "setupSql": "CREATE TABLE ...; INSERT ...;", "solutionSql": "SELECT ...", "hint": "...", "orderMatters": true, "starterSql": "...", "checkSql": "SELECT ..." }`.
 - Reaproveite o mesmo `setupSql` (uma base pequena e realista, 5–15 linhas por tabela) no livro todo; inclua casos que pegam erros comuns (NULL, cliente sem pedido, produto nunca vendido).
 - A comparação é por posição de coluna (apelidos não importam) e por conjunto de linhas; use `orderMatters: true` só quando o enunciado pedir ORDER BY. Diga no `prompt` quais colunas e arredondamento (`ROUND(x, 2)`) espera.
 - Exercícios que alteram dados (INSERT, UPDATE, DELETE, CREATE INDEX) precisam de `checkSql`: uma consulta que mostra o estado depois do comando e é comparada nos dois lados.
 - `starterSql` é opcional; se usar, ele não pode já estar certo.
-- Use só SQL que o SQLite aceita (datas como texto `AAAA-MM-DD`, `strftime`, funções de janela, `pragma_index_list`). Os testes (`npm test`) rodam todo gabarito; se algum falhar, corrija.
+- Use só SQL que o SQLite aceita (datas como texto `AAAA-MM-DD`, `strftime`, `unixepoch` para diferenças de tempo exatas, funções de janela, `WITH RECURSIVE`, `pragma_index_list`). Evite `CURRENT_DATE`/`CURRENT_TIMESTAMP` no gabarito: fixe o "agora" no enunciado para o resultado não mudar com o dia. Os testes (`npm test`) rodam todo gabarito; se algum falhar, corrija.
 
 ### Regras dos diagramas SVG
 
@@ -87,6 +107,7 @@ Todo livro termina com fontes reais, e todo capítulo indica onde se aprofundar:
 - Livro: `"id": "book-<slug>"`.
 - Capítulos: `<prefixo>-cap-1`, `<prefixo>-cap-2`… com `order` 1, 2, 3… sequencial.
 - Seções: `<prefixo>-<cap>-<n>` (ex.: `pg-2-1`). O id da seção vira o nome do arquivo SVG no vault.
+- Exercícios de programação: `<prefixo>-c-<cap>-<n>`.
 - Exercícios SQL: `<prefixo>-x-<cap>-<n>` (com letra no fim se houver mais de um na seção).
 - Prática: `<prefixo><cap>-ar-<n>`, `<prefixo><cap>-el-<n>`, `<prefixo><cap>-q-<n>`.
 - `createdAt`: data/hora atual em ISO 8601.
@@ -97,7 +118,7 @@ Todo livro termina com fontes reais, e todo capítulo indica onde se aprofundar:
 1. Grave o JSON em `src/books/generated/<slug>.json` (UTF-8, indentado com 2 espaços). Ele entra na estante sozinho via `import.meta.glob`.
 2. Rode a validação e corrija até passar:
    ```
-   npx vitest run src/engine/__tests__/bookValidator.test.ts src/engine/__tests__/sqlRunner.test.ts
+   npx vitest run src/engine/__tests__/bookValidator.test.ts src/engine/__tests__/sqlRunner.test.ts src/engine/__tests__/codeRunner.test.ts
    ```
    Se falhar, a mensagem lista cada erro (campo ausente, id duplicado, pré-requisito inexistente, SVG inseguro, `correctIndex` fora do intervalo…). Corrija no JSON e rode de novo.
 3. Depois rode tudo: `npm test` e `npx tsc -b`.

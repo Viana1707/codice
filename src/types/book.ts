@@ -45,6 +45,40 @@ export interface BookSection {
   boards?: InteractiveBoard[];
   /** Optional hands-on SQL exercises that run in the browser (SQLite). */
   sqlExercises?: SqlExercise[];
+  /** Optional hands-on programming exercises (Python, JavaScript, TypeScript) checked by tests. */
+  codeExercises?: CodeExercise[];
+}
+
+export type CodeLanguage = 'python' | 'javascript' | 'typescript';
+
+/** One automatic check run after the reader's code, in the same scope. */
+export interface CodeTest {
+  /** What is being checked, shown to the reader (e.g. "media([2, 4]) devolve 3"). */
+  description: string;
+  /**
+   * Python: statements using `assert`.
+   * JavaScript/TypeScript: statements using `assert(cond, msg)`, `assertEqual(actual, expected)`
+   * or `assertClose(actual, expected, tol)`.
+   */
+  code: string;
+}
+
+/**
+ * Hands-on programming exercise. The reader's code runs in a sandboxed Web Worker
+ * (Python via Pyodide, TypeScript transpiled to JavaScript) and then each test runs
+ * in the same scope.
+ */
+export interface CodeExercise {
+  id: string;
+  title: string;
+  prompt: string;
+  language: CodeLanguage;
+  /** Initial text in the editor (usually the function signature). Must not pass the tests. */
+  starterCode?: string;
+  /** Reference solution; must pass every test. */
+  solution: string;
+  tests: CodeTest[];
+  hint?: string;
 }
 
 /**

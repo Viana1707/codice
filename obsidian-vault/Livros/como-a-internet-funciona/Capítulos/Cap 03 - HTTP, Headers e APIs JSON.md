@@ -56,6 +56,29 @@ tags:
 >
 > O header Content-Type avisa o servidor para interpretar o corpo como JSON. O código 200 OK confirma que a atualização foi processada com sucesso.
 
+> [!example] Exercício de programação — Lendo a linha de status HTTP
+> Implemente lerStatus(linha), que recebe algo como 'HTTP/1.1 404 Not Found' e devolve { versao, codigo, motivo } (codigo como número; o motivo pode ter espaços), e categoria(codigo), que devolve 'informativo' (1xx), 'sucesso' (2xx), 'redirecionamento' (3xx), 'erro do cliente' (4xx) ou 'erro do servidor' (5xx).
+>
+> **Testes:**
+> - lê 'HTTP/1.1 404 Not Found'
+> - lê 'HTTP/2 200 OK'
+> - categorias de 200, 301, 404 e 503
+>
+> **Dica:** split(" ") separa as partes; o motivo é tudo o que sobra depois do código.
+
+> [!success]- Solução — Lendo a linha de status HTTP
+> ```ts
+> function lerStatus(linha: string) {
+>   const [versao, codigo, ...motivo] = linha.trim().split(' ');
+>   return { versao, codigo: Number(codigo), motivo: motivo.join(' ') };
+> }
+> 
+> function categoria(codigo: number): string {
+>   const nomes = ['informativo', 'sucesso', 'redirecionamento', 'erro do cliente', 'erro do servidor'];
+>   return nomes[Math.floor(codigo / 100) - 1];
+> }
+> ```
+
 > [!question]- Checkpoint de Compreensão: Qual família de status HTTP indica que o problema está na requisição enviada pelo cliente (e não em uma falha interna do servidor)?
 > **Resposta-chave:** Códigos 4xx (como 400 Bad Request, 401 Unauthorized ou 404 Not Found). Erros internos do servidor usam 5xx.
 

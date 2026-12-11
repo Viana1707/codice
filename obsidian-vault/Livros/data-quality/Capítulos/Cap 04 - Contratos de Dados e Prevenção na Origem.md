@@ -74,6 +74,32 @@ tags:
 >
 > O formato é ilustrativo: existem padrões abertos e ferramentas próprias, mas o conteúdo é sempre parecido. Repare em `descricao` explicitando unidade (centavos) e fuso (UTC), que são as fontes clássicas de erro silencioso. `dono` dá um endereço para reclamar e `versao` segue versionamento semântico.
 
+> [!example] Exercício de programação — Validando um registro contra o contrato
+> Implemente violacoes(registro), que devolve a lista ordenada dos campos que violam o contrato pedidos_confirmados: pedido_id é texto obrigatório; valor_centavos é inteiro obrigatório e maior que zero; confirmado_em é opcional, mas se vier precisa ser texto. Campos a mais não são violação.
+>
+> **Testes:**
+> - registro válido não tem violação
+> - sem pedido_id e com valor zero
+> - valor em texto ("1500") é violação
+> - True não é um valor em centavos
+> - confirmado_em opcional, mas não pode ser número
+>
+> **Dica:** Cuidado: em Python bool é subclasse de int, então isinstance(True, int) dá True. Teste bool antes.
+
+> [!success]- Solução — Validando um registro contra o contrato
+> ```python
+> def violacoes(registro):
+>     erros = []
+>     if not isinstance(registro.get("pedido_id"), str):
+>         erros.append("pedido_id")
+>     valor = registro.get("valor_centavos")
+>     if isinstance(valor, bool) or not isinstance(valor, int) or valor <= 0:
+>         erros.append("valor_centavos")
+>     if "confirmado_em" in registro and registro["confirmado_em"] is not None and not isinstance(registro["confirmado_em"], str):
+>         erros.append("confirmado_em")
+>     return sorted(erros)
+> ```
+
 > [!question]- Checkpoint de Compreensão: Por que um contrato de dados precisa ser verificado automaticamente?
 > **Resposta-chave:** Porque um contrato só em documento deixa de refletir a realidade rapidamente; a verificação no CI do produtor e na ingestão garante que a promessa seja cumprida a cada mudança.
 
@@ -115,6 +141,29 @@ tags:
 > ```
 >
 > A mudança de unidade é resolvida criando um campo novo com nome que deixa a unidade explícita, em vez de alterar o significado do antigo. Assim nenhum consumidor passa a ler reais achando que são centavos, um erro que nenhum teste de tipo detectaria.
+
+> [!example] Exercício de programação — Classificando mudanças de schema
+> Um schema é um dicionário campo -> {"tipo": str, "obrigatorio": bool}. Implemente classifica(antigo, novo), que devolve "incompatível" se algum campo foi removido, mudou de tipo, ou se um campo novo é obrigatório; caso contrário devolve "compatível".
+>
+> **Testes:**
+> - campo opcional novo é compatível
+> - remover campo é incompatível
+> - mudar o tipo é incompatível
+> - campo novo obrigatório é incompatível
+>
+> **Dica:** Percorra primeiro os campos antigos (removidos ou com tipo trocado) e depois os novos (obrigatórios).
+
+> [!success]- Solução — Classificando mudanças de schema
+> ```python
+> def classifica(antigo, novo):
+>     for campo, spec in antigo.items():
+>         if campo not in novo or novo[campo]["tipo"] != spec["tipo"]:
+>             return "incompatível"
+>     for campo, spec in novo.items():
+>         if campo not in antigo and spec["obrigatorio"]:
+>             return "incompatível"
+>     return "compatível"
+> ```
 
 > [!question]- Checkpoint de Compreensão: Qual é o tipo de mudança de schema mais perigoso e por quê?
 > **Resposta-chave:** Mudar o significado ou a unidade de um campo mantendo o mesmo nome e tipo, porque nenhum teste de schema detecta e os consumidores passam a calcular errado em silêncio.

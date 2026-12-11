@@ -137,7 +137,7 @@ export const BookshelfView: React.FC<BookshelfViewProps> = ({
             Biblioteca ({books.length})
           </h2>
           <span style={{ fontSize: '0.84rem', color: 'var(--ink-muted)' }}>
-            Dica: peça um tema no Antigravity ou importe um JSON
+            Novos livros: use <code>/learn-system &lt;tema&gt;</code> no Claude Desktop
           </span>
         </div>
 

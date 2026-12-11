@@ -116,6 +116,32 @@
           "concepts": [
             "Dimensões de Qualidade",
             "Validade vs Exatidão"
+          ],
+          "sqlExercises": [
+            {
+              "id": "dq-x-1-2a",
+              "title": "Medindo completude e unicidade",
+              "prompt": "No lote da tabela pedidos, calcule a completude do CEP (fração de linhas com CEP preenchido) e a unicidade de pedido_id (ids distintos dividido pelo total de linhas), as duas arredondadas para 2 casas.",
+              "setupSql": "-- Lote de pedidos com problemas de qualidade de propósito\nCREATE TABLE pedidos (\n  pedido_id INTEGER,\n  cliente_id INTEGER,\n  cep TEXT,\n  valor REAL,\n  status TEXT,\n  sistema_origem TEXT,\n  criado_em TEXT\n);\nINSERT INTO pedidos VALUES\n  (101, 1, '50010-000', 120.00, 'pago', 'loja', '2024-06-09'),\n  (102, 2, NULL, 89.90, 'pago', 'app', '2024-06-09'),\n  (103, 3, '59000-100', 0, 'aberto', 'app', '2024-06-09'),\n  (104, 4, NULL, 250.00, 'enviado', 'app', '2024-06-09'),\n  (105, 5, '60000-200', -1, 'pago', 'parceiro', '2024-06-09'),\n  (106, 6, '40000-300', 75.50, 'pgo', 'parceiro', '2024-06-10'),\n  (106, 6, '40000-300', 75.50, 'pgo', 'parceiro', '2024-06-10'),\n  (107, 7, '50020-010', 310.00, 'cancelado', 'loja', '2024-06-10'),\n  (108, 8, NULL, NULL, 'aberto', 'parceiro', '2024-06-10'),\n  (109, 9, '59010-500', 45.00, 'pago', 'loja', '2024-06-10'),\n  (110, 10, '60010-000', 99.90, 'enviado', 'app', '2024-06-10'),\n  (111, 11, NULL, 15.00, 'pago', 'parceiro', '2024-06-10');\n\n-- Destinos do Write-Audit-Publish (começam vazios)\nCREATE TABLE quarentena_pedidos (pedido_id INTEGER, valor REAL, motivo TEXT);\nCREATE TABLE fct_pedidos (pedido_id INTEGER, valor REAL);\n\n-- Metadados coletados a cada carga (agora = 2024-06-10 12:00)\nCREATE TABLE monitor_tabelas (\n  tabela TEXT, criticidade TEXT, ultima_carga TEXT, linhas_hoje INTEGER, linhas_media_28d INTEGER\n);\nINSERT INTO monitor_tabelas VALUES\n  ('fct_pedidos', 'alta', '2024-06-10 11:40:00', 9800, 10000),\n  ('fct_pagamentos', 'alta', '2024-06-10 07:15:00', 4080, 10200),\n  ('dim_clientes', 'alta', '2024-06-10 11:55:00', 120, 0),\n  ('fct_estoque', 'alta', '2024-06-10 11:30:00', 3000, 7500),\n  ('stg_logs', 'baixa', '2024-06-09 22:00:00', 100, 90000);\n\n-- Linhagem: cada linha é uma aresta origem -> destino\nCREATE TABLE linhagem (origem TEXT, destino TEXT);\nINSERT INTO linhagem VALUES\n  ('raw.pedidos', 'stg.pedidos'),\n  ('stg.pedidos', 'fct.pedidos'),\n  ('raw.clientes', 'stg.clientes'),\n  ('stg.clientes', 'fct.pedidos'),\n  ('fct.pedidos', 'dash.vendas'),\n  ('fct.pedidos', 'ml.churn'),\n  ('dash.vendas', 'rel.diretoria');\n\n-- Cargas diárias da fct_vendas: prazo às 06:00\nCREATE TABLE cargas_fct_vendas (dt TEXT, prazo TEXT, entregue_em TEXT);\nINSERT INTO cargas_fct_vendas VALUES\n  ('2024-06-01', '2024-06-01 06:00', '2024-06-01 05:41'),\n  ('2024-06-02', '2024-06-02 06:00', '2024-06-02 05:38'),\n  ('2024-06-03', '2024-06-03 06:00', '2024-06-03 05:52'),\n  ('2024-06-04', '2024-06-04 06:00', '2024-06-04 06:40'),\n  ('2024-06-05', '2024-06-05 06:00', '2024-06-05 05:44'),\n  ('2024-06-06', '2024-06-06 06:00', '2024-06-06 05:35'),\n  ('2024-06-07', '2024-06-07 06:00', '2024-06-07 05:49'),\n  ('2024-06-08', '2024-06-08 06:00', '2024-06-08 05:40'),\n  ('2024-06-09', '2024-06-09 06:00', '2024-06-09 05:39'),\n  ('2024-06-10', '2024-06-10 06:00', '2024-06-10 05:58'),\n  ('2024-06-11', '2024-06-11 06:00', '2024-06-11 07:10'),\n  ('2024-06-12', '2024-06-12 06:00', '2024-06-12 05:42'),\n  ('2024-06-13', '2024-06-13 06:00', '2024-06-13 05:37'),\n  ('2024-06-14', '2024-06-14 06:00', '2024-06-14 05:45'),\n  ('2024-06-15', '2024-06-15 06:00', '2024-06-15 05:50'),\n  ('2024-06-16', '2024-06-16 06:00', '2024-06-16 05:33'),\n  ('2024-06-17', '2024-06-17 06:00', '2024-06-17 05:47'),\n  ('2024-06-18', '2024-06-18 06:00', '2024-06-18 06:05'),\n  ('2024-06-19', '2024-06-19 06:00', '2024-06-19 05:41'),\n  ('2024-06-20', '2024-06-20 06:00', '2024-06-20 05:36');",
+              "solutionSql": "SELECT\n  ROUND(AVG(CASE WHEN cep IS NULL THEN 0.0 ELSE 1 END), 2) AS completude_cep,\n  ROUND(COUNT(DISTINCT pedido_id) * 1.0 / COUNT(*), 2) AS unicidade_pedido\nFROM pedidos;",
+              "hint": "AVG de um CASE que vale 1 para preenchido e 0 para nulo dá a fração. Multiplique por 1.0 antes de dividir para não cair em divisão inteira."
+            },
+            {
+              "id": "dq-x-1-2b",
+              "title": "Achando as duplicatas",
+              "prompt": "Liste cada pedido_id que aparece mais de uma vez e quantas vezes ele aparece.",
+              "setupSql": "-- Lote de pedidos com problemas de qualidade de propósito\nCREATE TABLE pedidos (\n  pedido_id INTEGER,\n  cliente_id INTEGER,\n  cep TEXT,\n  valor REAL,\n  status TEXT,\n  sistema_origem TEXT,\n  criado_em TEXT\n);\nINSERT INTO pedidos VALUES\n  (101, 1, '50010-000', 120.00, 'pago', 'loja', '2024-06-09'),\n  (102, 2, NULL, 89.90, 'pago', 'app', '2024-06-09'),\n  (103, 3, '59000-100', 0, 'aberto', 'app', '2024-06-09'),\n  (104, 4, NULL, 250.00, 'enviado', 'app', '2024-06-09'),\n  (105, 5, '60000-200', -1, 'pago', 'parceiro', '2024-06-09'),\n  (106, 6, '40000-300', 75.50, 'pgo', 'parceiro', '2024-06-10'),\n  (106, 6, '40000-300', 75.50, 'pgo', 'parceiro', '2024-06-10'),\n  (107, 7, '50020-010', 310.00, 'cancelado', 'loja', '2024-06-10'),\n  (108, 8, NULL, NULL, 'aberto', 'parceiro', '2024-06-10'),\n  (109, 9, '59010-500', 45.00, 'pago', 'loja', '2024-06-10'),\n  (110, 10, '60010-000', 99.90, 'enviado', 'app', '2024-06-10'),\n  (111, 11, NULL, 15.00, 'pago', 'parceiro', '2024-06-10');\n\n-- Destinos do Write-Audit-Publish (começam vazios)\nCREATE TABLE quarentena_pedidos (pedido_id INTEGER, valor REAL, motivo TEXT);\nCREATE TABLE fct_pedidos (pedido_id INTEGER, valor REAL);\n\n-- Metadados coletados a cada carga (agora = 2024-06-10 12:00)\nCREATE TABLE monitor_tabelas (\n  tabela TEXT, criticidade TEXT, ultima_carga TEXT, linhas_hoje INTEGER, linhas_media_28d INTEGER\n);\nINSERT INTO monitor_tabelas VALUES\n  ('fct_pedidos', 'alta', '2024-06-10 11:40:00', 9800, 10000),\n  ('fct_pagamentos', 'alta', '2024-06-10 07:15:00', 4080, 10200),\n  ('dim_clientes', 'alta', '2024-06-10 11:55:00', 120, 0),\n  ('fct_estoque', 'alta', '2024-06-10 11:30:00', 3000, 7500),\n  ('stg_logs', 'baixa', '2024-06-09 22:00:00', 100, 90000);\n\n-- Linhagem: cada linha é uma aresta origem -> destino\nCREATE TABLE linhagem (origem TEXT, destino TEXT);\nINSERT INTO linhagem VALUES\n  ('raw.pedidos', 'stg.pedidos'),\n  ('stg.pedidos', 'fct.pedidos'),\n  ('raw.clientes', 'stg.clientes'),\n  ('stg.clientes', 'fct.pedidos'),\n  ('fct.pedidos', 'dash.vendas'),\n  ('fct.pedidos', 'ml.churn'),\n  ('dash.vendas', 'rel.diretoria');\n\n-- Cargas diárias da fct_vendas: prazo às 06:00\nCREATE TABLE cargas_fct_vendas (dt TEXT, prazo TEXT, entregue_em TEXT);\nINSERT INTO cargas_fct_vendas VALUES\n  ('2024-06-01', '2024-06-01 06:00', '2024-06-01 05:41'),\n  ('2024-06-02', '2024-06-02 06:00', '2024-06-02 05:38'),\n  ('2024-06-03', '2024-06-03 06:00', '2024-06-03 05:52'),\n  ('2024-06-04', '2024-06-04 06:00', '2024-06-04 06:40'),\n  ('2024-06-05', '2024-06-05 06:00', '2024-06-05 05:44'),\n  ('2024-06-06', '2024-06-06 06:00', '2024-06-06 05:35'),\n  ('2024-06-07', '2024-06-07 06:00', '2024-06-07 05:49'),\n  ('2024-06-08', '2024-06-08 06:00', '2024-06-08 05:40'),\n  ('2024-06-09', '2024-06-09 06:00', '2024-06-09 05:39'),\n  ('2024-06-10', '2024-06-10 06:00', '2024-06-10 05:58'),\n  ('2024-06-11', '2024-06-11 06:00', '2024-06-11 07:10'),\n  ('2024-06-12', '2024-06-12 06:00', '2024-06-12 05:42'),\n  ('2024-06-13', '2024-06-13 06:00', '2024-06-13 05:37'),\n  ('2024-06-14', '2024-06-14 06:00', '2024-06-14 05:45'),\n  ('2024-06-15', '2024-06-15 06:00', '2024-06-15 05:50'),\n  ('2024-06-16', '2024-06-16 06:00', '2024-06-16 05:33'),\n  ('2024-06-17', '2024-06-17 06:00', '2024-06-17 05:47'),\n  ('2024-06-18', '2024-06-18 06:00', '2024-06-18 06:05'),\n  ('2024-06-19', '2024-06-19 06:00', '2024-06-19 05:41'),\n  ('2024-06-20', '2024-06-20 06:00', '2024-06-20 05:36');",
+              "solutionSql": "SELECT pedido_id, COUNT(*) AS vezes\nFROM pedidos\nGROUP BY pedido_id\nHAVING COUNT(*) > 1;",
+              "hint": "Agrupe por pedido_id e filtre os grupos com HAVING."
+            },
+            {
+              "id": "dq-x-1-2c",
+              "title": "Validade do status",
+              "prompt": "Os status válidos são aberto, pago, enviado e cancelado. Liste pedido_id e status das linhas com status fora dessa lista.",
+              "setupSql": "-- Lote de pedidos com problemas de qualidade de propósito\nCREATE TABLE pedidos (\n  pedido_id INTEGER,\n  cliente_id INTEGER,\n  cep TEXT,\n  valor REAL,\n  status TEXT,\n  sistema_origem TEXT,\n  criado_em TEXT\n);\nINSERT INTO pedidos VALUES\n  (101, 1, '50010-000', 120.00, 'pago', 'loja', '2024-06-09'),\n  (102, 2, NULL, 89.90, 'pago', 'app', '2024-06-09'),\n  (103, 3, '59000-100', 0, 'aberto', 'app', '2024-06-09'),\n  (104, 4, NULL, 250.00, 'enviado', 'app', '2024-06-09'),\n  (105, 5, '60000-200', -1, 'pago', 'parceiro', '2024-06-09'),\n  (106, 6, '40000-300', 75.50, 'pgo', 'parceiro', '2024-06-10'),\n  (106, 6, '40000-300', 75.50, 'pgo', 'parceiro', '2024-06-10'),\n  (107, 7, '50020-010', 310.00, 'cancelado', 'loja', '2024-06-10'),\n  (108, 8, NULL, NULL, 'aberto', 'parceiro', '2024-06-10'),\n  (109, 9, '59010-500', 45.00, 'pago', 'loja', '2024-06-10'),\n  (110, 10, '60010-000', 99.90, 'enviado', 'app', '2024-06-10'),\n  (111, 11, NULL, 15.00, 'pago', 'parceiro', '2024-06-10');\n\n-- Destinos do Write-Audit-Publish (começam vazios)\nCREATE TABLE quarentena_pedidos (pedido_id INTEGER, valor REAL, motivo TEXT);\nCREATE TABLE fct_pedidos (pedido_id INTEGER, valor REAL);\n\n-- Metadados coletados a cada carga (agora = 2024-06-10 12:00)\nCREATE TABLE monitor_tabelas (\n  tabela TEXT, criticidade TEXT, ultima_carga TEXT, linhas_hoje INTEGER, linhas_media_28d INTEGER\n);\nINSERT INTO monitor_tabelas VALUES\n  ('fct_pedidos', 'alta', '2024-06-10 11:40:00', 9800, 10000),\n  ('fct_pagamentos', 'alta', '2024-06-10 07:15:00', 4080, 10200),\n  ('dim_clientes', 'alta', '2024-06-10 11:55:00', 120, 0),\n  ('fct_estoque', 'alta', '2024-06-10 11:30:00', 3000, 7500),\n  ('stg_logs', 'baixa', '2024-06-09 22:00:00', 100, 90000);\n\n-- Linhagem: cada linha é uma aresta origem -> destino\nCREATE TABLE linhagem (origem TEXT, destino TEXT);\nINSERT INTO linhagem VALUES\n  ('raw.pedidos', 'stg.pedidos'),\n  ('stg.pedidos', 'fct.pedidos'),\n  ('raw.clientes', 'stg.clientes'),\n  ('stg.clientes', 'fct.pedidos'),\n  ('fct.pedidos', 'dash.vendas'),\n  ('fct.pedidos', 'ml.churn'),\n  ('dash.vendas', 'rel.diretoria');\n\n-- Cargas diárias da fct_vendas: prazo às 06:00\nCREATE TABLE cargas_fct_vendas (dt TEXT, prazo TEXT, entregue_em TEXT);\nINSERT INTO cargas_fct_vendas VALUES\n  ('2024-06-01', '2024-06-01 06:00', '2024-06-01 05:41'),\n  ('2024-06-02', '2024-06-02 06:00', '2024-06-02 05:38'),\n  ('2024-06-03', '2024-06-03 06:00', '2024-06-03 05:52'),\n  ('2024-06-04', '2024-06-04 06:00', '2024-06-04 06:40'),\n  ('2024-06-05', '2024-06-05 06:00', '2024-06-05 05:44'),\n  ('2024-06-06', '2024-06-06 06:00', '2024-06-06 05:35'),\n  ('2024-06-07', '2024-06-07 06:00', '2024-06-07 05:49'),\n  ('2024-06-08', '2024-06-08 06:00', '2024-06-08 05:40'),\n  ('2024-06-09', '2024-06-09 06:00', '2024-06-09 05:39'),\n  ('2024-06-10', '2024-06-10 06:00', '2024-06-10 05:58'),\n  ('2024-06-11', '2024-06-11 06:00', '2024-06-11 07:10'),\n  ('2024-06-12', '2024-06-12 06:00', '2024-06-12 05:42'),\n  ('2024-06-13', '2024-06-13 06:00', '2024-06-13 05:37'),\n  ('2024-06-14', '2024-06-14 06:00', '2024-06-14 05:45'),\n  ('2024-06-15', '2024-06-15 06:00', '2024-06-15 05:50'),\n  ('2024-06-16', '2024-06-16 06:00', '2024-06-16 05:33'),\n  ('2024-06-17', '2024-06-17 06:00', '2024-06-17 05:47'),\n  ('2024-06-18', '2024-06-18 06:00', '2024-06-18 06:05'),\n  ('2024-06-19', '2024-06-19 06:00', '2024-06-19 05:41'),\n  ('2024-06-20', '2024-06-20 06:00', '2024-06-20 05:36');",
+              "solutionSql": "SELECT pedido_id, status\nFROM pedidos\nWHERE status NOT IN ('aberto', 'pago', 'enviado', 'cancelado');",
+              "hint": "NOT IN com a lista de valores permitidos."
+            }
           ]
         },
         {
@@ -249,6 +275,16 @@
           },
           "concepts": [
             "Data Profiling"
+          ],
+          "sqlExercises": [
+            {
+              "id": "dq-x-2-1",
+              "title": "Profiling da coluna valor",
+              "prompt": "Faça o perfil da coluna valor: total de linhas, valores não nulos, valores distintos, mínimo, máximo e quantas linhas têm um possível valor sentinela (0 ou -1). Nessa ordem de colunas.",
+              "setupSql": "-- Lote de pedidos com problemas de qualidade de propósito\nCREATE TABLE pedidos (\n  pedido_id INTEGER,\n  cliente_id INTEGER,\n  cep TEXT,\n  valor REAL,\n  status TEXT,\n  sistema_origem TEXT,\n  criado_em TEXT\n);\nINSERT INTO pedidos VALUES\n  (101, 1, '50010-000', 120.00, 'pago', 'loja', '2024-06-09'),\n  (102, 2, NULL, 89.90, 'pago', 'app', '2024-06-09'),\n  (103, 3, '59000-100', 0, 'aberto', 'app', '2024-06-09'),\n  (104, 4, NULL, 250.00, 'enviado', 'app', '2024-06-09'),\n  (105, 5, '60000-200', -1, 'pago', 'parceiro', '2024-06-09'),\n  (106, 6, '40000-300', 75.50, 'pgo', 'parceiro', '2024-06-10'),\n  (106, 6, '40000-300', 75.50, 'pgo', 'parceiro', '2024-06-10'),\n  (107, 7, '50020-010', 310.00, 'cancelado', 'loja', '2024-06-10'),\n  (108, 8, NULL, NULL, 'aberto', 'parceiro', '2024-06-10'),\n  (109, 9, '59010-500', 45.00, 'pago', 'loja', '2024-06-10'),\n  (110, 10, '60010-000', 99.90, 'enviado', 'app', '2024-06-10'),\n  (111, 11, NULL, 15.00, 'pago', 'parceiro', '2024-06-10');\n\n-- Destinos do Write-Audit-Publish (começam vazios)\nCREATE TABLE quarentena_pedidos (pedido_id INTEGER, valor REAL, motivo TEXT);\nCREATE TABLE fct_pedidos (pedido_id INTEGER, valor REAL);\n\n-- Metadados coletados a cada carga (agora = 2024-06-10 12:00)\nCREATE TABLE monitor_tabelas (\n  tabela TEXT, criticidade TEXT, ultima_carga TEXT, linhas_hoje INTEGER, linhas_media_28d INTEGER\n);\nINSERT INTO monitor_tabelas VALUES\n  ('fct_pedidos', 'alta', '2024-06-10 11:40:00', 9800, 10000),\n  ('fct_pagamentos', 'alta', '2024-06-10 07:15:00', 4080, 10200),\n  ('dim_clientes', 'alta', '2024-06-10 11:55:00', 120, 0),\n  ('fct_estoque', 'alta', '2024-06-10 11:30:00', 3000, 7500),\n  ('stg_logs', 'baixa', '2024-06-09 22:00:00', 100, 90000);\n\n-- Linhagem: cada linha é uma aresta origem -> destino\nCREATE TABLE linhagem (origem TEXT, destino TEXT);\nINSERT INTO linhagem VALUES\n  ('raw.pedidos', 'stg.pedidos'),\n  ('stg.pedidos', 'fct.pedidos'),\n  ('raw.clientes', 'stg.clientes'),\n  ('stg.clientes', 'fct.pedidos'),\n  ('fct.pedidos', 'dash.vendas'),\n  ('fct.pedidos', 'ml.churn'),\n  ('dash.vendas', 'rel.diretoria');\n\n-- Cargas diárias da fct_vendas: prazo às 06:00\nCREATE TABLE cargas_fct_vendas (dt TEXT, prazo TEXT, entregue_em TEXT);\nINSERT INTO cargas_fct_vendas VALUES\n  ('2024-06-01', '2024-06-01 06:00', '2024-06-01 05:41'),\n  ('2024-06-02', '2024-06-02 06:00', '2024-06-02 05:38'),\n  ('2024-06-03', '2024-06-03 06:00', '2024-06-03 05:52'),\n  ('2024-06-04', '2024-06-04 06:00', '2024-06-04 06:40'),\n  ('2024-06-05', '2024-06-05 06:00', '2024-06-05 05:44'),\n  ('2024-06-06', '2024-06-06 06:00', '2024-06-06 05:35'),\n  ('2024-06-07', '2024-06-07 06:00', '2024-06-07 05:49'),\n  ('2024-06-08', '2024-06-08 06:00', '2024-06-08 05:40'),\n  ('2024-06-09', '2024-06-09 06:00', '2024-06-09 05:39'),\n  ('2024-06-10', '2024-06-10 06:00', '2024-06-10 05:58'),\n  ('2024-06-11', '2024-06-11 06:00', '2024-06-11 07:10'),\n  ('2024-06-12', '2024-06-12 06:00', '2024-06-12 05:42'),\n  ('2024-06-13', '2024-06-13 06:00', '2024-06-13 05:37'),\n  ('2024-06-14', '2024-06-14 06:00', '2024-06-14 05:45'),\n  ('2024-06-15', '2024-06-15 06:00', '2024-06-15 05:50'),\n  ('2024-06-16', '2024-06-16 06:00', '2024-06-16 05:33'),\n  ('2024-06-17', '2024-06-17 06:00', '2024-06-17 05:47'),\n  ('2024-06-18', '2024-06-18 06:00', '2024-06-18 06:05'),\n  ('2024-06-19', '2024-06-19 06:00', '2024-06-19 05:41'),\n  ('2024-06-20', '2024-06-20 06:00', '2024-06-20 05:36');",
+              "solutionSql": "SELECT\n  COUNT(*) AS linhas,\n  COUNT(valor) AS nao_nulos,\n  COUNT(DISTINCT valor) AS distintos,\n  MIN(valor) AS minimo,\n  MAX(valor) AS maximo,\n  SUM(CASE WHEN valor IN (0, -1) THEN 1 ELSE 0 END) AS possiveis_sentinelas\nFROM pedidos;",
+              "hint": "COUNT(*) conta linhas, COUNT(valor) ignora nulos. Para sentinelas, some um CASE."
+            }
           ]
         },
         {
@@ -272,6 +308,17 @@
           "concepts": [
             "SLI de Dados",
             "Métricas Segmentadas"
+          ],
+          "sqlExercises": [
+            {
+              "id": "dq-x-2-2",
+              "title": "SLI de completude por origem",
+              "prompt": "Calcule, para cada sistema_origem, o total de linhas e a completude do CEP (arredondada para 2 casas), do pior SLI para o melhor.",
+              "setupSql": "-- Lote de pedidos com problemas de qualidade de propósito\nCREATE TABLE pedidos (\n  pedido_id INTEGER,\n  cliente_id INTEGER,\n  cep TEXT,\n  valor REAL,\n  status TEXT,\n  sistema_origem TEXT,\n  criado_em TEXT\n);\nINSERT INTO pedidos VALUES\n  (101, 1, '50010-000', 120.00, 'pago', 'loja', '2024-06-09'),\n  (102, 2, NULL, 89.90, 'pago', 'app', '2024-06-09'),\n  (103, 3, '59000-100', 0, 'aberto', 'app', '2024-06-09'),\n  (104, 4, NULL, 250.00, 'enviado', 'app', '2024-06-09'),\n  (105, 5, '60000-200', -1, 'pago', 'parceiro', '2024-06-09'),\n  (106, 6, '40000-300', 75.50, 'pgo', 'parceiro', '2024-06-10'),\n  (106, 6, '40000-300', 75.50, 'pgo', 'parceiro', '2024-06-10'),\n  (107, 7, '50020-010', 310.00, 'cancelado', 'loja', '2024-06-10'),\n  (108, 8, NULL, NULL, 'aberto', 'parceiro', '2024-06-10'),\n  (109, 9, '59010-500', 45.00, 'pago', 'loja', '2024-06-10'),\n  (110, 10, '60010-000', 99.90, 'enviado', 'app', '2024-06-10'),\n  (111, 11, NULL, 15.00, 'pago', 'parceiro', '2024-06-10');\n\n-- Destinos do Write-Audit-Publish (começam vazios)\nCREATE TABLE quarentena_pedidos (pedido_id INTEGER, valor REAL, motivo TEXT);\nCREATE TABLE fct_pedidos (pedido_id INTEGER, valor REAL);\n\n-- Metadados coletados a cada carga (agora = 2024-06-10 12:00)\nCREATE TABLE monitor_tabelas (\n  tabela TEXT, criticidade TEXT, ultima_carga TEXT, linhas_hoje INTEGER, linhas_media_28d INTEGER\n);\nINSERT INTO monitor_tabelas VALUES\n  ('fct_pedidos', 'alta', '2024-06-10 11:40:00', 9800, 10000),\n  ('fct_pagamentos', 'alta', '2024-06-10 07:15:00', 4080, 10200),\n  ('dim_clientes', 'alta', '2024-06-10 11:55:00', 120, 0),\n  ('fct_estoque', 'alta', '2024-06-10 11:30:00', 3000, 7500),\n  ('stg_logs', 'baixa', '2024-06-09 22:00:00', 100, 90000);\n\n-- Linhagem: cada linha é uma aresta origem -> destino\nCREATE TABLE linhagem (origem TEXT, destino TEXT);\nINSERT INTO linhagem VALUES\n  ('raw.pedidos', 'stg.pedidos'),\n  ('stg.pedidos', 'fct.pedidos'),\n  ('raw.clientes', 'stg.clientes'),\n  ('stg.clientes', 'fct.pedidos'),\n  ('fct.pedidos', 'dash.vendas'),\n  ('fct.pedidos', 'ml.churn'),\n  ('dash.vendas', 'rel.diretoria');\n\n-- Cargas diárias da fct_vendas: prazo às 06:00\nCREATE TABLE cargas_fct_vendas (dt TEXT, prazo TEXT, entregue_em TEXT);\nINSERT INTO cargas_fct_vendas VALUES\n  ('2024-06-01', '2024-06-01 06:00', '2024-06-01 05:41'),\n  ('2024-06-02', '2024-06-02 06:00', '2024-06-02 05:38'),\n  ('2024-06-03', '2024-06-03 06:00', '2024-06-03 05:52'),\n  ('2024-06-04', '2024-06-04 06:00', '2024-06-04 06:40'),\n  ('2024-06-05', '2024-06-05 06:00', '2024-06-05 05:44'),\n  ('2024-06-06', '2024-06-06 06:00', '2024-06-06 05:35'),\n  ('2024-06-07', '2024-06-07 06:00', '2024-06-07 05:49'),\n  ('2024-06-08', '2024-06-08 06:00', '2024-06-08 05:40'),\n  ('2024-06-09', '2024-06-09 06:00', '2024-06-09 05:39'),\n  ('2024-06-10', '2024-06-10 06:00', '2024-06-10 05:58'),\n  ('2024-06-11', '2024-06-11 06:00', '2024-06-11 07:10'),\n  ('2024-06-12', '2024-06-12 06:00', '2024-06-12 05:42'),\n  ('2024-06-13', '2024-06-13 06:00', '2024-06-13 05:37'),\n  ('2024-06-14', '2024-06-14 06:00', '2024-06-14 05:45'),\n  ('2024-06-15', '2024-06-15 06:00', '2024-06-15 05:50'),\n  ('2024-06-16', '2024-06-16 06:00', '2024-06-16 05:33'),\n  ('2024-06-17', '2024-06-17 06:00', '2024-06-17 05:47'),\n  ('2024-06-18', '2024-06-18 06:00', '2024-06-18 06:05'),\n  ('2024-06-19', '2024-06-19 06:00', '2024-06-19 05:41'),\n  ('2024-06-20', '2024-06-20 06:00', '2024-06-20 05:36');",
+              "solutionSql": "SELECT\n  sistema_origem,\n  COUNT(*) AS total,\n  ROUND(AVG(CASE WHEN cep IS NULL THEN 0.0 ELSE 1 END), 2) AS completude_cep\nFROM pedidos\nGROUP BY sistema_origem\nORDER BY completude_cep ASC;",
+              "orderMatters": true,
+              "hint": "A mesma conta do exercício de completude, agora com GROUP BY sistema_origem e ORDER BY crescente."
+            }
           ]
         },
         {
@@ -299,6 +346,35 @@
           "concepts": [
             "Limiar Dinâmico",
             "Fadiga de Alertas"
+          ],
+          "codeExercises": [
+            {
+              "id": "dq-c-2-3",
+              "title": "Faixa dinâmica de volume",
+              "prompt": "Implemente faixa(historico, k=3), que devolve a tupla (minimo, maximo) = média ± k desvios-padrão amostrais, e fora_da_faixa(hoje, historico, k=3), que devolve True quando o valor de hoje está fora dessa faixa.",
+              "language": "python",
+              "starterCode": "import statistics\n\ndef faixa(historico, k=3):\n    ...\n\ndef fora_da_faixa(hoje, historico, k=3):\n    ...\n",
+              "solution": "import statistics\n\ndef faixa(historico, k=3):\n    media = statistics.mean(historico)\n    desvio = statistics.stdev(historico)\n    return (media - k * desvio, media + k * desvio)\n\ndef fora_da_faixa(hoje, historico, k=3):\n    minimo, maximo = faixa(historico, k)\n    return not (minimo <= hoje <= maximo)\n",
+              "tests": [
+                {
+                  "description": "faixa([10, 12, 14]) devolve (6, 18)",
+                  "code": "import math\nmn, mx = faixa([10, 12, 14])\nassert math.isclose(mn, 6) and math.isclose(mx, 18), f\"recebido {(mn, mx)}\""
+                },
+                {
+                  "description": "k muda a largura: faixa([10, 12, 14], k=1) devolve (10, 14)",
+                  "code": "import math\nmn, mx = faixa([10, 12, 14], k=1)\nassert math.isclose(mn, 10) and math.isclose(mx, 14), f\"recebido {(mn, mx)}\""
+                },
+                {
+                  "description": "18.400 linhas é alerta com o histórico do livro",
+                  "code": "assert fora_da_faixa(18_400, [41_200, 43_900, 42_350, 44_800, 43_100, 45_600, 44_050]) is True"
+                },
+                {
+                  "description": "43.000 linhas é normal",
+                  "code": "assert fora_da_faixa(43_000, [41_200, 43_900, 42_350, 44_800, 43_100, 45_600, 44_050]) is False"
+                }
+              ],
+              "hint": "statistics.mean e statistics.stdev já fazem as contas; fora_da_faixa pode reaproveitar faixa."
+            }
           ]
         }
       ],
@@ -430,6 +506,35 @@
           "concepts": [
             "Integridade Referencial",
             "Reconciliação"
+          ],
+          "codeExercises": [
+            {
+              "id": "dq-c-3-2",
+              "title": "Os testes do dbt em Python puro",
+              "prompt": "As linhas chegam como lista de dicionários. Implemente: nao_nulos(linhas, coluna) que devolve quantas linhas têm a coluna ausente ou None; duplicados(linhas, coluna) que devolve a lista ordenada dos valores que aparecem mais de uma vez; e valores_invalidos(linhas, coluna, aceitos) que devolve a lista ordenada e sem repetição dos valores fora da lista aceita (ignore None).",
+              "language": "python",
+              "starterCode": "def nao_nulos(linhas, coluna):\n    ...\n\ndef duplicados(linhas, coluna):\n    ...\n\ndef valores_invalidos(linhas, coluna, aceitos):\n    ...\n",
+              "solution": "from collections import Counter\n\ndef nao_nulos(linhas, coluna):\n    return sum(1 for l in linhas if l.get(coluna) is None)\n\ndef duplicados(linhas, coluna):\n    contagem = Counter(l.get(coluna) for l in linhas if l.get(coluna) is not None)\n    return sorted(v for v, n in contagem.items() if n > 1)\n\ndef valores_invalidos(linhas, coluna, aceitos):\n    return sorted({l[coluna] for l in linhas if l.get(coluna) is not None and l[coluna] not in aceitos})\n",
+              "tests": [
+                {
+                  "description": "nao_nulos conta None e coluna ausente",
+                  "code": "L = [{\"id\": 1, \"status\": \"pago\"}, {\"id\": None}, {\"status\": \"aberto\"}]\nassert nao_nulos(L, \"id\") == 2, f\"recebido {nao_nulos(L, 'id')}\""
+                },
+                {
+                  "description": "duplicados acha os ids repetidos, em ordem",
+                  "code": "L = [{\"id\": 3}, {\"id\": 1}, {\"id\": 3}, {\"id\": 2}, {\"id\": 1}, {\"id\": 3}]\nassert duplicados(L, \"id\") == [1, 3], f\"recebido {duplicados(L, 'id')}\""
+                },
+                {
+                  "description": "duplicados devolve [] quando tudo é único",
+                  "code": "assert duplicados([{\"id\": 1}, {\"id\": 2}], \"id\") == []"
+                },
+                {
+                  "description": "valores_invalidos lista cada status errado uma vez",
+                  "code": "L = [{\"s\": \"pago\"}, {\"s\": \"pgo\"}, {\"s\": \"PAGO\"}, {\"s\": \"pgo\"}, {\"s\": None}]\nr = valores_invalidos(L, \"s\", [\"aberto\", \"pago\", \"enviado\", \"cancelado\"])\nassert r == [\"PAGO\", \"pgo\"], f\"recebido {r}\""
+                }
+              ],
+              "hint": "collections.Counter conta ocorrências; um set remove repetições; sorted ordena."
+            }
           ]
         },
         {
@@ -457,6 +562,17 @@
           "concepts": [
             "Quarentena de Dados",
             "Write-Audit-Publish"
+          ],
+          "sqlExercises": [
+            {
+              "id": "dq-x-3-3",
+              "title": "Write-Audit-Publish na prática",
+              "prompt": "A tabela pedidos é o staging do lote. Faça o AUDIT e o PUBLISH: coloque em quarentena_pedidos (pedido_id, valor, motivo) as linhas com valor nulo ou menor ou igual a zero, com motivo 'valor_invalido'; publique em fct_pedidos (pedido_id, valor) apenas as demais. A conferência mostra quantas linhas foram para cada lado.",
+              "setupSql": "-- Lote de pedidos com problemas de qualidade de propósito\nCREATE TABLE pedidos (\n  pedido_id INTEGER,\n  cliente_id INTEGER,\n  cep TEXT,\n  valor REAL,\n  status TEXT,\n  sistema_origem TEXT,\n  criado_em TEXT\n);\nINSERT INTO pedidos VALUES\n  (101, 1, '50010-000', 120.00, 'pago', 'loja', '2024-06-09'),\n  (102, 2, NULL, 89.90, 'pago', 'app', '2024-06-09'),\n  (103, 3, '59000-100', 0, 'aberto', 'app', '2024-06-09'),\n  (104, 4, NULL, 250.00, 'enviado', 'app', '2024-06-09'),\n  (105, 5, '60000-200', -1, 'pago', 'parceiro', '2024-06-09'),\n  (106, 6, '40000-300', 75.50, 'pgo', 'parceiro', '2024-06-10'),\n  (106, 6, '40000-300', 75.50, 'pgo', 'parceiro', '2024-06-10'),\n  (107, 7, '50020-010', 310.00, 'cancelado', 'loja', '2024-06-10'),\n  (108, 8, NULL, NULL, 'aberto', 'parceiro', '2024-06-10'),\n  (109, 9, '59010-500', 45.00, 'pago', 'loja', '2024-06-10'),\n  (110, 10, '60010-000', 99.90, 'enviado', 'app', '2024-06-10'),\n  (111, 11, NULL, 15.00, 'pago', 'parceiro', '2024-06-10');\n\n-- Destinos do Write-Audit-Publish (começam vazios)\nCREATE TABLE quarentena_pedidos (pedido_id INTEGER, valor REAL, motivo TEXT);\nCREATE TABLE fct_pedidos (pedido_id INTEGER, valor REAL);\n\n-- Metadados coletados a cada carga (agora = 2024-06-10 12:00)\nCREATE TABLE monitor_tabelas (\n  tabela TEXT, criticidade TEXT, ultima_carga TEXT, linhas_hoje INTEGER, linhas_media_28d INTEGER\n);\nINSERT INTO monitor_tabelas VALUES\n  ('fct_pedidos', 'alta', '2024-06-10 11:40:00', 9800, 10000),\n  ('fct_pagamentos', 'alta', '2024-06-10 07:15:00', 4080, 10200),\n  ('dim_clientes', 'alta', '2024-06-10 11:55:00', 120, 0),\n  ('fct_estoque', 'alta', '2024-06-10 11:30:00', 3000, 7500),\n  ('stg_logs', 'baixa', '2024-06-09 22:00:00', 100, 90000);\n\n-- Linhagem: cada linha é uma aresta origem -> destino\nCREATE TABLE linhagem (origem TEXT, destino TEXT);\nINSERT INTO linhagem VALUES\n  ('raw.pedidos', 'stg.pedidos'),\n  ('stg.pedidos', 'fct.pedidos'),\n  ('raw.clientes', 'stg.clientes'),\n  ('stg.clientes', 'fct.pedidos'),\n  ('fct.pedidos', 'dash.vendas'),\n  ('fct.pedidos', 'ml.churn'),\n  ('dash.vendas', 'rel.diretoria');\n\n-- Cargas diárias da fct_vendas: prazo às 06:00\nCREATE TABLE cargas_fct_vendas (dt TEXT, prazo TEXT, entregue_em TEXT);\nINSERT INTO cargas_fct_vendas VALUES\n  ('2024-06-01', '2024-06-01 06:00', '2024-06-01 05:41'),\n  ('2024-06-02', '2024-06-02 06:00', '2024-06-02 05:38'),\n  ('2024-06-03', '2024-06-03 06:00', '2024-06-03 05:52'),\n  ('2024-06-04', '2024-06-04 06:00', '2024-06-04 06:40'),\n  ('2024-06-05', '2024-06-05 06:00', '2024-06-05 05:44'),\n  ('2024-06-06', '2024-06-06 06:00', '2024-06-06 05:35'),\n  ('2024-06-07', '2024-06-07 06:00', '2024-06-07 05:49'),\n  ('2024-06-08', '2024-06-08 06:00', '2024-06-08 05:40'),\n  ('2024-06-09', '2024-06-09 06:00', '2024-06-09 05:39'),\n  ('2024-06-10', '2024-06-10 06:00', '2024-06-10 05:58'),\n  ('2024-06-11', '2024-06-11 06:00', '2024-06-11 07:10'),\n  ('2024-06-12', '2024-06-12 06:00', '2024-06-12 05:42'),\n  ('2024-06-13', '2024-06-13 06:00', '2024-06-13 05:37'),\n  ('2024-06-14', '2024-06-14 06:00', '2024-06-14 05:45'),\n  ('2024-06-15', '2024-06-15 06:00', '2024-06-15 05:50'),\n  ('2024-06-16', '2024-06-16 06:00', '2024-06-16 05:33'),\n  ('2024-06-17', '2024-06-17 06:00', '2024-06-17 05:47'),\n  ('2024-06-18', '2024-06-18 06:00', '2024-06-18 06:05'),\n  ('2024-06-19', '2024-06-19 06:00', '2024-06-19 05:41'),\n  ('2024-06-20', '2024-06-20 06:00', '2024-06-20 05:36');",
+              "solutionSql": "INSERT INTO quarentena_pedidos (pedido_id, valor, motivo)\nSELECT pedido_id, valor, 'valor_invalido'\nFROM pedidos\nWHERE valor IS NULL OR valor <= 0;\n\nINSERT INTO fct_pedidos (pedido_id, valor)\nSELECT pedido_id, valor\nFROM pedidos\nWHERE valor > 0;",
+              "checkSql": "SELECT\n  (SELECT COUNT(*) FROM quarentena_pedidos) AS em_quarentena,\n  (SELECT COUNT(*) FROM quarentena_pedidos WHERE motivo = 'valor_invalido') AS com_motivo,\n  (SELECT COUNT(*) FROM fct_pedidos) AS publicados;",
+              "hint": "Dois INSERT ... SELECT. Cuidado: valor <= 0 não pega o valor nulo, que precisa de IS NULL."
+            }
           ]
         }
       ],
@@ -578,6 +694,39 @@
           "concepts": [
             "Data Contracts",
             "Dono do Dado"
+          ],
+          "codeExercises": [
+            {
+              "id": "dq-c-4-1",
+              "title": "Validando um registro contra o contrato",
+              "prompt": "Implemente violacoes(registro), que devolve a lista ordenada dos campos que violam o contrato pedidos_confirmados: pedido_id é texto obrigatório; valor_centavos é inteiro obrigatório e maior que zero; confirmado_em é opcional, mas se vier precisa ser texto. Campos a mais não são violação.",
+              "language": "python",
+              "starterCode": "def violacoes(registro):\n    erros = []\n    ...\n    return sorted(erros)\n",
+              "solution": "def violacoes(registro):\n    erros = []\n    if not isinstance(registro.get(\"pedido_id\"), str):\n        erros.append(\"pedido_id\")\n    valor = registro.get(\"valor_centavos\")\n    if isinstance(valor, bool) or not isinstance(valor, int) or valor <= 0:\n        erros.append(\"valor_centavos\")\n    if \"confirmado_em\" in registro and registro[\"confirmado_em\"] is not None and not isinstance(registro[\"confirmado_em\"], str):\n        erros.append(\"confirmado_em\")\n    return sorted(erros)\n",
+              "tests": [
+                {
+                  "description": "registro válido não tem violação",
+                  "code": "assert violacoes({\"pedido_id\": \"A1\", \"valor_centavos\": 1500, \"confirmado_em\": \"2024-06-10T12:00:00Z\"}) == []"
+                },
+                {
+                  "description": "sem pedido_id e com valor zero",
+                  "code": "r = violacoes({\"valor_centavos\": 0})\nassert r == [\"pedido_id\", \"valor_centavos\"], f\"recebido {r}\""
+                },
+                {
+                  "description": "valor em texto (\"1500\") é violação",
+                  "code": "r = violacoes({\"pedido_id\": \"A1\", \"valor_centavos\": \"1500\"})\nassert r == [\"valor_centavos\"], f\"recebido {r}\""
+                },
+                {
+                  "description": "True não é um valor em centavos",
+                  "code": "r = violacoes({\"pedido_id\": \"A1\", \"valor_centavos\": True})\nassert r == [\"valor_centavos\"], f\"recebido {r} (em Python, isinstance(True, int) é True)\""
+                },
+                {
+                  "description": "confirmado_em opcional, mas não pode ser número",
+                  "code": "r = violacoes({\"pedido_id\": \"A1\", \"valor_centavos\": 10, \"confirmado_em\": 1718020800})\nassert r == [\"confirmado_em\"], f\"recebido {r}\""
+                }
+              ],
+              "hint": "Cuidado: em Python bool é subclasse de int, então isinstance(True, int) dá True. Teste bool antes."
+            }
           ]
         },
         {
@@ -605,6 +754,35 @@
           "concepts": [
             "Evolução de Schema",
             "Versionamento de Contrato"
+          ],
+          "codeExercises": [
+            {
+              "id": "dq-c-4-2",
+              "title": "Classificando mudanças de schema",
+              "prompt": "Um schema é um dicionário campo -> {\"tipo\": str, \"obrigatorio\": bool}. Implemente classifica(antigo, novo), que devolve \"incompatível\" se algum campo foi removido, mudou de tipo, ou se um campo novo é obrigatório; caso contrário devolve \"compatível\".",
+              "language": "python",
+              "starterCode": "def classifica(antigo, novo):\n    ...\n",
+              "solution": "def classifica(antigo, novo):\n    for campo, spec in antigo.items():\n        if campo not in novo or novo[campo][\"tipo\"] != spec[\"tipo\"]:\n            return \"incompatível\"\n    for campo, spec in novo.items():\n        if campo not in antigo and spec[\"obrigatorio\"]:\n            return \"incompatível\"\n    return \"compatível\"\n",
+              "tests": [
+                {
+                  "description": "campo opcional novo é compatível",
+                  "code": "A = {\"id\": {\"tipo\": \"string\", \"obrigatorio\": True}}\nN = {**A, \"cupom\": {\"tipo\": \"string\", \"obrigatorio\": False}}\nassert classifica(A, N) == \"compatível\""
+                },
+                {
+                  "description": "remover campo é incompatível",
+                  "code": "A = {\"id\": {\"tipo\": \"string\", \"obrigatorio\": True}, \"canal\": {\"tipo\": \"string\", \"obrigatorio\": False}}\nN = {\"id\": {\"tipo\": \"string\", \"obrigatorio\": True}}\nassert classifica(A, N) == \"incompatível\""
+                },
+                {
+                  "description": "mudar o tipo é incompatível",
+                  "code": "A = {\"valor\": {\"tipo\": \"integer\", \"obrigatorio\": True}}\nN = {\"valor\": {\"tipo\": \"decimal\", \"obrigatorio\": True}}\nassert classifica(A, N) == \"incompatível\""
+                },
+                {
+                  "description": "campo novo obrigatório é incompatível",
+                  "code": "A = {\"id\": {\"tipo\": \"string\", \"obrigatorio\": True}}\nN = {**A, \"loja\": {\"tipo\": \"string\", \"obrigatorio\": True}}\nassert classifica(A, N) == \"incompatível\""
+                }
+              ],
+              "hint": "Percorra primeiro os campos antigos (removidos ou com tipo trocado) e depois os novos (obrigatórios)."
+            }
           ]
         }
       ],
@@ -706,6 +884,24 @@
           },
           "concepts": [
             "Observabilidade de Dados"
+          ],
+          "sqlExercises": [
+            {
+              "id": "dq-x-5-1",
+              "title": "Monitor de volume",
+              "prompt": "Na tabela monitor_tabelas, liste a tabela e a razão de volume (linhas_hoje dividido por linhas_media_28d, arredondada para 2 casas) das tabelas de criticidade alta cuja razão está abaixo de 0,5. Use NULLIF para não dividir por zero.",
+              "setupSql": "-- Lote de pedidos com problemas de qualidade de propósito\nCREATE TABLE pedidos (\n  pedido_id INTEGER,\n  cliente_id INTEGER,\n  cep TEXT,\n  valor REAL,\n  status TEXT,\n  sistema_origem TEXT,\n  criado_em TEXT\n);\nINSERT INTO pedidos VALUES\n  (101, 1, '50010-000', 120.00, 'pago', 'loja', '2024-06-09'),\n  (102, 2, NULL, 89.90, 'pago', 'app', '2024-06-09'),\n  (103, 3, '59000-100', 0, 'aberto', 'app', '2024-06-09'),\n  (104, 4, NULL, 250.00, 'enviado', 'app', '2024-06-09'),\n  (105, 5, '60000-200', -1, 'pago', 'parceiro', '2024-06-09'),\n  (106, 6, '40000-300', 75.50, 'pgo', 'parceiro', '2024-06-10'),\n  (106, 6, '40000-300', 75.50, 'pgo', 'parceiro', '2024-06-10'),\n  (107, 7, '50020-010', 310.00, 'cancelado', 'loja', '2024-06-10'),\n  (108, 8, NULL, NULL, 'aberto', 'parceiro', '2024-06-10'),\n  (109, 9, '59010-500', 45.00, 'pago', 'loja', '2024-06-10'),\n  (110, 10, '60010-000', 99.90, 'enviado', 'app', '2024-06-10'),\n  (111, 11, NULL, 15.00, 'pago', 'parceiro', '2024-06-10');\n\n-- Destinos do Write-Audit-Publish (começam vazios)\nCREATE TABLE quarentena_pedidos (pedido_id INTEGER, valor REAL, motivo TEXT);\nCREATE TABLE fct_pedidos (pedido_id INTEGER, valor REAL);\n\n-- Metadados coletados a cada carga (agora = 2024-06-10 12:00)\nCREATE TABLE monitor_tabelas (\n  tabela TEXT, criticidade TEXT, ultima_carga TEXT, linhas_hoje INTEGER, linhas_media_28d INTEGER\n);\nINSERT INTO monitor_tabelas VALUES\n  ('fct_pedidos', 'alta', '2024-06-10 11:40:00', 9800, 10000),\n  ('fct_pagamentos', 'alta', '2024-06-10 07:15:00', 4080, 10200),\n  ('dim_clientes', 'alta', '2024-06-10 11:55:00', 120, 0),\n  ('fct_estoque', 'alta', '2024-06-10 11:30:00', 3000, 7500),\n  ('stg_logs', 'baixa', '2024-06-09 22:00:00', 100, 90000);\n\n-- Linhagem: cada linha é uma aresta origem -> destino\nCREATE TABLE linhagem (origem TEXT, destino TEXT);\nINSERT INTO linhagem VALUES\n  ('raw.pedidos', 'stg.pedidos'),\n  ('stg.pedidos', 'fct.pedidos'),\n  ('raw.clientes', 'stg.clientes'),\n  ('stg.clientes', 'fct.pedidos'),\n  ('fct.pedidos', 'dash.vendas'),\n  ('fct.pedidos', 'ml.churn'),\n  ('dash.vendas', 'rel.diretoria');\n\n-- Cargas diárias da fct_vendas: prazo às 06:00\nCREATE TABLE cargas_fct_vendas (dt TEXT, prazo TEXT, entregue_em TEXT);\nINSERT INTO cargas_fct_vendas VALUES\n  ('2024-06-01', '2024-06-01 06:00', '2024-06-01 05:41'),\n  ('2024-06-02', '2024-06-02 06:00', '2024-06-02 05:38'),\n  ('2024-06-03', '2024-06-03 06:00', '2024-06-03 05:52'),\n  ('2024-06-04', '2024-06-04 06:00', '2024-06-04 06:40'),\n  ('2024-06-05', '2024-06-05 06:00', '2024-06-05 05:44'),\n  ('2024-06-06', '2024-06-06 06:00', '2024-06-06 05:35'),\n  ('2024-06-07', '2024-06-07 06:00', '2024-06-07 05:49'),\n  ('2024-06-08', '2024-06-08 06:00', '2024-06-08 05:40'),\n  ('2024-06-09', '2024-06-09 06:00', '2024-06-09 05:39'),\n  ('2024-06-10', '2024-06-10 06:00', '2024-06-10 05:58'),\n  ('2024-06-11', '2024-06-11 06:00', '2024-06-11 07:10'),\n  ('2024-06-12', '2024-06-12 06:00', '2024-06-12 05:42'),\n  ('2024-06-13', '2024-06-13 06:00', '2024-06-13 05:37'),\n  ('2024-06-14', '2024-06-14 06:00', '2024-06-14 05:45'),\n  ('2024-06-15', '2024-06-15 06:00', '2024-06-15 05:50'),\n  ('2024-06-16', '2024-06-16 06:00', '2024-06-16 05:33'),\n  ('2024-06-17', '2024-06-17 06:00', '2024-06-17 05:47'),\n  ('2024-06-18', '2024-06-18 06:00', '2024-06-18 06:05'),\n  ('2024-06-19', '2024-06-19 06:00', '2024-06-19 05:41'),\n  ('2024-06-20', '2024-06-20 06:00', '2024-06-20 05:36');",
+              "solutionSql": "SELECT tabela,\n       ROUND(linhas_hoje * 1.0 / NULLIF(linhas_media_28d, 0), 2) AS razao_volume\nFROM monitor_tabelas\nWHERE criticidade = 'alta'\n  AND linhas_hoje * 1.0 / NULLIF(linhas_media_28d, 0) < 0.5;",
+              "hint": "Divisão por NULLIF(linhas_media_28d, 0) dá NULL para tabelas novas, e o NULL não passa no filtro < 0.5."
+            },
+            {
+              "id": "dq-x-5-1b",
+              "title": "Monitor de frescor",
+              "prompt": "Considere que agora são '2024-06-10 12:00:00'. Liste a tabela e os minutos sem carga (inteiro) das tabelas de criticidade alta que estão há mais de 60 minutos sem carga. No SQLite, unixepoch(data) devolve os segundos desde 1970, então minutos = (unixepoch(agora) - unixepoch(ultima_carga)) / 60.",
+              "setupSql": "-- Lote de pedidos com problemas de qualidade de propósito\nCREATE TABLE pedidos (\n  pedido_id INTEGER,\n  cliente_id INTEGER,\n  cep TEXT,\n  valor REAL,\n  status TEXT,\n  sistema_origem TEXT,\n  criado_em TEXT\n);\nINSERT INTO pedidos VALUES\n  (101, 1, '50010-000', 120.00, 'pago', 'loja', '2024-06-09'),\n  (102, 2, NULL, 89.90, 'pago', 'app', '2024-06-09'),\n  (103, 3, '59000-100', 0, 'aberto', 'app', '2024-06-09'),\n  (104, 4, NULL, 250.00, 'enviado', 'app', '2024-06-09'),\n  (105, 5, '60000-200', -1, 'pago', 'parceiro', '2024-06-09'),\n  (106, 6, '40000-300', 75.50, 'pgo', 'parceiro', '2024-06-10'),\n  (106, 6, '40000-300', 75.50, 'pgo', 'parceiro', '2024-06-10'),\n  (107, 7, '50020-010', 310.00, 'cancelado', 'loja', '2024-06-10'),\n  (108, 8, NULL, NULL, 'aberto', 'parceiro', '2024-06-10'),\n  (109, 9, '59010-500', 45.00, 'pago', 'loja', '2024-06-10'),\n  (110, 10, '60010-000', 99.90, 'enviado', 'app', '2024-06-10'),\n  (111, 11, NULL, 15.00, 'pago', 'parceiro', '2024-06-10');\n\n-- Destinos do Write-Audit-Publish (começam vazios)\nCREATE TABLE quarentena_pedidos (pedido_id INTEGER, valor REAL, motivo TEXT);\nCREATE TABLE fct_pedidos (pedido_id INTEGER, valor REAL);\n\n-- Metadados coletados a cada carga (agora = 2024-06-10 12:00)\nCREATE TABLE monitor_tabelas (\n  tabela TEXT, criticidade TEXT, ultima_carga TEXT, linhas_hoje INTEGER, linhas_media_28d INTEGER\n);\nINSERT INTO monitor_tabelas VALUES\n  ('fct_pedidos', 'alta', '2024-06-10 11:40:00', 9800, 10000),\n  ('fct_pagamentos', 'alta', '2024-06-10 07:15:00', 4080, 10200),\n  ('dim_clientes', 'alta', '2024-06-10 11:55:00', 120, 0),\n  ('fct_estoque', 'alta', '2024-06-10 11:30:00', 3000, 7500),\n  ('stg_logs', 'baixa', '2024-06-09 22:00:00', 100, 90000);\n\n-- Linhagem: cada linha é uma aresta origem -> destino\nCREATE TABLE linhagem (origem TEXT, destino TEXT);\nINSERT INTO linhagem VALUES\n  ('raw.pedidos', 'stg.pedidos'),\n  ('stg.pedidos', 'fct.pedidos'),\n  ('raw.clientes', 'stg.clientes'),\n  ('stg.clientes', 'fct.pedidos'),\n  ('fct.pedidos', 'dash.vendas'),\n  ('fct.pedidos', 'ml.churn'),\n  ('dash.vendas', 'rel.diretoria');\n\n-- Cargas diárias da fct_vendas: prazo às 06:00\nCREATE TABLE cargas_fct_vendas (dt TEXT, prazo TEXT, entregue_em TEXT);\nINSERT INTO cargas_fct_vendas VALUES\n  ('2024-06-01', '2024-06-01 06:00', '2024-06-01 05:41'),\n  ('2024-06-02', '2024-06-02 06:00', '2024-06-02 05:38'),\n  ('2024-06-03', '2024-06-03 06:00', '2024-06-03 05:52'),\n  ('2024-06-04', '2024-06-04 06:00', '2024-06-04 06:40'),\n  ('2024-06-05', '2024-06-05 06:00', '2024-06-05 05:44'),\n  ('2024-06-06', '2024-06-06 06:00', '2024-06-06 05:35'),\n  ('2024-06-07', '2024-06-07 06:00', '2024-06-07 05:49'),\n  ('2024-06-08', '2024-06-08 06:00', '2024-06-08 05:40'),\n  ('2024-06-09', '2024-06-09 06:00', '2024-06-09 05:39'),\n  ('2024-06-10', '2024-06-10 06:00', '2024-06-10 05:58'),\n  ('2024-06-11', '2024-06-11 06:00', '2024-06-11 07:10'),\n  ('2024-06-12', '2024-06-12 06:00', '2024-06-12 05:42'),\n  ('2024-06-13', '2024-06-13 06:00', '2024-06-13 05:37'),\n  ('2024-06-14', '2024-06-14 06:00', '2024-06-14 05:45'),\n  ('2024-06-15', '2024-06-15 06:00', '2024-06-15 05:50'),\n  ('2024-06-16', '2024-06-16 06:00', '2024-06-16 05:33'),\n  ('2024-06-17', '2024-06-17 06:00', '2024-06-17 05:47'),\n  ('2024-06-18', '2024-06-18 06:00', '2024-06-18 06:05'),\n  ('2024-06-19', '2024-06-19 06:00', '2024-06-19 05:41'),\n  ('2024-06-20', '2024-06-20 06:00', '2024-06-20 05:36');",
+              "solutionSql": "SELECT tabela,\n       (unixepoch('2024-06-10 12:00:00') - unixepoch(ultima_carga)) / 60 AS minutos_sem_carga\nFROM monitor_tabelas\nWHERE criticidade = 'alta'\n  AND (unixepoch('2024-06-10 12:00:00') - unixepoch(ultima_carga)) / 60 > 60;",
+              "hint": "Subtraia os unixepoch e divida por 60; como os dois lados são inteiros, a divisão já dá minutos inteiros."
+            }
           ]
         },
         {
@@ -730,6 +926,35 @@
             "Detecção de Anomalias",
             "Z-Score",
             "Sazonalidade"
+          ],
+          "codeExercises": [
+            {
+              "id": "dq-c-5-2",
+              "title": "Z-score robusto",
+              "prompt": "Implemente z_robusto(valor, historico) = 0,6745 × (valor − mediana) ÷ MAD, onde MAD é a mediana dos desvios absolutos em relação à mediana. Se o MAD for 0, devolva 0.0 quando o valor é igual à mediana e float(\"inf\") (com o sinal certo) caso contrário. Depois implemente eh_anomalia(valor, historico, limite=3.5).",
+              "language": "python",
+              "starterCode": "import statistics\n\ndef z_robusto(valor, historico):\n    ...\n\ndef eh_anomalia(valor, historico, limite=3.5):\n    ...\n",
+              "solution": "import math\nimport statistics\n\ndef z_robusto(valor, historico):\n    mediana = statistics.median(historico)\n    mad = statistics.median([abs(x - mediana) for x in historico])\n    if mad == 0:\n        return 0.0 if valor == mediana else math.copysign(float(\"inf\"), valor - mediana)\n    return 0.6745 * (valor - mediana) / mad\n\ndef eh_anomalia(valor, historico, limite=3.5):\n    return abs(z_robusto(valor, historico)) > limite\n",
+              "tests": [
+                {
+                  "description": "segunda com 31.200 dá z ≈ -20,38",
+                  "code": "import math\nz = z_robusto(31_200, [52_100, 50_800, 53_300, 51_900, 88_000, 52_600])\nassert math.isclose(z, -20.379, abs_tol=0.01), f\"recebido {z}\""
+                },
+                {
+                  "description": "o valor igual à mediana dá z = 0, mesmo com o feriado no histórico",
+                  "code": "assert z_robusto(52_350, [52_100, 50_800, 53_300, 51_900, 88_000, 52_600]) == 0"
+                },
+                {
+                  "description": "31.200 é anomalia; 52.000 não é",
+                  "code": "assert eh_anomalia(31_200, [52_100, 50_800, 53_300, 51_900, 88_000, 52_600]) is True\nassert eh_anomalia(52_000, [52_100, 50_800, 53_300, 51_900, 88_000, 52_600]) is False"
+                },
+                {
+                  "description": "histórico constante não divide por zero",
+                  "code": "assert z_robusto(10, [10, 10, 10]) == 0\nassert z_robusto(12, [10, 10, 10]) == float(\"inf\")"
+                }
+              ],
+              "hint": "statistics.median resolve as duas medianas. Trate o MAD igual a zero antes de dividir."
+            }
           ]
         },
         {
@@ -757,6 +982,17 @@
           "concepts": [
             "Linhagem de Dados",
             "Análise de Impacto"
+          ],
+          "sqlExercises": [
+            {
+              "id": "dq-x-5-3",
+              "title": "Análise de impacto com CTE recursiva",
+              "prompt": "Usando a tabela linhagem, liste todos os ativos afetados por um problema em 'raw.pedidos' e a menor distância (número de saltos) até cada um, ordenados por distância e depois por nome do ativo.",
+              "setupSql": "-- Lote de pedidos com problemas de qualidade de propósito\nCREATE TABLE pedidos (\n  pedido_id INTEGER,\n  cliente_id INTEGER,\n  cep TEXT,\n  valor REAL,\n  status TEXT,\n  sistema_origem TEXT,\n  criado_em TEXT\n);\nINSERT INTO pedidos VALUES\n  (101, 1, '50010-000', 120.00, 'pago', 'loja', '2024-06-09'),\n  (102, 2, NULL, 89.90, 'pago', 'app', '2024-06-09'),\n  (103, 3, '59000-100', 0, 'aberto', 'app', '2024-06-09'),\n  (104, 4, NULL, 250.00, 'enviado', 'app', '2024-06-09'),\n  (105, 5, '60000-200', -1, 'pago', 'parceiro', '2024-06-09'),\n  (106, 6, '40000-300', 75.50, 'pgo', 'parceiro', '2024-06-10'),\n  (106, 6, '40000-300', 75.50, 'pgo', 'parceiro', '2024-06-10'),\n  (107, 7, '50020-010', 310.00, 'cancelado', 'loja', '2024-06-10'),\n  (108, 8, NULL, NULL, 'aberto', 'parceiro', '2024-06-10'),\n  (109, 9, '59010-500', 45.00, 'pago', 'loja', '2024-06-10'),\n  (110, 10, '60010-000', 99.90, 'enviado', 'app', '2024-06-10'),\n  (111, 11, NULL, 15.00, 'pago', 'parceiro', '2024-06-10');\n\n-- Destinos do Write-Audit-Publish (começam vazios)\nCREATE TABLE quarentena_pedidos (pedido_id INTEGER, valor REAL, motivo TEXT);\nCREATE TABLE fct_pedidos (pedido_id INTEGER, valor REAL);\n\n-- Metadados coletados a cada carga (agora = 2024-06-10 12:00)\nCREATE TABLE monitor_tabelas (\n  tabela TEXT, criticidade TEXT, ultima_carga TEXT, linhas_hoje INTEGER, linhas_media_28d INTEGER\n);\nINSERT INTO monitor_tabelas VALUES\n  ('fct_pedidos', 'alta', '2024-06-10 11:40:00', 9800, 10000),\n  ('fct_pagamentos', 'alta', '2024-06-10 07:15:00', 4080, 10200),\n  ('dim_clientes', 'alta', '2024-06-10 11:55:00', 120, 0),\n  ('fct_estoque', 'alta', '2024-06-10 11:30:00', 3000, 7500),\n  ('stg_logs', 'baixa', '2024-06-09 22:00:00', 100, 90000);\n\n-- Linhagem: cada linha é uma aresta origem -> destino\nCREATE TABLE linhagem (origem TEXT, destino TEXT);\nINSERT INTO linhagem VALUES\n  ('raw.pedidos', 'stg.pedidos'),\n  ('stg.pedidos', 'fct.pedidos'),\n  ('raw.clientes', 'stg.clientes'),\n  ('stg.clientes', 'fct.pedidos'),\n  ('fct.pedidos', 'dash.vendas'),\n  ('fct.pedidos', 'ml.churn'),\n  ('dash.vendas', 'rel.diretoria');\n\n-- Cargas diárias da fct_vendas: prazo às 06:00\nCREATE TABLE cargas_fct_vendas (dt TEXT, prazo TEXT, entregue_em TEXT);\nINSERT INTO cargas_fct_vendas VALUES\n  ('2024-06-01', '2024-06-01 06:00', '2024-06-01 05:41'),\n  ('2024-06-02', '2024-06-02 06:00', '2024-06-02 05:38'),\n  ('2024-06-03', '2024-06-03 06:00', '2024-06-03 05:52'),\n  ('2024-06-04', '2024-06-04 06:00', '2024-06-04 06:40'),\n  ('2024-06-05', '2024-06-05 06:00', '2024-06-05 05:44'),\n  ('2024-06-06', '2024-06-06 06:00', '2024-06-06 05:35'),\n  ('2024-06-07', '2024-06-07 06:00', '2024-06-07 05:49'),\n  ('2024-06-08', '2024-06-08 06:00', '2024-06-08 05:40'),\n  ('2024-06-09', '2024-06-09 06:00', '2024-06-09 05:39'),\n  ('2024-06-10', '2024-06-10 06:00', '2024-06-10 05:58'),\n  ('2024-06-11', '2024-06-11 06:00', '2024-06-11 07:10'),\n  ('2024-06-12', '2024-06-12 06:00', '2024-06-12 05:42'),\n  ('2024-06-13', '2024-06-13 06:00', '2024-06-13 05:37'),\n  ('2024-06-14', '2024-06-14 06:00', '2024-06-14 05:45'),\n  ('2024-06-15', '2024-06-15 06:00', '2024-06-15 05:50'),\n  ('2024-06-16', '2024-06-16 06:00', '2024-06-16 05:33'),\n  ('2024-06-17', '2024-06-17 06:00', '2024-06-17 05:47'),\n  ('2024-06-18', '2024-06-18 06:00', '2024-06-18 06:05'),\n  ('2024-06-19', '2024-06-19 06:00', '2024-06-19 05:41'),\n  ('2024-06-20', '2024-06-20 06:00', '2024-06-20 05:36');",
+              "solutionSql": "WITH RECURSIVE impacto AS (\n  SELECT destino AS ativo, 1 AS nivel\n  FROM linhagem WHERE origem = 'raw.pedidos'\n  UNION ALL\n  SELECT l.destino, i.nivel + 1\n  FROM linhagem l JOIN impacto i ON l.origem = i.ativo\n  WHERE i.nivel < 10\n)\nSELECT ativo, MIN(nivel) AS distancia\nFROM impacto\nGROUP BY ativo\nORDER BY distancia, ativo;",
+              "orderMatters": true,
+              "hint": "Parta das arestas que saem de raw.pedidos e, na parte recursiva, junte linhagem.origem com o ativo já encontrado."
+            }
           ]
         }
       ],
@@ -878,6 +1114,16 @@
           "concepts": [
             "SLO de Dados",
             "Orçamento de Erro"
+          ],
+          "sqlExercises": [
+            {
+              "id": "dq-x-6-1",
+              "title": "SLO e orçamento de erro",
+              "prompt": "O SLO da fct_vendas é 95% das cargas no prazo. Com a tabela cargas_fct_vendas, calcule: número de cargas, SLI no prazo (2 casas), número de falhas (entregue_em depois do prazo) e orçamento consumido (falhas dividido por cargas × 0,05, com 2 casas).",
+              "setupSql": "-- Lote de pedidos com problemas de qualidade de propósito\nCREATE TABLE pedidos (\n  pedido_id INTEGER,\n  cliente_id INTEGER,\n  cep TEXT,\n  valor REAL,\n  status TEXT,\n  sistema_origem TEXT,\n  criado_em TEXT\n);\nINSERT INTO pedidos VALUES\n  (101, 1, '50010-000', 120.00, 'pago', 'loja', '2024-06-09'),\n  (102, 2, NULL, 89.90, 'pago', 'app', '2024-06-09'),\n  (103, 3, '59000-100', 0, 'aberto', 'app', '2024-06-09'),\n  (104, 4, NULL, 250.00, 'enviado', 'app', '2024-06-09'),\n  (105, 5, '60000-200', -1, 'pago', 'parceiro', '2024-06-09'),\n  (106, 6, '40000-300', 75.50, 'pgo', 'parceiro', '2024-06-10'),\n  (106, 6, '40000-300', 75.50, 'pgo', 'parceiro', '2024-06-10'),\n  (107, 7, '50020-010', 310.00, 'cancelado', 'loja', '2024-06-10'),\n  (108, 8, NULL, NULL, 'aberto', 'parceiro', '2024-06-10'),\n  (109, 9, '59010-500', 45.00, 'pago', 'loja', '2024-06-10'),\n  (110, 10, '60010-000', 99.90, 'enviado', 'app', '2024-06-10'),\n  (111, 11, NULL, 15.00, 'pago', 'parceiro', '2024-06-10');\n\n-- Destinos do Write-Audit-Publish (começam vazios)\nCREATE TABLE quarentena_pedidos (pedido_id INTEGER, valor REAL, motivo TEXT);\nCREATE TABLE fct_pedidos (pedido_id INTEGER, valor REAL);\n\n-- Metadados coletados a cada carga (agora = 2024-06-10 12:00)\nCREATE TABLE monitor_tabelas (\n  tabela TEXT, criticidade TEXT, ultima_carga TEXT, linhas_hoje INTEGER, linhas_media_28d INTEGER\n);\nINSERT INTO monitor_tabelas VALUES\n  ('fct_pedidos', 'alta', '2024-06-10 11:40:00', 9800, 10000),\n  ('fct_pagamentos', 'alta', '2024-06-10 07:15:00', 4080, 10200),\n  ('dim_clientes', 'alta', '2024-06-10 11:55:00', 120, 0),\n  ('fct_estoque', 'alta', '2024-06-10 11:30:00', 3000, 7500),\n  ('stg_logs', 'baixa', '2024-06-09 22:00:00', 100, 90000);\n\n-- Linhagem: cada linha é uma aresta origem -> destino\nCREATE TABLE linhagem (origem TEXT, destino TEXT);\nINSERT INTO linhagem VALUES\n  ('raw.pedidos', 'stg.pedidos'),\n  ('stg.pedidos', 'fct.pedidos'),\n  ('raw.clientes', 'stg.clientes'),\n  ('stg.clientes', 'fct.pedidos'),\n  ('fct.pedidos', 'dash.vendas'),\n  ('fct.pedidos', 'ml.churn'),\n  ('dash.vendas', 'rel.diretoria');\n\n-- Cargas diárias da fct_vendas: prazo às 06:00\nCREATE TABLE cargas_fct_vendas (dt TEXT, prazo TEXT, entregue_em TEXT);\nINSERT INTO cargas_fct_vendas VALUES\n  ('2024-06-01', '2024-06-01 06:00', '2024-06-01 05:41'),\n  ('2024-06-02', '2024-06-02 06:00', '2024-06-02 05:38'),\n  ('2024-06-03', '2024-06-03 06:00', '2024-06-03 05:52'),\n  ('2024-06-04', '2024-06-04 06:00', '2024-06-04 06:40'),\n  ('2024-06-05', '2024-06-05 06:00', '2024-06-05 05:44'),\n  ('2024-06-06', '2024-06-06 06:00', '2024-06-06 05:35'),\n  ('2024-06-07', '2024-06-07 06:00', '2024-06-07 05:49'),\n  ('2024-06-08', '2024-06-08 06:00', '2024-06-08 05:40'),\n  ('2024-06-09', '2024-06-09 06:00', '2024-06-09 05:39'),\n  ('2024-06-10', '2024-06-10 06:00', '2024-06-10 05:58'),\n  ('2024-06-11', '2024-06-11 06:00', '2024-06-11 07:10'),\n  ('2024-06-12', '2024-06-12 06:00', '2024-06-12 05:42'),\n  ('2024-06-13', '2024-06-13 06:00', '2024-06-13 05:37'),\n  ('2024-06-14', '2024-06-14 06:00', '2024-06-14 05:45'),\n  ('2024-06-15', '2024-06-15 06:00', '2024-06-15 05:50'),\n  ('2024-06-16', '2024-06-16 06:00', '2024-06-16 05:33'),\n  ('2024-06-17', '2024-06-17 06:00', '2024-06-17 05:47'),\n  ('2024-06-18', '2024-06-18 06:00', '2024-06-18 06:05'),\n  ('2024-06-19', '2024-06-19 06:00', '2024-06-19 05:41'),\n  ('2024-06-20', '2024-06-20 06:00', '2024-06-20 05:36');",
+              "solutionSql": "SELECT\n  COUNT(*) AS cargas,\n  ROUND(AVG(CASE WHEN entregue_em <= prazo THEN 1.0 ELSE 0 END), 2) AS sli_no_prazo,\n  SUM(CASE WHEN entregue_em > prazo THEN 1 ELSE 0 END) AS falhas,\n  ROUND(SUM(CASE WHEN entregue_em > prazo THEN 1 ELSE 0 END) / (COUNT(*) * (1 - 0.95)), 2) AS orcamento_consumido\nFROM cargas_fct_vendas;",
+              "hint": "Datas no formato AAAA-MM-DD HH:MM comparam corretamente como texto. O orçamento é falhas ÷ (cargas × 0,05); acima de 1, o SLO foi violado."
+            }
           ]
         },
         {

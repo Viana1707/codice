@@ -93,6 +93,48 @@ tags:
 >
 > Descrições claras no campo description e additionalProperties: false evitam que o modelo invente campos extras e reduzem erros de parsing na integração.
 
+> [!example] Exercício de programação — Validando os argumentos de uma ferramenta
+> Antes de executar uma tool call, valide os argumentos que o modelo gerou contra o schema. Implemente validaArgumentos(args, schema), que devolve a lista de erros na ordem: primeiro "faltou <campo>" para cada obrigatório ausente (na ordem de required), depois "<campo> deve ser <tipo>" para cada campo de tipo errado e "campo extra: <campo>" quando additionalProperties é false (na ordem das chaves de args). Tipos: integer, number, string, boolean.
+>
+> **Testes:**
+> - argumentos certos não têm erro
+> - falta o campo obrigatório
+> - "42" em texto e 4.5 não são integer
+> - campo inventado pelo modelo é recusado
+>
+> **Dica:** Number.isInteger resolve o tipo integer. Para string e boolean, typeof basta.
+
+> [!success]- Solução — Validando os argumentos de uma ferramenta
+> ```ts
+> type Schema = {
+>   properties: Record<string, { type: string }>;
+>   required: string[];
+>   additionalProperties: boolean;
+> };
+> 
+> function tipoOk(valor: unknown, tipo: string): boolean {
+>   if (tipo === 'integer') return Number.isInteger(valor);
+>   if (tipo === 'number') return typeof valor === 'number' && Number.isFinite(valor);
+>   return typeof valor === tipo;
+> }
+> 
+> function validaArgumentos(args: Record<string, unknown>, schema: Schema): string[] {
+>   const erros: string[] = [];
+>   for (const campo of schema.required) {
+>     if (!(campo in args)) erros.push(`faltou ${campo}`);
+>   }
+>   for (const [campo, valor] of Object.entries(args)) {
+>     const prop = schema.properties[campo];
+>     if (!prop) {
+>       if (!schema.additionalProperties) erros.push(`campo extra: ${campo}`);
+>     } else if (!tipoOk(valor, prop.type)) {
+>       erros.push(`${campo} deve ser ${prop.type}`);
+>     }
+>   }
+>   return erros;
+> }
+> ```
+
 > [!question]- Checkpoint de Compreensão: Quem executa de fato a consulta ao banco de dados ou API externa durante um Tool Calling?
 > **Resposta-chave:** O código da sua própria aplicação! O LLM apenas emite a intenção estruturada (nome da ferramenta + argumentos JSON); sua aplicação valida autorização, executa e devolve o resultado.
 

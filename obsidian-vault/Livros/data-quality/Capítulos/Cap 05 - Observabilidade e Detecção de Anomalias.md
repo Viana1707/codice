@@ -65,6 +65,34 @@ tags:
 >
 > `monitor_tabelas` é uma tabela que o seu coletor de metadados atualiza a cada carga. `minutos_sem_carga` cobre o pilar frescor e `razao_volume` o pilar volume: algo como 0,4 sugere carga parcial. `NULLIF` evita divisão por zero em tabelas novas. A sintaxe de `EXTRACT(EPOCH ...)` é do PostgreSQL; outros bancos têm funções equivalentes.
 
+> [!example] Exercício SQL — Monitor de volume
+> Na tabela monitor_tabelas, liste a tabela e a razão de volume (linhas_hoje dividido por linhas_media_28d, arredondada para 2 casas) das tabelas de criticidade alta cuja razão está abaixo de 0,5. Use NULLIF para não dividir por zero.
+>
+> **Dica:** Divisão por NULLIF(linhas_media_28d, 0) dá NULL para tabelas novas, e o NULL não passa no filtro < 0.5.
+
+> [!success]- Solução — Monitor de volume
+> ```sql
+> SELECT tabela,
+>        ROUND(linhas_hoje * 1.0 / NULLIF(linhas_media_28d, 0), 2) AS razao_volume
+> FROM monitor_tabelas
+> WHERE criticidade = 'alta'
+>   AND linhas_hoje * 1.0 / NULLIF(linhas_media_28d, 0) < 0.5;
+> ```
+
+> [!example] Exercício SQL — Monitor de frescor
+> Considere que agora são '2024-06-10 12:00:00'. Liste a tabela e os minutos sem carga (inteiro) das tabelas de criticidade alta que estão há mais de 60 minutos sem carga. No SQLite, unixepoch(data) devolve os segundos desde 1970, então minutos = (unixepoch(agora) - unixepoch(ultima_carga)) / 60.
+>
+> **Dica:** Subtraia os unixepoch e divida por 60; como os dois lados são inteiros, a divisão já dá minutos inteiros.
+
+> [!success]- Solução — Monitor de frescor
+> ```sql
+> SELECT tabela,
+>        (unixepoch('2024-06-10 12:00:00') - unixepoch(ultima_carga)) / 60 AS minutos_sem_carga
+> FROM monitor_tabelas
+> WHERE criticidade = 'alta'
+>   AND (unixepoch('2024-06-10 12:00:00') - unixepoch(ultima_carga)) / 60 > 60;
+> ```
+
 > [!question]- Checkpoint de Compreensão: Qual a diferença de papel entre testes de dados e observabilidade?
 > **Resposta-chave:** Testes verificam regras conhecidas e escritas explicitamente; observabilidade monitora sinais gerais (frescor, volume, schema, distribuição) para detectar problemas que ninguém previu.
 
@@ -103,6 +131,33 @@ tags:
 > ```
 >
 > Comparar só com segundas-feiras trata a sazonalidade semanal. Mediana e MAD ignoram o feriado de 88 mil que inflaria média e desvio. O fator 0,6745 torna o resultado comparável a um z-score comum, e 3,5 é um corte usual para essa versão robusta. Com mediana ≈ 52,4 mil e MAD = 700, hoje fica muito abaixo e dispara o alerta.
+
+> [!example] Exercício de programação — Z-score robusto
+> Implemente z_robusto(valor, historico) = 0,6745 × (valor − mediana) ÷ MAD, onde MAD é a mediana dos desvios absolutos em relação à mediana. Se o MAD for 0, devolva 0.0 quando o valor é igual à mediana e float("inf") (com o sinal certo) caso contrário. Depois implemente eh_anomalia(valor, historico, limite=3.5).
+>
+> **Testes:**
+> - segunda com 31.200 dá z ≈ -20,38
+> - o valor igual à mediana dá z = 0, mesmo com o feriado no histórico
+> - 31.200 é anomalia; 52.000 não é
+> - histórico constante não divide por zero
+>
+> **Dica:** statistics.median resolve as duas medianas. Trate o MAD igual a zero antes de dividir.
+
+> [!success]- Solução — Z-score robusto
+> ```python
+> import math
+> import statistics
+> 
+> def z_robusto(valor, historico):
+>     mediana = statistics.median(historico)
+>     mad = statistics.median([abs(x - mediana) for x in historico])
+>     if mad == 0:
+>         return 0.0 if valor == mediana else math.copysign(float("inf"), valor - mediana)
+>     return 0.6745 * (valor - mediana) / mad
+> 
+> def eh_anomalia(valor, historico, limite=3.5):
+>     return abs(z_robusto(valor, historico)) > limite
+> ```
 
 > [!question]- Checkpoint de Compreensão: Por que usar mediana e MAD em vez de média e desvio-padrão no histórico?
 > **Resposta-chave:** Porque média e desvio são distorcidos por outliers passados (feriados, incidentes antigos), enquanto mediana e MAD são robustos a eles e produzem limites mais confiáveis.
@@ -147,6 +202,27 @@ tags:
 > ```
 >
 > A tabela `linhagem` guarda arestas origem → destino. A CTE recursiva parte de `raw.pedidos` e segue as arestas, listando cada ativo afetado e a que distância está. O limite `nivel < 10` evita laço infinito se houver um ciclo. Invertendo origem e destino, a mesma consulta sobe em busca da causa raiz.
+
+> [!example] Exercício SQL — Análise de impacto com CTE recursiva
+> Usando a tabela linhagem, liste todos os ativos afetados por um problema em 'raw.pedidos' e a menor distância (número de saltos) até cada um, ordenados por distância e depois por nome do ativo.
+>
+> **Dica:** Parta das arestas que saem de raw.pedidos e, na parte recursiva, junte linhagem.origem com o ativo já encontrado.
+
+> [!success]- Solução — Análise de impacto com CTE recursiva
+> ```sql
+> WITH RECURSIVE impacto AS (
+>   SELECT destino AS ativo, 1 AS nivel
+>   FROM linhagem WHERE origem = 'raw.pedidos'
+>   UNION ALL
+>   SELECT l.destino, i.nivel + 1
+>   FROM linhagem l JOIN impacto i ON l.origem = i.ativo
+>   WHERE i.nivel < 10
+> )
+> SELECT ativo, MIN(nivel) AS distancia
+> FROM impacto
+> GROUP BY ativo
+> ORDER BY distancia, ativo;
+> ```
 
 > [!question]- Checkpoint de Compreensão: Em que sentido a linhagem é percorrida para encontrar a causa raiz de um número estranho num dashboard?
 > **Resposta-chave:** Para trás (rio acima): do dashboard em direção às fontes, verificando cada etapa até encontrar a primeira em que o problema aparece.

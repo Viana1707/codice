@@ -311,6 +311,15 @@ function buildChapterMarkdown(params: {
       lines.push('', `> [!success]- Solução — ${ex.title}`, '> ```sql', toCalloutLines(ex.solutionSql), '> ```', '');
     }
 
+    for (const ex of section.codeExercises ?? []) {
+      const lang = ex.language === 'typescript' ? 'ts' : ex.language === 'javascript' ? 'js' : 'python';
+      lines.push(`> [!example] Exercício de programação — ${ex.title}`);
+      lines.push(toCalloutLines(ex.prompt), '>', '> **Testes:**');
+      for (const t of ex.tests) lines.push(`> - ${t.description}`);
+      if (ex.hint) lines.push('>', toCalloutLines(`**Dica:** ${ex.hint}`));
+      lines.push('', `> [!success]- Solução — ${ex.title}`, `> \`\`\`${lang}`, toCalloutLines(ex.solution), '> ```', '');
+    }
+
     lines.push(`> [!question]- Checkpoint de Compreensão: ${section.microCheck.question}`);
     lines.push(toCalloutLines(`**Resposta-chave:** ${section.microCheck.answer}`), '');
   }

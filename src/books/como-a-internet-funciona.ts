@@ -294,6 +294,31 @@ export const comoInternetFuncionaBook: Book = {
             walkthrough:
               'O header Content-Type avisa o servidor para interpretar o corpo como JSON. O código 200 OK confirma que a atualização foi processada com sucesso.',
           },
+          codeExercises: [
+            {
+              "id": "net-c-3-1",
+              "title": "Lendo a linha de status HTTP",
+              "prompt": "Implemente lerStatus(linha), que recebe algo como 'HTTP/1.1 404 Not Found' e devolve { versao, codigo, motivo } (codigo como número; o motivo pode ter espaços), e categoria(codigo), que devolve 'informativo' (1xx), 'sucesso' (2xx), 'redirecionamento' (3xx), 'erro do cliente' (4xx) ou 'erro do servidor' (5xx).",
+              "language": "typescript",
+              "starterCode": "function lerStatus(linha: string) {\n  // ...\n}\n\nfunction categoria(codigo: number): string {\n  // ...\n}\n",
+              "solution": "function lerStatus(linha: string) {\n  const [versao, codigo, ...motivo] = linha.trim().split(' ');\n  return { versao, codigo: Number(codigo), motivo: motivo.join(' ') };\n}\n\nfunction categoria(codigo: number): string {\n  const nomes = ['informativo', 'sucesso', 'redirecionamento', 'erro do cliente', 'erro do servidor'];\n  return nomes[Math.floor(codigo / 100) - 1];\n}\n",
+              "tests": [
+                {
+                  "description": "lê 'HTTP/1.1 404 Not Found'",
+                  "code": "assertEqual(lerStatus('HTTP/1.1 404 Not Found'), { versao: 'HTTP/1.1', codigo: 404, motivo: 'Not Found' });"
+                },
+                {
+                  "description": "lê 'HTTP/2 200 OK'",
+                  "code": "assertEqual(lerStatus('HTTP/2 200 OK'), { versao: 'HTTP/2', codigo: 200, motivo: 'OK' });"
+                },
+                {
+                  "description": "categorias de 200, 301, 404 e 503",
+                  "code": "assertEqual([200, 301, 404, 503].map(categoria), ['sucesso', 'redirecionamento', 'erro do cliente', 'erro do servidor']);"
+                }
+              ],
+              "hint": "split(\" \") separa as partes; o motivo é tudo o que sobra depois do código."
+            }
+          ],
           microCheck: {
             question: 'Qual família de status HTTP indica que o problema está na requisição enviada pelo cliente (e não em uma falha interna do servidor)?',
             answer:
@@ -381,6 +406,35 @@ export const comoInternetFuncionaBook: Book = {
             walkthrough:
               'Multiplicar por 2^tentativa espaça as tentativas e o jitter aleatório evita que milhares de clientes tentem reconectar no exato mesmo milissegundo (thundering herd).',
           },
+          codeExercises: [
+            {
+              "id": "net-c-4-1",
+              "title": "Retry com backoff exponencial",
+              "prompt": "Implemente atrasoMs(tentativa, aleatorio) = mínimo entre 30.000 e 500 × 2^tentativa, mais aleatorio() × 250 de jitter (aleatorio é uma função como Math.random, recebida por parâmetro para poder ser testada). Implemente também deveTentarDeNovo(status): true para 429 e para qualquer 5xx; false para o resto.",
+              "language": "typescript",
+              "starterCode": "function atrasoMs(tentativa: number, aleatorio: () => number = Math.random): number {\n  // ...\n}\n\nfunction deveTentarDeNovo(status: number): boolean {\n  // ...\n}\n",
+              "solution": "function atrasoMs(tentativa: number, aleatorio: () => number = Math.random): number {\n  return Math.min(30_000, 500 * 2 ** tentativa) + aleatorio() * 250;\n}\n\nfunction deveTentarDeNovo(status: number): boolean {\n  return status === 429 || (status >= 500 && status <= 599);\n}\n",
+              "tests": [
+                {
+                  "description": "sem jitter: 500, 1000, 4000 ms",
+                  "code": "const zero = () => 0;\nassertEqual([0, 1, 3].map((t) => atrasoMs(t, zero)), [500, 1000, 4000]);"
+                },
+                {
+                  "description": "o teto de 30 s vale a partir da 6ª tentativa",
+                  "code": "assertEqual(atrasoMs(6, () => 0), 30_000);\nassertEqual(atrasoMs(20, () => 0), 30_000);"
+                },
+                {
+                  "description": "o jitter soma até 250 ms",
+                  "code": "assertEqual(atrasoMs(0, () => 1), 750);"
+                },
+                {
+                  "description": "repete em 429 e 503; não repete em 400 e 404",
+                  "code": "assertEqual([429, 503, 400, 404].map(deveTentarDeNovo), [true, true, false, false]);"
+                }
+              ],
+              "hint": "Math.min faz o teto. 2 ** n é potência em JavaScript."
+            }
+          ],
           microCheck: {
             question: 'Por que adicionamos "jitter" (um atraso aleatório) ao retry com backoff exponencial?',
             answer:

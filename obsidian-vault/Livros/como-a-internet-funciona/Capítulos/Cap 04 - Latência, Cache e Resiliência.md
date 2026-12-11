@@ -50,6 +50,28 @@ tags:
 >
 > Multiplicar por 2^tentativa espaça as tentativas e o jitter aleatório evita que milhares de clientes tentem reconectar no exato mesmo milissegundo (thundering herd).
 
+> [!example] Exercício de programação — Retry com backoff exponencial
+> Implemente atrasoMs(tentativa, aleatorio) = mínimo entre 30.000 e 500 × 2^tentativa, mais aleatorio() × 250 de jitter (aleatorio é uma função como Math.random, recebida por parâmetro para poder ser testada). Implemente também deveTentarDeNovo(status): true para 429 e para qualquer 5xx; false para o resto.
+>
+> **Testes:**
+> - sem jitter: 500, 1000, 4000 ms
+> - o teto de 30 s vale a partir da 6ª tentativa
+> - o jitter soma até 250 ms
+> - repete em 429 e 503; não repete em 400 e 404
+>
+> **Dica:** Math.min faz o teto. 2 ** n é potência em JavaScript.
+
+> [!success]- Solução — Retry com backoff exponencial
+> ```ts
+> function atrasoMs(tentativa: number, aleatorio: () => number = Math.random): number {
+>   return Math.min(30_000, 500 * 2 ** tentativa) + aleatorio() * 250;
+> }
+> 
+> function deveTentarDeNovo(status: number): boolean {
+>   return status === 429 || (status >= 500 && status <= 599);
+> }
+> ```
+
 > [!question]- Checkpoint de Compreensão: Por que adicionamos "jitter" (um atraso aleatório) ao retry com backoff exponencial?
 > **Resposta-chave:** Para evitar que todos os clientes que falharam juntos tentem reconectar exatamente no mesmo instante e derrubem o servidor novamente.
 

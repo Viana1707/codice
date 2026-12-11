@@ -66,6 +66,21 @@ tags:
 >
 > Com cargas horárias, 30 dias dão 720 cargas e o orçamento é 1% disso, ou 7,2 cargas atrasadas. `orcamento_consumido` acima de 1 significa SLO violado no período. Acompanhar esse número ao longo do mês mostra se o time está gastando o orçamento cedo demais.
 
+> [!example] Exercício SQL — SLO e orçamento de erro
+> O SLO da fct_vendas é 95% das cargas no prazo. Com a tabela cargas_fct_vendas, calcule: número de cargas, SLI no prazo (2 casas), número de falhas (entregue_em depois do prazo) e orçamento consumido (falhas dividido por cargas × 0,05, com 2 casas).
+>
+> **Dica:** Datas no formato AAAA-MM-DD HH:MM comparam corretamente como texto. O orçamento é falhas ÷ (cargas × 0,05); acima de 1, o SLO foi violado.
+
+> [!success]- Solução — SLO e orçamento de erro
+> ```sql
+> SELECT
+>   COUNT(*) AS cargas,
+>   ROUND(AVG(CASE WHEN entregue_em <= prazo THEN 1.0 ELSE 0 END), 2) AS sli_no_prazo,
+>   SUM(CASE WHEN entregue_em > prazo THEN 1 ELSE 0 END) AS falhas,
+>   ROUND(SUM(CASE WHEN entregue_em > prazo THEN 1 ELSE 0 END) / (COUNT(*) * (1 - 0.95)), 2) AS orcamento_consumido
+> FROM cargas_fct_vendas;
+> ```
+
 > [!question]- Checkpoint de Compreensão: Por que o SLO de um dado nunca deveria ser 100%?
 > **Resposta-chave:** Porque perfeição é muito cara e travaria qualquer mudança; o espaço entre 100% e o SLO é o orçamento de erro, que permite evoluir o sistema com risco controlado.
 

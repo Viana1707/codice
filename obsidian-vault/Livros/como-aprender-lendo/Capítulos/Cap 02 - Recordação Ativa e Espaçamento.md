@@ -52,6 +52,29 @@ tags:
 >
 > Cada cartão que você avalia no Caderno de Prática entra automaticamente na Fila de Revisão Espaçada. Você nunca precisa decidir manualmente o que revisar hoje.
 
+> [!example] Exercício de programação — O agendador de revisões
+> Implemente proximaRevisao(cartao, acertou), que devolve o novo cartão { repeticoes, intervaloDias }. Se acertou: a 1ª repetição agenda para 1 dia, a 2ª para 3 dias e as seguintes multiplicam o intervalo anterior por 2,5 (arredondado). Se errou: repetições voltam a 0 e o intervalo volta a 1 dia.
+>
+> **Testes:**
+> - cartão novo, acertou: 1 dia
+> - segundo acerto: 3 dias
+> - acertos seguintes multiplicam por 2,5: 3 → 8 → 20
+> - errar volta para amanhã
+>
+> **Dica:** Trate o erro primeiro. Depois decida o intervalo pelo número da repetição.
+
+> [!success]- Solução — O agendador de revisões
+> ```ts
+> type Cartao = { repeticoes: number; intervaloDias: number };
+> 
+> function proximaRevisao(cartao: Cartao, acertou: boolean): Cartao {
+>   if (!acertou) return { repeticoes: 0, intervaloDias: 1 };
+>   const repeticoes = cartao.repeticoes + 1;
+>   const intervaloDias = repeticoes === 1 ? 1 : repeticoes === 2 ? 3 : Math.round(cartao.intervaloDias * 2.5);
+>   return { repeticoes, intervaloDias };
+> }
+> ```
+
 > [!question]- Checkpoint de Compreensão: Quais foram as duas únicas técnicas classificadas com "alta utilidade" por Dunlosky et al. (2013)?
 > **Resposta-chave:** Practice Testing (recordação ativa / testar-se) e Distributed Practice (prática espaçada ao longo do tempo).
 

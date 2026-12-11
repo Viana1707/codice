@@ -858,3 +858,74 @@ select {
     break-inside: avoid;
   }
 }
+
+/* ---------- Exercícios de programação ---------- */
+.code-tests {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.86rem;
+}
+
+.code-tests li {
+  display: flex;
+  gap: 0.45rem;
+  align-items: flex-start;
+}
+
+.code-tests li svg {
+  flex-shrink: 0;
+  margin-top: 0.15rem;
+}
+
+.code-tests li.is-ok svg {
+  color: var(--success);
+}
+
+.code-tests li.is-bad svg {
+  color: var(--danger);
+}
+
+.code-tests-pending {
+  color: var(--ink-muted);
+}
+
+.code-test-msg {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.78rem;
+  color: var(--danger);
+  margin-top: 0.15rem;
+  white-space: pre-wrap;
+}
+
+.code-output {
+  margin: 0.3rem 0 0;
+  padding: 0.55rem 0.7rem;
+  border-radius: 8px;
+  background: var(--bg-code);
+  color: var(--ink-code);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.8rem;
+  white-space: pre-wrap;
+  max-height: 260px;
+  overflow: auto;
+}
+
+.chess-feedback .code-output {
+  background: transparent;
+  color: inherit;
+  padding: 0.2rem 0 0;
+}
+
+.spin {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

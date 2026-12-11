@@ -54,6 +54,28 @@ tags:
 >
 > Definir temperature = 0.0 reduz alucinações criativas em tarefas estruturadas. Limitar max_output_tokens protege o sistema contra respostas infinitas e estoura menos orçamento.
 
+> [!example] Exercício de programação — Quanto custa uma chamada
+> Implemente custoUSD(tokensEntrada, tokensSaida, precoEntradaPorMilhao, precoSaidaPorMilhao), que devolve o custo em dólares, e cabeNaJanela(tokensPrompt, maxSaida, janela), que diz se o prompt mais a saída máxima cabem na janela de contexto.
+>
+> **Testes:**
+> - 2.000 de entrada e 300 de saída a US$ 0,30 / US$ 2,50 por milhão custam US$ 0,00135
+> - 1 milhão de tokens de entrada custa o preço de entrada
+> - prompt de 7.800 + saída de 300 não cabe em 8.000
+> - exatamente no limite cabe
+>
+> **Dica:** Preço por milhão: multiplique os tokens pelo preço e divida por 1.000.000.
+
+> [!success]- Solução — Quanto custa uma chamada
+> ```ts
+> function custoUSD(tokensEntrada: number, tokensSaida: number, precoEntradaPorMilhao: number, precoSaidaPorMilhao: number): number {
+>   return (tokensEntrada * precoEntradaPorMilhao + tokensSaida * precoSaidaPorMilhao) / 1_000_000;
+> }
+> 
+> function cabeNaJanela(tokensPrompt: number, maxSaida: number, janela: number): boolean {
+>   return tokensPrompt + maxSaida <= janela;
+> }
+> ```
+
 > [!question]- Checkpoint de Compreensão: Por que tarefas de extração de JSON ou classificação devem usar temperature baixa (0.0 a 0.2) em vez de 0.9?
 > **Resposta-chave:** Porque temperature baixa concentra a escolha nos tokens de maior probabilidade, tornando a resposta mais consistente e previsível; temperature alta aumenta a chance de tokens improváveis quebrarem o formato.
 

@@ -10,28 +10,9 @@ import {
   type TableInfo,
   type Verdict,
 } from '../engine/sqlRunner';
+import { markExerciseSolved, readSolvedExercises } from '../engine/exerciseProgress';
 
-const SOLVED_KEY = 'codice_sql_solved_v1';
 const MAX_ROWS_SHOWN = 100;
-
-function readSolved(): Set<string> {
-  try {
-    const raw = JSON.parse(localStorage.getItem(SOLVED_KEY) ?? '[]');
-    return new Set(Array.isArray(raw) ? raw.filter((x) => typeof x === 'string') : []);
-  } catch {
-    return new Set();
-  }
-}
-
-function markSolved(id: string): void {
-  try {
-    const set = readSolved();
-    set.add(id);
-    localStorage.setItem(SOLVED_KEY, JSON.stringify([...set]));
-  } catch {
-    // storage cheio ou bloqueado: só não lembra o acerto
-  }
-}
 
 const ResultTable: React.FC<{ result: QueryResult; caption?: string }> = ({ result, caption }) => {
   const shown = result.rows.slice(0, MAX_ROWS_SHOWN);
@@ -77,7 +58,7 @@ export const SqlExerciseWidget: React.FC<{ exercise: SqlExercise }> = ({ exercis
   const [verdict, setVerdict] = useState<Verdict | null>(null);
   const [showHint, setShowHint] = useState(false);
   const [showSolution, setShowSolution] = useState(false);
-  const [solved, setSolved] = useState(() => readSolved().has(exercise.id));
+  const [solved, setSolved] = useState(() => readSolvedExercises().has(exercise.id));
   const editorRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
@@ -106,7 +87,7 @@ export const SqlExerciseWidget: React.FC<{ exercise: SqlExercise }> = ({ exercis
     setVerdict(v);
     if (v?.ok) {
       setSolved(true);
-      markSolved(exercise.id);
+      markExerciseSolved(exercise.id);
     }
   };
 

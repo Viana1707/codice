@@ -87,6 +87,26 @@ tags:
 >
 > Separar tarefas por modelo impede que chamadas simples de classificação paguem o preço e a latência de um modelo pesado de raciocínio.
 
+> [!example] Exercício de programação — Roteador de modelos
+> Implemente escolheModelo(tarefa, tokensEntrada): 'classify' e 'summarize' vão para 'fast-mini-model'; 'deep_reason' vai para 'frontier-reasoning-model'; qualquer tarefa com mais de 100.000 tokens de entrada vai para 'long-context-model', não importa o tipo; e tarefa desconhecida vai para 'frontier-reasoning-model', por segurança.
+>
+> **Testes:**
+> - classificação curta vai para o modelo barato
+> - raciocínio vai para o modelo de fronteira
+> - resumo de 250 mil tokens vai para o modelo de contexto longo
+> - tarefa desconhecida vai para o modelo mais capaz
+>
+> **Dica:** A regra do tamanho vale para qualquer tipo, então teste ela primeiro.
+
+> [!success]- Solução — Roteador de modelos
+> ```ts
+> function escolheModelo(tarefa: string, tokensEntrada: number): string {
+>   if (tokensEntrada > 100_000) return 'long-context-model';
+>   if (tarefa === 'classify' || tarefa === 'summarize') return 'fast-mini-model';
+>   return 'frontier-reasoning-model';
+> }
+> ```
+
 > [!question]- Checkpoint de Compreensão: Qual a diferença prática entre TTFT e tempo total de resposta, e por que Streaming melhora a UX?
 > **Resposta-chave:** TTFT é o tempo até o primeiro token surgir; tempo total é até o último token. Streaming mostra os primeiros tokens imediatamente via TTFT, eliminando a sensação de sistema travado.
 

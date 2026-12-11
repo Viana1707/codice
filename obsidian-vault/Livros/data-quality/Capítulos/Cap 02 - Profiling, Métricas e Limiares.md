@@ -66,6 +66,23 @@ tags:
 >
 > Comparar `linhas` com `nao_nulos` dá a taxa de nulos. `p99` muito menor que `maximo` sugere outliers. `possiveis_sentinelas` procura valores que costumam significar "não sei". `PERCENTILE_CONT` existe em PostgreSQL e em vários warehouses; em outros bancos o nome da função pode mudar.
 
+> [!example] Exercício SQL — Profiling da coluna valor
+> Faça o perfil da coluna valor: total de linhas, valores não nulos, valores distintos, mínimo, máximo e quantas linhas têm um possível valor sentinela (0 ou -1). Nessa ordem de colunas.
+>
+> **Dica:** COUNT(*) conta linhas, COUNT(valor) ignora nulos. Para sentinelas, some um CASE.
+
+> [!success]- Solução — Profiling da coluna valor
+> ```sql
+> SELECT
+>   COUNT(*) AS linhas,
+>   COUNT(valor) AS nao_nulos,
+>   COUNT(DISTINCT valor) AS distintos,
+>   MIN(valor) AS minimo,
+>   MAX(valor) AS maximo,
+>   SUM(CASE WHEN valor IN (0, -1) THEN 1 ELSE 0 END) AS possiveis_sentinelas
+> FROM pedidos;
+> ```
+
 > [!question]- Checkpoint de Compreensão: Por que o resultado de um profiling deve ser tratado como hipótese e não como regra?
 > **Resposta-chave:** Porque o que o dado mostrou num período pode ser coincidência ou até um defeito antigo; só o dono do dado e o consumidor confirmam o que deveria ser verdade.
 
@@ -101,6 +118,22 @@ tags:
 > ```
 >
 > Agrupar por `sistema_origem` revela se a queda vem de uma única integração. Ordenar pelo pior SLI coloca o problema no topo. A janela é a partição do dia, o que mantém a consulta barata e o resultado comparável dia a dia.
+
+> [!example] Exercício SQL — SLI de completude por origem
+> Calcule, para cada sistema_origem, o total de linhas e a completude do CEP (arredondada para 2 casas), do pior SLI para o melhor.
+>
+> **Dica:** A mesma conta do exercício de completude, agora com GROUP BY sistema_origem e ORDER BY crescente.
+
+> [!success]- Solução — SLI de completude por origem
+> ```sql
+> SELECT
+>   sistema_origem,
+>   COUNT(*) AS total,
+>   ROUND(AVG(CASE WHEN cep IS NULL THEN 0.0 ELSE 1 END), 2) AS completude_cep
+> FROM pedidos
+> GROUP BY sistema_origem
+> ORDER BY completude_cep ASC;
+> ```
 
 > [!question]- Checkpoint de Compreensão: Por que um SLI agregado de 99,8% pode esconder um problema grave?
 > **Resposta-chave:** Porque a média dilui falhas concentradas: um segmento inteiro (uma região ou um sistema de origem) pode estar em 0% sem mover muito o total. Por isso se segmenta o SLI em dados críticos.
@@ -144,6 +177,31 @@ tags:
 > ```
 >
 > Com média ≈ 43,6 mil e desvio ≈ 1,5 mil, a faixa normal fica entre ≈ 39 mil e ≈ 48 mil linhas, e 18,4 mil dispara o alerta. Em produção, use uma janela maior (ex.: 28 dias) e compare dias equivalentes da semana para não confundir sazonalidade com incidente.
+
+> [!example] Exercício de programação — Faixa dinâmica de volume
+> Implemente faixa(historico, k=3), que devolve a tupla (minimo, maximo) = média ± k desvios-padrão amostrais, e fora_da_faixa(hoje, historico, k=3), que devolve True quando o valor de hoje está fora dessa faixa.
+>
+> **Testes:**
+> - faixa([10, 12, 14]) devolve (6, 18)
+> - k muda a largura: faixa([10, 12, 14], k=1) devolve (10, 14)
+> - 18.400 linhas é alerta com o histórico do livro
+> - 43.000 linhas é normal
+>
+> **Dica:** statistics.mean e statistics.stdev já fazem as contas; fora_da_faixa pode reaproveitar faixa.
+
+> [!success]- Solução — Faixa dinâmica de volume
+> ```python
+> import statistics
+> 
+> def faixa(historico, k=3):
+>     media = statistics.mean(historico)
+>     desvio = statistics.stdev(historico)
+>     return (media - k * desvio, media + k * desvio)
+> 
+> def fora_da_faixa(hoje, historico, k=3):
+>     minimo, maximo = faixa(historico, k)
+>     return not (minimo <= hoje <= maximo)
+> ```
 
 > [!question]- Checkpoint de Compreensão: Quando um limiar dinâmico é mais adequado que um estático?
 > **Resposta-chave:** Quando a métrica não tem um valor correto fixo e varia naturalmente, como volume de linhas ou soma de vendas; aí a referência é o próprio histórico.

@@ -17,6 +17,7 @@ import { ProseContent } from './ProseContent';
 import { SvgIllustration } from './SvgIllustration';
 import { ChessBoardWidget } from './ChessBoardWidget';
 import { SqlExerciseWidget } from './SqlExerciseWidget';
+import { CodeExerciseWidget } from './CodeExerciseWidget';
 import { ReferenceList } from './ReferenceList';
 
 interface BookReaderViewProps {
@@ -207,6 +208,10 @@ export const BookReaderView: React.FC<BookReaderViewProps> = ({
 
         {section.sqlExercises?.map((x) => (
           <SqlExerciseWidget key={x.id} exercise={x} />
+        ))}
+
+        {section.codeExercises?.map((x) => (
+          <CodeExerciseWidget key={x.id} exercise={x} />
         ))}
 
         {/* Explicação Nível Criança (ELI5) */}

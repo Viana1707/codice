@@ -75,7 +75,36 @@
           "microCheck": {
             "question": "Por que tarefas de extração de JSON ou classificação devem usar temperature baixa (0.0 a 0.2) em vez de 0.9?",
             "answer": "Porque temperature baixa concentra a escolha nos tokens de maior probabilidade, tornando a resposta mais consistente e previsível; temperature alta aumenta a chance de tokens improváveis quebrarem o formato."
-          }
+          },
+          "codeExercises": [
+            {
+              "id": "ai-c-1-1",
+              "title": "Quanto custa uma chamada",
+              "prompt": "Implemente custoUSD(tokensEntrada, tokensSaida, precoEntradaPorMilhao, precoSaidaPorMilhao), que devolve o custo em dólares, e cabeNaJanela(tokensPrompt, maxSaida, janela), que diz se o prompt mais a saída máxima cabem na janela de contexto.",
+              "language": "typescript",
+              "starterCode": "function custoUSD(tokensEntrada: number, tokensSaida: number, precoEntradaPorMilhao: number, precoSaidaPorMilhao: number): number {\n  // ...\n}\n\nfunction cabeNaJanela(tokensPrompt: number, maxSaida: number, janela: number): boolean {\n  // ...\n}\n",
+              "solution": "function custoUSD(tokensEntrada: number, tokensSaida: number, precoEntradaPorMilhao: number, precoSaidaPorMilhao: number): number {\n  return (tokensEntrada * precoEntradaPorMilhao + tokensSaida * precoSaidaPorMilhao) / 1_000_000;\n}\n\nfunction cabeNaJanela(tokensPrompt: number, maxSaida: number, janela: number): boolean {\n  return tokensPrompt + maxSaida <= janela;\n}\n",
+              "tests": [
+                {
+                  "description": "2.000 de entrada e 300 de saída a US$ 0,30 / US$ 2,50 por milhão custam US$ 0,00135",
+                  "code": "assertClose(custoUSD(2000, 300, 0.30, 2.50), 0.00135, 1e-9);"
+                },
+                {
+                  "description": "1 milhão de tokens de entrada custa o preço de entrada",
+                  "code": "assertClose(custoUSD(1_000_000, 0, 3, 15), 3);"
+                },
+                {
+                  "description": "prompt de 7.800 + saída de 300 não cabe em 8.000",
+                  "code": "assertEqual(cabeNaJanela(7800, 300, 8000), false);"
+                },
+                {
+                  "description": "exatamente no limite cabe",
+                  "code": "assertEqual(cabeNaJanela(7700, 300, 8000), true);"
+                }
+              ],
+              "hint": "Preço por milhão: multiplique os tokens pelo preço e divida por 1.000.000."
+            }
+          ]
         },
         {
           "id": "ai-1-2",
@@ -197,7 +226,36 @@
           "microCheck": {
             "question": "Quem executa de fato a consulta ao banco de dados ou API externa durante um Tool Calling?",
             "answer": "O código da sua própria aplicação! O LLM apenas emite a intenção estruturada (nome da ferramenta + argumentos JSON); sua aplicação valida autorização, executa e devolve o resultado."
-          }
+          },
+          "codeExercises": [
+            {
+              "id": "ai-c-2-2",
+              "title": "Validando os argumentos de uma ferramenta",
+              "prompt": "Antes de executar uma tool call, valide os argumentos que o modelo gerou contra o schema. Implemente validaArgumentos(args, schema), que devolve a lista de erros na ordem: primeiro \"faltou <campo>\" para cada obrigatório ausente (na ordem de required), depois \"<campo> deve ser <tipo>\" para cada campo de tipo errado e \"campo extra: <campo>\" quando additionalProperties é false (na ordem das chaves de args). Tipos: integer, number, string, boolean.",
+              "language": "typescript",
+              "starterCode": "type Schema = {\n  properties: Record<string, { type: string }>;\n  required: string[];\n  additionalProperties: boolean;\n};\n\nfunction validaArgumentos(args: Record<string, unknown>, schema: Schema): string[] {\n  const erros: string[] = [];\n  // ...\n  return erros;\n}\n",
+              "solution": "type Schema = {\n  properties: Record<string, { type: string }>;\n  required: string[];\n  additionalProperties: boolean;\n};\n\nfunction tipoOk(valor: unknown, tipo: string): boolean {\n  if (tipo === 'integer') return Number.isInteger(valor);\n  if (tipo === 'number') return typeof valor === 'number' && Number.isFinite(valor);\n  return typeof valor === tipo;\n}\n\nfunction validaArgumentos(args: Record<string, unknown>, schema: Schema): string[] {\n  const erros: string[] = [];\n  for (const campo of schema.required) {\n    if (!(campo in args)) erros.push(`faltou ${campo}`);\n  }\n  for (const [campo, valor] of Object.entries(args)) {\n    const prop = schema.properties[campo];\n    if (!prop) {\n      if (!schema.additionalProperties) erros.push(`campo extra: ${campo}`);\n    } else if (!tipoOk(valor, prop.type)) {\n      erros.push(`${campo} deve ser ${prop.type}`);\n    }\n  }\n  return erros;\n}\n",
+              "tests": [
+                {
+                  "description": "argumentos certos não têm erro",
+                  "code": "const S = { properties: { pedidoId: { type: 'integer' } }, required: ['pedidoId'], additionalProperties: false };\nassertEqual(validaArgumentos({ pedidoId: 42 }, S), []);"
+                },
+                {
+                  "description": "falta o campo obrigatório",
+                  "code": "const S = { properties: { pedidoId: { type: 'integer' } }, required: ['pedidoId'], additionalProperties: false };\nassertEqual(validaArgumentos({}, S), ['faltou pedidoId']);"
+                },
+                {
+                  "description": "\"42\" em texto e 4.5 não são integer",
+                  "code": "const S = { properties: { pedidoId: { type: 'integer' } }, required: ['pedidoId'], additionalProperties: false };\nassertEqual(validaArgumentos({ pedidoId: '42' }, S), ['pedidoId deve ser integer']);\nassertEqual(validaArgumentos({ pedidoId: 4.5 }, S), ['pedidoId deve ser integer']);"
+                },
+                {
+                  "description": "campo inventado pelo modelo é recusado",
+                  "code": "const S = { properties: { pedidoId: { type: 'integer' } }, required: ['pedidoId'], additionalProperties: false };\nassertEqual(validaArgumentos({ pedidoId: 1, apagar: true }, S), ['campo extra: apagar']);"
+                }
+              ],
+              "hint": "Number.isInteger resolve o tipo integer. Para string e boolean, typeof basta."
+            }
+          ]
         }
       ],
       "practice": {
@@ -285,7 +343,36 @@
           "microCheck": {
             "question": "Por que combinar busca vetorial com busca por palavra-chave (BM25) costuma vencer a busca vetorial pura?",
             "answer": "Porque embeddings acertam sinônimos e intenções, enquanto BM25 garante correspondência exata em códigos de erro, siglas, números de contrato e nomes próprios."
-          }
+          },
+          "codeExercises": [
+            {
+              "id": "ai-c-3-1",
+              "title": "Busca semântica com cosseno",
+              "prompt": "Implemente cosseno(a, b) e maisParecidos(consulta, docs, k), que devolve os ids dos k documentos com maior similaridade de cosseno com a consulta, do mais parecido para o menos parecido.",
+              "language": "typescript",
+              "starterCode": "function cosseno(a: number[], b: number[]): number {\n  // ...\n}\n\nfunction maisParecidos(consulta: number[], docs: { id: string; vetor: number[] }[], k: number): string[] {\n  // ...\n}\n",
+              "solution": "function cosseno(a: number[], b: number[]): number {\n  let dot = 0, na = 0, nb = 0;\n  for (let i = 0; i < a.length; i++) {\n    dot += a[i] * b[i];\n    na += a[i] * a[i];\n    nb += b[i] * b[i];\n  }\n  return dot / (Math.sqrt(na) * Math.sqrt(nb));\n}\n\nfunction maisParecidos(consulta: number[], docs: { id: string; vetor: number[] }[], k: number): string[] {\n  return docs\n    .map((d) => ({ id: d.id, s: cosseno(consulta, d.vetor) }))\n    .sort((x, y) => y.s - x.s)\n    .slice(0, k)\n    .map((d) => d.id);\n}\n",
+              "tests": [
+                {
+                  "description": "vetores perpendiculares dão 0",
+                  "code": "assertClose(cosseno([1, 0], [0, 1]), 0);"
+                },
+                {
+                  "description": "mesma direção dá 1, mesmo com tamanhos diferentes",
+                  "code": "assertClose(cosseno([1, 2], [2, 4]), 1);"
+                },
+                {
+                  "description": "direções opostas dão -1",
+                  "code": "assertClose(cosseno([1, 1], [-1, -1]), -1);"
+                },
+                {
+                  "description": "maisParecidos devolve os 2 mais próximos em ordem",
+                  "code": "const docs = [\n  { id: 'frete', vetor: [0.9, 0.1, 0] },\n  { id: 'troca', vetor: [0.1, 0.9, 0.1] },\n  { id: 'entrega', vetor: [0.8, 0.3, 0] },\n  { id: 'senha', vetor: [0, 0.1, 0.9] },\n];\nassertEqual(maisParecidos([1, 0.2, 0], docs, 2), ['frete', 'entrega']);"
+                }
+              ],
+              "hint": "Calcule a similaridade de cada documento, ordene de forma decrescente e corte em k."
+            }
+          ]
         },
         {
           "id": "ai-3-2",
@@ -407,7 +494,32 @@
           "microCheck": {
             "question": "Qual o maior risco de rodar um agente em `while (true)` sem contador `maxSteps` quando uma ferramenta externa retorna erro?",
             "answer": "O agente pode entrar em loop infinito tentando chamar a mesma ferramenta repetidamente, queimando tokens/dinheiro e travando a requisição."
-          }
+          },
+          "codeExercises": [
+            {
+              "id": "ai-c-4-1",
+              "title": "Agente com orçamento de passos",
+              "prompt": "Implemente executaAgente(modelo, maxPassos). A cada passo chame modelo(passo) (passo começa em 1). Se a resposta não tem ferramenta, devolva { status: 'concluido', resposta: texto, passos }. Se a ferramenta é destrutiva ('apagar_conta' ou 'reembolsar'), pare e devolva { status: 'aprovacao_humana', ferramenta, passos }. Ferramentas seguras apenas continuam o laço. Se acabar o orçamento, devolva { status: 'limite_atingido', passos: maxPassos }.",
+              "language": "typescript",
+              "starterCode": "type Resposta = { texto?: string; ferramenta?: string };\nconst DESTRUTIVAS = ['apagar_conta', 'reembolsar'];\n\nfunction executaAgente(modelo: (passo: number) => Resposta, maxPassos: number) {\n  // ...\n}\n",
+              "solution": "type Resposta = { texto?: string; ferramenta?: string };\nconst DESTRUTIVAS = ['apagar_conta', 'reembolsar'];\n\nfunction executaAgente(modelo: (passo: number) => Resposta, maxPassos: number) {\n  for (let passo = 1; passo <= maxPassos; passo++) {\n    const r = modelo(passo);\n    if (!r.ferramenta) return { status: 'concluido', resposta: r.texto, passos: passo };\n    if (DESTRUTIVAS.includes(r.ferramenta)) {\n      return { status: 'aprovacao_humana', ferramenta: r.ferramenta, passos: passo };\n    }\n  }\n  return { status: 'limite_atingido', passos: maxPassos };\n}\n",
+              "tests": [
+                {
+                  "description": "conclui quando o modelo responde sem ferramenta",
+                  "code": "const m = (p: number) => (p < 3 ? { ferramenta: 'buscar_pedido' } : { texto: 'Pedido enviado.' });\nassertEqual(executaAgente(m, 5), { status: 'concluido', resposta: 'Pedido enviado.', passos: 3 });"
+                },
+                {
+                  "description": "para e pede aprovação antes de reembolsar",
+                  "code": "const m = (p: number) => (p === 1 ? { ferramenta: 'buscar_pedido' } : { ferramenta: 'reembolsar' });\nassertEqual(executaAgente(m, 5), { status: 'aprovacao_humana', ferramenta: 'reembolsar', passos: 2 });"
+                },
+                {
+                  "description": "nunca passa do orçamento num laço sem fim",
+                  "code": "let chamadas = 0;\nconst m = () => { chamadas++; return { ferramenta: 'buscar_pedido' }; };\nassertEqual(executaAgente(m, 4), { status: 'limite_atingido', passos: 4 });\nassertEqual(chamadas, 4, 'chamadas ao modelo');"
+                }
+              ],
+              "hint": "Um for de 1 até maxPassos com dois returns dentro e um return depois do laço."
+            }
+          ]
         }
       ],
       "practice": {
@@ -531,7 +643,36 @@
           "microCheck": {
             "question": "Qual a diferença prática entre TTFT e tempo total de resposta, e por que Streaming melhora a UX?",
             "answer": "TTFT é o tempo até o primeiro token surgir; tempo total é até o último token. Streaming mostra os primeiros tokens imediatamente via TTFT, eliminando a sensação de sistema travado."
-          }
+          },
+          "codeExercises": [
+            {
+              "id": "ai-c-5-2",
+              "title": "Roteador de modelos",
+              "prompt": "Implemente escolheModelo(tarefa, tokensEntrada): 'classify' e 'summarize' vão para 'fast-mini-model'; 'deep_reason' vai para 'frontier-reasoning-model'; qualquer tarefa com mais de 100.000 tokens de entrada vai para 'long-context-model', não importa o tipo; e tarefa desconhecida vai para 'frontier-reasoning-model', por segurança.",
+              "language": "typescript",
+              "starterCode": "function escolheModelo(tarefa: string, tokensEntrada: number): string {\n  // ...\n}\n",
+              "solution": "function escolheModelo(tarefa: string, tokensEntrada: number): string {\n  if (tokensEntrada > 100_000) return 'long-context-model';\n  if (tarefa === 'classify' || tarefa === 'summarize') return 'fast-mini-model';\n  return 'frontier-reasoning-model';\n}\n",
+              "tests": [
+                {
+                  "description": "classificação curta vai para o modelo barato",
+                  "code": "assertEqual(escolheModelo('classify', 800), 'fast-mini-model');"
+                },
+                {
+                  "description": "raciocínio vai para o modelo de fronteira",
+                  "code": "assertEqual(escolheModelo('deep_reason', 2000), 'frontier-reasoning-model');"
+                },
+                {
+                  "description": "resumo de 250 mil tokens vai para o modelo de contexto longo",
+                  "code": "assertEqual(escolheModelo('summarize', 250_000), 'long-context-model');"
+                },
+                {
+                  "description": "tarefa desconhecida vai para o modelo mais capaz",
+                  "code": "assertEqual(escolheModelo('traduzir_contrato', 3000), 'frontier-reasoning-model');"
+                }
+              ],
+              "hint": "A regra do tamanho vale para qualquer tipo, então teste ela primeiro."
+            }
+          ]
         }
       ],
       "practice": {

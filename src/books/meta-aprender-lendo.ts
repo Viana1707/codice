@@ -183,6 +183,35 @@ export const metaAprenderLendoBook: Book = {
             walkthrough:
               'Cada cartão que você avalia no Caderno de Prática entra automaticamente na Fila de Revisão Espaçada. Você nunca precisa decidir manualmente o que revisar hoje.',
           },
+          codeExercises: [
+            {
+              "id": "meta-c-2-1",
+              "title": "O agendador de revisões",
+              "prompt": "Implemente proximaRevisao(cartao, acertou), que devolve o novo cartão { repeticoes, intervaloDias }. Se acertou: a 1ª repetição agenda para 1 dia, a 2ª para 3 dias e as seguintes multiplicam o intervalo anterior por 2,5 (arredondado). Se errou: repetições voltam a 0 e o intervalo volta a 1 dia.",
+              "language": "typescript",
+              "starterCode": "type Cartao = { repeticoes: number; intervaloDias: number };\n\nfunction proximaRevisao(cartao: Cartao, acertou: boolean): Cartao {\n  // ...\n}\n",
+              "solution": "type Cartao = { repeticoes: number; intervaloDias: number };\n\nfunction proximaRevisao(cartao: Cartao, acertou: boolean): Cartao {\n  if (!acertou) return { repeticoes: 0, intervaloDias: 1 };\n  const repeticoes = cartao.repeticoes + 1;\n  const intervaloDias = repeticoes === 1 ? 1 : repeticoes === 2 ? 3 : Math.round(cartao.intervaloDias * 2.5);\n  return { repeticoes, intervaloDias };\n}\n",
+              "tests": [
+                {
+                  "description": "cartão novo, acertou: 1 dia",
+                  "code": "assertEqual(proximaRevisao({ repeticoes: 0, intervaloDias: 0 }, true), { repeticoes: 1, intervaloDias: 1 });"
+                },
+                {
+                  "description": "segundo acerto: 3 dias",
+                  "code": "assertEqual(proximaRevisao({ repeticoes: 1, intervaloDias: 1 }, true), { repeticoes: 2, intervaloDias: 3 });"
+                },
+                {
+                  "description": "acertos seguintes multiplicam por 2,5: 3 → 8 → 20",
+                  "code": "const a = proximaRevisao({ repeticoes: 2, intervaloDias: 3 }, true);\nassertEqual(a, { repeticoes: 3, intervaloDias: 8 });\nassertEqual(proximaRevisao(a, true), { repeticoes: 4, intervaloDias: 20 });"
+                },
+                {
+                  "description": "errar volta para amanhã",
+                  "code": "assertEqual(proximaRevisao({ repeticoes: 5, intervaloDias: 40 }, false), { repeticoes: 0, intervaloDias: 1 });"
+                }
+              ],
+              "hint": "Trate o erro primeiro. Depois decida o intervalo pelo número da repetição."
+            }
+          ],
           microCheck: {
             question: 'Quais foram as duas únicas técnicas classificadas com "alta utilidade" por Dunlosky et al. (2013)?',
             answer:

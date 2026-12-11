@@ -106,6 +106,32 @@ tags:
 >
 > Cada teste vira uma consulta que procura linhas que violam a regra; zero linhas significa que passou. `relationships` verifica integridade referencial contra `dim_clientes`. Em versões do dbt anteriores à 1.8 a chave se chama `tests` em vez de `data_tests`.
 
+> [!example] Exercício de programação — Os testes do dbt em Python puro
+> As linhas chegam como lista de dicionários. Implemente: nao_nulos(linhas, coluna) que devolve quantas linhas têm a coluna ausente ou None; duplicados(linhas, coluna) que devolve a lista ordenada dos valores que aparecem mais de uma vez; e valores_invalidos(linhas, coluna, aceitos) que devolve a lista ordenada e sem repetição dos valores fora da lista aceita (ignore None).
+>
+> **Testes:**
+> - nao_nulos conta None e coluna ausente
+> - duplicados acha os ids repetidos, em ordem
+> - duplicados devolve [] quando tudo é único
+> - valores_invalidos lista cada status errado uma vez
+>
+> **Dica:** collections.Counter conta ocorrências; um set remove repetições; sorted ordena.
+
+> [!success]- Solução — Os testes do dbt em Python puro
+> ```python
+> from collections import Counter
+> 
+> def nao_nulos(linhas, coluna):
+>     return sum(1 for l in linhas if l.get(coluna) is None)
+> 
+> def duplicados(linhas, coluna):
+>     contagem = Counter(l.get(coluna) for l in linhas if l.get(coluna) is not None)
+>     return sorted(v for v, n in contagem.items() if n > 1)
+> 
+> def valores_invalidos(linhas, coluna, aceitos):
+>     return sorted({l[coluna] for l in linhas if l.get(coluna) is not None and l[coluna] not in aceitos})
+> ```
+
 > [!question]- Checkpoint de Compreensão: Qual teste é o mais indicado para perceber que um join errado multiplicou linhas?
 > **Resposta-chave:** O teste de unicidade (unique) na chave primária da tabela resultante, porque a multiplicação aparece como chaves repetidas.
 
@@ -144,6 +170,24 @@ tags:
 > ```
 >
 > O consumidor lê apenas `fct_pedidos`, que nunca recebe linhas não auditadas. `quarentena_pedidos` guarda o motivo e o momento, o que permite alertar quando ela cresce e reprocessar depois. Em produção, os passos rodam numa transação ou com troca atômica de partição para o consumidor não ver estados intermediários.
+
+> [!example] Exercício SQL — Write-Audit-Publish na prática
+> A tabela pedidos é o staging do lote. Faça o AUDIT e o PUBLISH: coloque em quarentena_pedidos (pedido_id, valor, motivo) as linhas com valor nulo ou menor ou igual a zero, com motivo 'valor_invalido'; publique em fct_pedidos (pedido_id, valor) apenas as demais. A conferência mostra quantas linhas foram para cada lado.
+>
+> **Dica:** Dois INSERT ... SELECT. Cuidado: valor <= 0 não pega o valor nulo, que precisa de IS NULL.
+
+> [!success]- Solução — Write-Audit-Publish na prática
+> ```sql
+> INSERT INTO quarentena_pedidos (pedido_id, valor, motivo)
+> SELECT pedido_id, valor, 'valor_invalido'
+> FROM pedidos
+> WHERE valor IS NULL OR valor <= 0;
+> 
+> INSERT INTO fct_pedidos (pedido_id, valor)
+> SELECT pedido_id, valor
+> FROM pedidos
+> WHERE valor > 0;
+> ```
 
 > [!question]- Checkpoint de Compreensão: Qual o risco de uma tabela de quarentena sem dono?
 > **Resposta-chave:** Ela vira um depósito silencioso: os dados separados nunca são corrigidos nem reprocessados, e a empresa perde informação sem perceber.

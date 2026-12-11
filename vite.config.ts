@@ -6,6 +6,7 @@ import { obsidianSyncPlugin } from './vite-plugin-obsidian-sync';
 export default defineConfig({
   base: process.env.BASE_PATH ?? '/',
   plugins: [react(), obsidianSyncPlugin()],
+  worker: { format: 'es' },
   test: {
     environment: 'jsdom',
     globals: true,

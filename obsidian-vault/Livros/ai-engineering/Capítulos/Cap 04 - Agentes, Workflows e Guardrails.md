@@ -61,6 +61,33 @@ tags:
 >
 > Dois guardrails críticos estão no próprio loop: o limite maxSteps impede gasto infinito caso uma ferramenta falhe repetidamente, e isDestructive exige aprovação humana antes de efeitos colaterais graves.
 
+> [!example] Exercício de programação — Agente com orçamento de passos
+> Implemente executaAgente(modelo, maxPassos). A cada passo chame modelo(passo) (passo começa em 1). Se a resposta não tem ferramenta, devolva { status: 'concluido', resposta: texto, passos }. Se a ferramenta é destrutiva ('apagar_conta' ou 'reembolsar'), pare e devolva { status: 'aprovacao_humana', ferramenta, passos }. Ferramentas seguras apenas continuam o laço. Se acabar o orçamento, devolva { status: 'limite_atingido', passos: maxPassos }.
+>
+> **Testes:**
+> - conclui quando o modelo responde sem ferramenta
+> - para e pede aprovação antes de reembolsar
+> - nunca passa do orçamento num laço sem fim
+>
+> **Dica:** Um for de 1 até maxPassos com dois returns dentro e um return depois do laço.
+
+> [!success]- Solução — Agente com orçamento de passos
+> ```ts
+> type Resposta = { texto?: string; ferramenta?: string };
+> const DESTRUTIVAS = ['apagar_conta', 'reembolsar'];
+> 
+> function executaAgente(modelo: (passo: number) => Resposta, maxPassos: number) {
+>   for (let passo = 1; passo <= maxPassos; passo++) {
+>     const r = modelo(passo);
+>     if (!r.ferramenta) return { status: 'concluido', resposta: r.texto, passos: passo };
+>     if (DESTRUTIVAS.includes(r.ferramenta)) {
+>       return { status: 'aprovacao_humana', ferramenta: r.ferramenta, passos: passo };
+>     }
+>   }
+>   return { status: 'limite_atingido', passos: maxPassos };
+> }
+> ```
+
 > [!question]- Checkpoint de Compreensão: Qual o maior risco de rodar um agente em `while (true)` sem contador `maxSteps` quando uma ferramenta externa retorna erro?
 > **Resposta-chave:** O agente pode entrar em loop infinito tentando chamar a mesma ferramenta repetidamente, queimando tokens/dinheiro e travando a requisição.
 
