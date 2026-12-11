@@ -19,6 +19,7 @@ import { ChessBoardWidget } from './ChessBoardWidget';
 import { SqlExerciseWidget } from './SqlExerciseWidget';
 import { CodeExerciseWidget } from './CodeExerciseWidget';
 import { ReferenceList } from './ReferenceList';
+import { ExplainWidget } from './ExplainWidget';
 
 interface BookReaderViewProps {
   book: Book;
@@ -334,6 +335,21 @@ export const BookReaderView: React.FC<BookReaderViewProps> = ({
           </div>
         )}
       </section>
+
+      {/* Técnica Feynman com IA (voz ou texto) */}
+      <ExplainWidget
+        bookTitle={book.title}
+        topic={section.heading}
+        prompt={`Explique "${section.heading}" como se ensinasse a alguém que nunca viu o assunto.`}
+        reference={[
+          section.essence,
+          section.eli5 ? `Analogia: ${section.eli5.analogy}` : '',
+          section.technicalExample ? `Exemplo técnico (${section.technicalExample.title}): ${section.technicalExample.walkthrough}` : '',
+          `Ponto-chave: ${section.microCheck.question} ${section.microCheck.answer}`,
+        ]
+          .filter(Boolean)
+          .join('\n\n')}
+      />
 
       {/* Paginação inferior */}
       {isLastSection && (

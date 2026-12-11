@@ -8,6 +8,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { Book, Chapter, RecallQuality } from '../types/book';
+import { ExplainWidget } from './ExplainWidget';
 
 interface PracticeNotebookProps {
   book: Book;
@@ -201,6 +202,15 @@ export const PracticeNotebook: React.FC<PracticeNotebookProps> = ({
                   placeholder="Explique com suas próprias palavras de forma simples..."
                   value={savedFeynmanNotes[item.id] ?? ''}
                   onChange={(e) => onSaveFeynmanNote(item.id, e.target.value)}
+                />
+                <ExplainWidget
+                  bookTitle={book.title}
+                  topic={`${chapter.title}: ${item.whyQuestion}`}
+                  prompt={`${item.whyQuestion} ${item.feynmanPrompt}`}
+                  reference={item.modelAnswer}
+                  heading="Corrigir com IA"
+                  value={savedFeynmanNotes[item.id] ?? ''}
+                  onChange={(next) => onSaveFeynmanNote(item.id, next)}
                 />
                 <div style={{ marginTop: '0.7rem' }}>
                   <button

@@ -1,10 +1,12 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { BookOpen, FolderGit2, Moon, DatabaseBackup, Sun, FileText } from 'lucide-react';
+import { BookOpen, FolderGit2, Moon, DatabaseBackup, Sun, FileText, Sparkles } from 'lucide-react';
 import { BUILT_IN_BOOKS } from './books';
 import { BookPrintExport } from './components/BookPrintExport';
 import { BookReaderView } from './components/BookReaderView';
 import { BookshelfView } from './components/BookshelfView';
 import { BackupModal } from './components/BackupModal';
+import { AiSettingsModal } from './components/AiSettingsModal';
+import { OPEN_AI_SETTINGS_EVENT, hasAiKey } from './engine/aiClient';
 import { ObsidianModal } from './components/ObsidianModal';
 import { PracticeNotebook } from './components/PracticeNotebook';
 import { RoadmapView } from './components/RoadmapView';
@@ -75,6 +77,19 @@ export function App() {
   const [route, setRoute] = useState<AppRoute>({ view: 'shelf' });
   const [showImportModal, setShowImportModal] = useState(false);
   const [showObsidianModal, setShowObsidianModal] = useState(false);
+  const [showAiModal, setShowAiModal] = useState(false);
+  const [aiReady, setAiReady] = useState(hasAiKey);
+
+  useEffect(() => {
+    const open = () => setShowAiModal(true);
+    const sync = () => setAiReady(hasAiKey());
+    window.addEventListener(OPEN_AI_SETTINGS_EVENT, open);
+    window.addEventListener('codice:ai-settings-changed', sync);
+    return () => {
+      window.removeEventListener(OPEN_AI_SETTINGS_EVENT, open);
+      window.removeEventListener('codice:ai-settings-changed', sync);
+    };
+  }, []);
   const [obsidianConfig, setObsidianConfig] = useState<ObsidianConfig>(() => loadObsidianConfig());
   const [obsidianStatus, setObsidianStatus] = useState<ObsidianStatusResponse | null>(null);
   const [obsidianSyncing, setObsidianSyncing] = useState(false);
@@ -252,6 +267,15 @@ export function App() {
 
             <button
               className="btn btn-sm"
+              onClick={() => setShowAiModal(true)}
+              title="Configurar a IA tutora (Groq, gratuita)"
+            >
+              <Sparkles size={14} color={aiReady ? 'var(--success)' : 'var(--accent)'} />
+              IA
+            </button>
+
+            <button
+              className="btn btn-sm"
               onClick={() => setShowImportModal(true)}
             >
               <DatabaseBackup size={14} />
@@ -420,6 +444,8 @@ export function App() {
           onBackupRestored={handleRefreshAfterRestore}
         />
       )}
+
+      {showAiModal && <AiSettingsModal onClose={() => setShowAiModal(false)} />}
 
       {showObsidianModal && (
         <ObsidianModal
