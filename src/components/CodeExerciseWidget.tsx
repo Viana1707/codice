@@ -23,14 +23,14 @@ export const CodeExerciseWidget: React.FC<{ exercise: CodeExercise }> = ({ exerc
   const [solved, setSolved] = useState(() => readSolvedExercises().has(exercise.id));
   const warmed = useRef(false);
   const editorRef = useRef<HTMLTextAreaElement>(null);
-  const label = LANGUAGE_LABEL[exercise.language];
+  const label = exercise.environment === 'pyspark' ? 'PySpark' : LANGUAGE_LABEL[exercise.language];
 
   const run = async () => {
     if (status !== 'idle' || !code.trim()) return;
     setStatus('running');
     setFailure(null);
     try {
-      const r = await runCode(exercise.language, code, exercise.tests, () => setStatus('loading'), () => setStatus('running'));
+      const r = await runCode(exercise.language, code, exercise.tests, () => setStatus('loading'), () => setStatus('running'), exercise.environment);
       setResult(r);
       if (!r.error && r.results.length > 0 && r.results.every((t) => t.ok)) {
         setSolved(true);
@@ -95,6 +95,13 @@ export const CodeExerciseWidget: React.FC<{ exercise: CodeExercise }> = ({ exerc
       </header>
 
       <p className="sql-prompt">{exercise.prompt}</p>
+      {exercise.environment === 'pyspark' && (
+        <p className="sql-env-note">
+          Roda num simulador de PySpark no navegador, com a mesma sintaxe do Databricks (<code>spark</code> já
+          existe; importe <code>functions as F</code> e <code>Window</code> como no notebook). Não há{' '}
+          <code>spark.sql</code> nem leitura de arquivos aqui.
+        </p>
+      )}
 
       <textarea
         ref={editorRef}

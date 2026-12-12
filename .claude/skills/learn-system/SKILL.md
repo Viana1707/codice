@@ -65,6 +65,8 @@ O código do leitor roda no navegador, num Web Worker com limite de 8 segundos: 
 - Peça funções puras que recebem os dados por parâmetro. Nada de `input()`, rede, arquivos, `async` ou bibliotecas fora da biblioteca padrão.
 - O exercício deve treinar o exemplo técnico da seção (implementar, completar ou corrigir aquele código), não um assunto novo.
 - Os testes (`npm test`) rodam a solução e o código inicial de todos os exercícios: a solução precisa passar em tudo e o código inicial precisa falhar.
+- **PySpark** (Spark, Databricks, engenharia de dados): use `"language": "python", "environment": "pyspark"`. O código roda num simulador de PySpark com a mesma sintaxe: `spark` já existe (como num notebook do Databricks), e o leitor importa `from pyspark.sql import functions as F` e `from pyspark.sql.window import Window`. Peça funções que recebem e devolvem DataFrames (ex.: `def stg_pedidos(raw): ...`). Nos testes, monte os dados com `spark.createDataFrame([...], ["col1", "col2"])` e compare com `_linhas(df, "coluna_de_ordem")`, que devolve as linhas como dicionários.
+- O simulador cobre select, filter/where, withColumn, withColumnRenamed, drop, join (inner, left, right, full, left_semi, left_anti), groupBy().agg(), orderBy, distinct, dropDuplicates, union/unionByName, janelas (row_number, rank, dense_rank, lag, lead, agregações com .over), F.broadcast, F.when/otherwise, coalesce, cast, datas (to_date, datediff, date_add, year, month) e as agregações comuns. Não tem `spark.sql`, condições em texto (`filter("x > 1")`) nem leitura de arquivos: escreva os exercícios com a API de DataFrame.
 
 ### Exercícios práticos de SQL (qualquer tema que use SQL)
 

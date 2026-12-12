@@ -313,7 +313,7 @@ function buildChapterMarkdown(params: {
 
     for (const ex of section.codeExercises ?? []) {
       const lang = ex.language === 'typescript' ? 'ts' : ex.language === 'javascript' ? 'js' : 'python';
-      lines.push(`> [!example] Exercício de programação — ${ex.title}`);
+      lines.push(`> [!example] Exercício de ${ex.environment === 'pyspark' ? 'PySpark' : 'programação'} — ${ex.title}`);
       lines.push(toCalloutLines(ex.prompt), '>', '> **Testes:**');
       for (const t of ex.tests) lines.push(`> - ${t.description}`);
       if (ex.hint) lines.push('>', toCalloutLines(`**Dica:** ${ex.hint}`));

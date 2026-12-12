@@ -1,4 +1,4 @@
-import type { CodeLanguage, CodeTest } from '../types/book';
+import type { CodeEnvironment, CodeLanguage, CodeTest } from '../types/book';
 import type { CodeRunResult, WorkerMessage } from './codeRunner';
 
 const TIME_LIMIT_MS = 8000;
@@ -81,11 +81,12 @@ export function runCode(
   code: string,
   tests: CodeTest[],
   onLoading?: () => void,
-  onStarted?: () => void
+  onStarted?: () => void,
+  environment?: CodeEnvironment
 ): Promise<CodeRunResult> {
   const id = nextId++;
   return new Promise((resolve, reject) => {
     pending.set(id, { resolve, reject, onLoading, onStarted });
-    getWorker(kindOf(language)).postMessage({ id, language, code, tests });
+    getWorker(kindOf(language)).postMessage({ id, language, code, tests, environment });
   });
 }

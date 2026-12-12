@@ -79,7 +79,16 @@ export interface CodeExercise {
   solution: string;
   tests: CodeTest[];
   hint?: string;
+  /**
+   * Extra runtime for the exercise. 'pyspark': a PySpark simulator is installed first
+   * (`from pyspark.sql import functions as F`, `Window`, `spark.createDataFrame`...), `spark`
+   * is predefined as in a Databricks notebook and tests get `_linhas(df, ordem)`.
+   * Only for Python.
+   */
+  environment?: CodeEnvironment;
 }
+
+export type CodeEnvironment = 'pyspark';
 
 /**
  * Hands-on SQL exercise, run in the browser with SQLite (sql.js).

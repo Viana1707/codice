@@ -1,8 +1,8 @@
 ---
 type: codice-concept
 concept: "ROWNUMBER"
-books_count: 1
-mentions_count: 1
+books_count: 2
+mentions_count: 2
 tags:
   - codice
   - conceito
@@ -10,10 +10,11 @@ tags:
 
 # ROWNUMBER
 
-> Conceito conectado automaticamente pelo Códice em **1** capítulo(s) de **1** livro(s).
+> Conceito conectado automaticamente pelo Códice em **2** capítulo(s) de **2** livro(s).
 
 ## Onde aparece nos seus estudos
 
+- **Engenharia de Dados do Zero: O Que o Time Faz e Como Fazer Bem** → [[Cap 05 - Transformação- Camadas, SQL e Pipelines Declarativos]] (Deduplicar versões com ROW_NUMBER)
 - **SQL na Prática: Da Primeira Consulta à Performance** → [[Cap 04 - Subconsultas, CTEs e Funções de Janela]] (Funções de janela)
 
 <!-- CODICE:USER-NOTES-START -->

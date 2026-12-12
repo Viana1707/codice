@@ -1,5 +1,5 @@
 import { transform } from 'sucrase';
-import type { CodeLanguage, CodeTest } from '../types/book';
+import type { CodeEnvironment, CodeLanguage, CodeTest } from '../types/book';
 
 /** Outcome of one test. */
 export interface TestResult {
@@ -140,6 +140,12 @@ export function runJsTests(code: string, tests: CodeTest[], language: 'javascrip
 // ---------------- Python (Pyodide) ----------------
 
 /** Minimal slice of the Pyodide API used here (keeps this file free of the package types). */
+interface PyDict {
+  get(key: string): unknown;
+  set(key: string, value: unknown): void;
+  destroy?: () => void;
+}
+
 export interface PyodideLike {
   globals: { get(name: string): (...args: unknown[]) => unknown };
   runPython(code: string, options?: { globals?: unknown }): unknown;
@@ -165,7 +171,16 @@ function pythonAssertMessage(e: unknown): string {
 }
 
 /** Runs the reader's Python, then each test, in a fresh namespace. */
-export function runPythonTests(py: PyodideLike, code: string, tests: CodeTest[]): CodeRunResult {
+/** Source of each optional Python environment, installed before the reader's code. */
+export type PythonPreludes = Partial<Record<CodeEnvironment, string>>;
+
+export function runPythonTests(
+  py: PyodideLike,
+  code: string,
+  tests: CodeTest[],
+  environment?: CodeEnvironment,
+  preludes: PythonPreludes = {}
+): CodeRunResult {
   const out: string[] = [];
   py.setStdout({ batched: (t) => out.push(t) });
   py.setStderr({ batched: (t) => out.push(t) });
@@ -174,7 +189,18 @@ export function runPythonTests(py: PyodideLike, code: string, tests: CodeTest[])
       throw new Error('input() não funciona nos exercícios: escreva funções que recebem os valores como parâmetros.');
     },
   });
-  const ns = py.globals.get('dict')();
+  const ns = py.globals.get('dict')() as PyDict;
+  if (environment) {
+    const source = preludes[environment];
+    if (!source) return { output: '', error: `Ambiente "${environment}" indisponível.`, results: [] };
+    // The simulator runs as its own module, so names like sum/max/round stay Python's own
+    // in the reader's code; only `spark` (as in a Databricks notebook) and the test helper leak.
+    const env = py.globals.get('dict')() as PyDict;
+    py.runPython(source, { globals: env });
+    ns.set('spark', env.get('spark'));
+    ns.set('_linhas', env.get('linhas'));
+    env.destroy?.();
+  }
   try {
     py.runPython(code, { globals: ns });
   } catch (e) {
@@ -188,7 +214,7 @@ export function runPythonTests(py: PyodideLike, code: string, tests: CodeTest[])
       return { description: t.description, ok: false, message: pythonAssertMessage(e) };
     }
   });
-  (ns as { destroy?: () => void }).destroy?.();
+  ns.destroy?.();
   return { output: clip(out.join('\n')), results };
 }
 
@@ -199,6 +225,7 @@ export interface RunRequest {
   language: CodeLanguage;
   code: string;
   tests: CodeTest[];
+  environment?: CodeEnvironment;
 }
 
 export type WorkerMessage =

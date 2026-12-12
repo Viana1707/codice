@@ -52,6 +52,9 @@ function validateCodeExercise(raw: unknown, where: string): string[] {
   for (const field of ['hint', 'starterCode']) {
     if (e[field] !== undefined && typeof e[field] !== 'string') errors.push(`${label}: ${field} deve ser texto.`);
   }
+  if (e.environment !== undefined && !(e.environment === 'pyspark' && e.language === 'python')) {
+    errors.push(`${label}: environment só aceita "pyspark", e só com language python.`);
+  }
   const tests = e.tests;
   if (!Array.isArray(tests) || tests.length === 0) {
     errors.push(`${label}: tests precisa de ao menos 1 teste.`);

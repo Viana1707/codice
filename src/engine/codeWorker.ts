@@ -9,6 +9,7 @@ import {
   type RunRequest,
   type WorkerMessage,
 } from './codeRunner';
+import pysparkSim from './pyspark_sim.py?raw';
 
 let pyodide: Promise<PyodideLike> | null = null;
 let pythonReady = false;
@@ -27,10 +28,12 @@ function loadPython(): Promise<PyodideLike> {
   return pyodide;
 }
 
+const PRELUDES = { pyspark: pysparkSim };
+
 const post = (msg: WorkerMessage) => (self as unknown as DedicatedWorkerGlobalScope).postMessage(msg);
 
 self.onmessage = async (event: MessageEvent<RunRequest>) => {
-  const { id, language, code, tests } = event.data;
+  const { id, language, code, tests, environment } = event.data;
   try {
     if (language === 'python') {
       if (!pythonReady) post({ id, type: 'loading' });
@@ -43,7 +46,7 @@ self.onmessage = async (event: MessageEvent<RunRequest>) => {
         return;
       }
       post({ id, type: 'started' });
-      post({ id, type: 'done', result: runPythonTests(py, code, tests) });
+      post({ id, type: 'done', result: runPythonTests(py, code, tests, environment, PRELUDES) });
       return;
     }
     post({ id, type: 'started' });

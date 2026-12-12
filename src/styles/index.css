@@ -969,3 +969,10 @@ select {
 .explain-list.is-gap { border-left-color: var(--accent); }
 .explain-list.is-bad { border-left-color: var(--danger); }
 .explain-next { margin: 0.75rem 0 0; font-style: italic; }
+
+.sql-env-note {
+  margin: -0.3rem 0 0.7rem;
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+  line-height: 1.5;
+}

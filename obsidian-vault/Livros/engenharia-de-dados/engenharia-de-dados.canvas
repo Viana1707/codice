@@ -1,0 +1,168 @@
+{
+  "nodes": [
+    {
+      "id": "header-engenharia-de-dados",
+      "type": "text",
+      "x": 0,
+      "y": -150,
+      "width": 680,
+      "height": 110,
+      "color": "2",
+      "text": "# Engenharia de Dados do Zero: O Que o Time Faz e Como Fazer Bem\nDo SQL Server ao Databricks: modelagem dimensional, PySpark, ingestão incremental, Delta Lake, camadas medalhão, Lakeflow Jobs e operação em produção, com exercícios de SQL, Python e PySpark que rodam no navegador."
+    },
+    {
+      "id": "phase-Fundamentos",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "width": 300,
+      "height": 54,
+      "color": "5",
+      "text": "### Fundamentos"
+    },
+    {
+      "id": "de-cap-1",
+      "type": "file",
+      "file": "Livros/engenharia-de-dados/Capítulos/Cap 01 - O Que um Time de Engenharia de Dados Faz.md",
+      "x": 0,
+      "y": 80,
+      "width": 300,
+      "height": 150,
+      "color": "1"
+    },
+    {
+      "id": "de-cap-2",
+      "type": "file",
+      "file": "Livros/engenharia-de-dados/Capítulos/Cap 02 - Modelagem Dimensional- Fatos, Dimensões e Grão.md",
+      "x": 0,
+      "y": 280,
+      "width": 300,
+      "height": 150,
+      "color": "1"
+    },
+    {
+      "id": "phase-Mecanismos",
+      "type": "text",
+      "x": 360,
+      "y": 0,
+      "width": 300,
+      "height": 54,
+      "color": "5",
+      "text": "### Mecanismos"
+    },
+    {
+      "id": "de-cap-3",
+      "type": "file",
+      "file": "Livros/engenharia-de-dados/Capítulos/Cap 03 - PySpark Essencial para o Dia a Dia.md",
+      "x": 360,
+      "y": 80,
+      "width": 300,
+      "height": 150,
+      "color": "1"
+    },
+    {
+      "id": "de-cap-4",
+      "type": "file",
+      "file": "Livros/engenharia-de-dados/Capítulos/Cap 04 - Ingestão- Trazer Dados sem Perder nem Duplicar.md",
+      "x": 360,
+      "y": 280,
+      "width": 300,
+      "height": 150,
+      "color": "1"
+    },
+    {
+      "id": "de-cap-5",
+      "type": "file",
+      "file": "Livros/engenharia-de-dados/Capítulos/Cap 05 - Transformação- Camadas, SQL e Pipelines Declarativos.md",
+      "x": 360,
+      "y": 480,
+      "width": 300,
+      "height": 150,
+      "color": "1"
+    },
+    {
+      "id": "phase-Aplicação",
+      "type": "text",
+      "x": 720,
+      "y": 0,
+      "width": 300,
+      "height": 54,
+      "color": "5",
+      "text": "### Aplicação"
+    },
+    {
+      "id": "de-cap-6",
+      "type": "file",
+      "file": "Livros/engenharia-de-dados/Capítulos/Cap 06 - Orquestração com Lakeflow Jobs- DAGs, Falhas e Backfill.md",
+      "x": 720,
+      "y": 80,
+      "width": 300,
+      "height": 150,
+      "color": "1"
+    },
+    {
+      "id": "phase-Domínio",
+      "type": "text",
+      "x": 1080,
+      "y": 0,
+      "width": 300,
+      "height": 54,
+      "color": "5",
+      "text": "### Domínio"
+    },
+    {
+      "id": "de-cap-7",
+      "type": "file",
+      "file": "Livros/engenharia-de-dados/Capítulos/Cap 07 - Operar em Produção e Seus Primeiros Meses no Time.md",
+      "x": 1080,
+      "y": 80,
+      "width": 300,
+      "height": 150,
+      "color": "1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-de-cap-1-de-cap-2",
+      "fromNode": "de-cap-1",
+      "fromSide": "right",
+      "toNode": "de-cap-2",
+      "toSide": "left"
+    },
+    {
+      "id": "edge-de-cap-2-de-cap-3",
+      "fromNode": "de-cap-2",
+      "fromSide": "right",
+      "toNode": "de-cap-3",
+      "toSide": "left"
+    },
+    {
+      "id": "edge-de-cap-3-de-cap-4",
+      "fromNode": "de-cap-3",
+      "fromSide": "right",
+      "toNode": "de-cap-4",
+      "toSide": "left"
+    },
+    {
+      "id": "edge-de-cap-4-de-cap-5",
+      "fromNode": "de-cap-4",
+      "fromSide": "right",
+      "toNode": "de-cap-5",
+      "toSide": "left"
+    },
+    {
+      "id": "edge-de-cap-5-de-cap-6",
+      "fromNode": "de-cap-5",
+      "fromSide": "right",
+      "toNode": "de-cap-6",
+      "toSide": "left"
+    },
+    {
+      "id": "edge-de-cap-6-de-cap-7",
+      "fromNode": "de-cap-6",
+      "fromSide": "right",
+      "toNode": "de-cap-7",
+      "toSide": "left"
+    }
+  ]
+}

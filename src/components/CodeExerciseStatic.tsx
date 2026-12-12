@@ -7,7 +7,7 @@ const LABEL = { python: 'Python', javascript: 'JavaScript', typescript: 'TypeScr
 export const CodeExerciseStatic: React.FC<{ exercise: CodeExercise }> = ({ exercise }) => (
   <div className="sql-widget sql-print">
     <strong>
-      Exercício {LABEL[exercise.language]} — {exercise.title}
+      Exercício {exercise.environment === 'pyspark' ? 'PySpark' : LABEL[exercise.language]} — {exercise.title}
     </strong>
     <p style={{ margin: '0.35rem 0' }}>{exercise.prompt}</p>
     <div style={{ fontSize: '0.85rem' }}>Seu código precisa passar em:</div>
