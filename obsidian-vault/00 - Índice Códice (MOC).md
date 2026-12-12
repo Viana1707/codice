@@ -1,6 +1,6 @@
 ---
 type: codice-moc
-updated_at: "2026-12-12T15:00:38.351Z"
+updated_at: "2026-12-12T15:10:10.819Z"
 books_count: 7
 due_reviews: 0
 tags:
@@ -10,7 +10,7 @@ tags:
 
 # Índice Códice — Ecossistema de Aprendizado
 
-> Sincronizado em **12/12/2026, 12:00:38** · **0/36** capítulos dominados · **0** revisão(ões) espaçada(s) pendente(s) no Códice.
+> Sincronizado em **12/12/2026, 12:10:10** · **0/36** capítulos dominados · **0** revisão(ões) espaçada(s) pendente(s) no Códice.
 
 ## Seus Livros e Roadmaps
 

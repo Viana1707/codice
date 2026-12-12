@@ -23,7 +23,7 @@ tags:
 
 **Pré-requisitos:** [[Cap 06 - Orquestração com Lakeflow Jobs- DAGs, Falhas e Backfill]]
 
-**Conceitos conectados:** [[Freshness]] · [[SLO de Dados]] · [[Observabilidade de Dados]] · [[Volume]] · [[Schema]] · [[Testes de conteúdo]] · [[Reconciliação]] · [[SLA]] · [[Custo de Consulta]] · [[DBU]] · [[Partition Pruning]] · [[Armazenamento Colunar]] · [[DBUs]] · [[Ler menos dados]] · [[Processar só o novo]] · [[Arquivos bem organizados]] · [[Menos shuffle]] · [[Onboarding em Dados]] · [[Linhagem de Dados]] · [[Code Review]] · [[Unity Catalog]]
+**Conceitos conectados:** [[Freshness]] · [[SLO de Dados]] · [[Observabilidade de Dados]] · [[Custo de Consulta]] · [[DBU]] · [[Partition Pruning]] · [[Armazenamento Colunar]] · [[Onboarding em Dados]] · [[Linhagem de Dados]] · [[Code Review]]
 
 ---
 

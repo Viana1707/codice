@@ -21,7 +21,7 @@ tags:
 
 **Objetivo:** Descrever o ciclo de vida dos dados, onde cada tipo de armazenamento entra e quais tarefas chegam para um engenheiro de dados no dia a dia.
 
-**Conceitos conectados:** [[Pipeline de Dados]] · [[ETL]] · [[Geração]] · [[Ingestão]] · [[Armazenamento]] · [[Transformação]] · [[Servir]] · [[SQL Server]] · [[Databricks]] · [[Delta]] · [[PySpark]] · [[SQL]] · [[OLTP vs OLAP]] · [[Lakehouse]] · [[Delta Lake]] · [[Unity Catalog]] · [[OLTP]] · [[OLAP]]
+**Conceitos conectados:** [[Pipeline de Dados]] · [[ETL]] · [[OLTP vs OLAP]] · [[Lakehouse]] · [[Delta Lake]] · [[Unity Catalog]]
 
 ---
 

@@ -23,7 +23,7 @@ tags:
 
 **Pré-requisitos:** [[Cap 03 - PySpark Essencial para o Dia a Dia]]
 
-**Conceitos conectados:** [[Carga Incremental]] · [[Watermark]] · [[CDC]] · [[Change Tracking]] · [[Carga completa (full)]] · [[Carga incremental]] · [[Deletes]] · [[Change Data Capture (CDC)]] · [[Lakeflow Connect]] · [[Idempotência]] · [[MERGE INTO]] · [[Dados Fora de Ordem]] · [[Sobrescrever um pedaço]] · [[Delta Lake]] · [[Time Travel]] · [[Liquid Clustering]] · [[Partition Pruning]] · [[CSV]] · [[JSON]] · [[Parquet]] · [[Transações ACID]] · [[Schema enforcement]] · [[Time travel]] · [[MERGE, UPDATE e DELETE]] · [[Particionamento]] · [[Liquid clustering]] · [[Auto Loader]]
+**Conceitos conectados:** [[Carga Incremental]] · [[Watermark]] · [[CDC]] · [[Change Tracking]] · [[Idempotência]] · [[MERGE INTO]] · [[Dados Fora de Ordem]] · [[Delta Lake]] · [[Time Travel]] · [[Liquid Clustering]] · [[Partition Pruning]]
 
 ---
 

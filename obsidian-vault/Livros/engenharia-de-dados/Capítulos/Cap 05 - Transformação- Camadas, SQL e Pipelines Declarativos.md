@@ -23,7 +23,7 @@ tags:
 
 **Pré-requisitos:** [[Cap 04 - Ingestão- Trazer Dados sem Perder nem Duplicar]]
 
-**Conceitos conectados:** [[ELT]] · [[Arquitetura Medalhão]] · [[Camada de Staging]] · [[Bronze - raw]] · [[Prata - staging]] · [[Intermediária]] · [[Ouro - marts]] · [[Deduplicação]] · [[Funções de Janela]] · [[ROWNUMBER]] · [[Lakeflow Pipelines]] · [[Expectativas de Dados]] · [[Testes de Dados]] · [[Linhagem de Dados]] · [[Lakeflow pipelines]] · [[Spark Declarative Pipelines]]
+**Conceitos conectados:** [[ELT]] · [[Arquitetura Medalhão]] · [[Camada de Staging]] · [[Deduplicação]] · [[Funções de Janela]] · [[ROWNUMBER]] · [[Lakeflow Pipelines]] · [[Expectativas de Dados]] · [[Testes de Dados]] · [[Linhagem de Dados]]
 
 ---
 

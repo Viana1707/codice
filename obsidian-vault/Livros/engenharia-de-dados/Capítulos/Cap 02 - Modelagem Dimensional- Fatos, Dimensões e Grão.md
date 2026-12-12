@@ -23,7 +23,7 @@ tags:
 
 **Pré-requisitos:** [[Cap 01 - O Que um Time de Engenharia de Dados Faz]]
 
-**Conceitos conectados:** [[Modelagem Dimensional]] · [[Tabela Fato]] · [[Tabela Dimensão]] · [[Granularidade]] · [[Tabela fato]] · [[Tabela dimensão]] · [[SCD Tipo 2]] · [[Chave Substituta]] · [[Junção no Tempo]] · [[SCD]] · [[Tipo 1, sobrescrever]] · [[Tipo 2, versionar]]
+**Conceitos conectados:** [[Modelagem Dimensional]] · [[Tabela Fato]] · [[Tabela Dimensão]] · [[Granularidade]] · [[SCD Tipo 2]] · [[Chave Substituta]] · [[Junção no Tempo]]
 
 ---
 

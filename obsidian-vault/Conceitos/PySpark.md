@@ -2,7 +2,7 @@
 type: codice-concept
 concept: "PySpark"
 books_count: 1
-mentions_count: 2
+mentions_count: 1
 tags:
   - codice
   - conceito
@@ -10,11 +10,10 @@ tags:
 
 # PySpark
 
-> Conceito conectado automaticamente pelo Códice em **2** capítulo(s) de **1** livro(s).
+> Conceito conectado automaticamente pelo Códice em **1** capítulo(s) de **1** livro(s).
 
 ## Onde aparece nos seus estudos
 
-- **Engenharia de Dados do Zero: O Que o Time Faz e Como Fazer Bem** → [[Cap 01 - O Que um Time de Engenharia de Dados Faz]] (O ciclo de vida dos dados e o pipeline; OLTP, OLAP e o lakehouse)
 - **Engenharia de Dados do Zero: O Que o Time Faz e Como Fazer Bem** → [[Cap 03 - PySpark Essencial para o Dia a Dia]] (DataFrames, transformações e ações)
 
 <!-- CODICE:USER-NOTES-START -->

@@ -23,7 +23,7 @@ tags:
 
 **Pré-requisitos:** [[Cap 02 - Modelagem Dimensional- Fatos, Dimensões e Grão]]
 
-**Conceitos conectados:** [[PySpark]] · [[Lazy Evaluation]] · [[DataFrame]] · [[Unity Catalog]] · [[Apache Spark]] · [[SQL]] · [[Transformações]] · [[Ações]] · [[Funções de Janela]] · [[Left Anti Join]] · [[Agregação no Spark]] · [[Shuffle]] · [[Broadcast Join]] · [[Partições do Spark]] · [[Data Skew]] · [[Filtrar e selecionar cedo]] · [[Broadcast join]] · [[Desbalanceamento (skew)]] · [[Cache]] · [[Spark UI]]
+**Conceitos conectados:** [[PySpark]] · [[Lazy Evaluation]] · [[DataFrame]] · [[Unity Catalog]] · [[Funções de Janela]] · [[Left Anti Join]] · [[Agregação no Spark]] · [[Shuffle]] · [[Broadcast Join]] · [[Partições do Spark]] · [[Data Skew]]
 
 ---
 

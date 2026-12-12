@@ -1,6 +1,6 @@
 ---
 type: codice-concept
-concept: "Time travel"
+concept: "Time Travel"
 books_count: 1
 mentions_count: 1
 tags:
@@ -8,7 +8,7 @@ tags:
   - conceito
 ---
 
-# Time travel
+# Time Travel
 
 > Conceito conectado automaticamente pelo Códice em **1** capítulo(s) de **1** livro(s).
 

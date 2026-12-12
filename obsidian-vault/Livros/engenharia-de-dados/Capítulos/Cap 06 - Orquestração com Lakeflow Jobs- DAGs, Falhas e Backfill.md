@@ -23,7 +23,7 @@ tags:
 
 **Pré-requisitos:** [[Cap 05 - Transformação- Camadas, SQL e Pipelines Declarativos]]
 
-**Conceitos conectados:** [[Orquestração]] · [[DAG]] · [[Lakeflow Jobs]] · [[Ordenação Topológica]] · [[Declarative Automation Bundles]] · [[Backfill]] · [[Intervalo de Dados]] · [[Agendamento]] · [[Retry com Backoff]] · [[Runbook]] · [[Gestão de Incidentes]] · [[Falhas transitórias]] · [[Falhas permanentes]] · [[Repair run]]
+**Conceitos conectados:** [[Orquestração]] · [[DAG]] · [[Lakeflow Jobs]] · [[Ordenação Topológica]] · [[Backfill]] · [[Intervalo de Dados]] · [[Agendamento]] · [[Retry com Backoff]] · [[Runbook]] · [[Gestão de Incidentes]]
 
 ---
 

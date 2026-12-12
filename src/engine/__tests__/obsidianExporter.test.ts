@@ -6,6 +6,7 @@ import {
   USER_NOTES_START,
   buildBookCanvasJson,
   buildVaultFiles,
+  extractConceptsFromSection,
   mergeUserNotesBlock,
 } from '../obsidianExporter';
 
@@ -84,5 +85,22 @@ describe('obsidianExporter', () => {
     expect(merged).toContain('new header');
     expect(merged).toContain('- Minha nota manual [[Link Extra]]');
     expect(merged).not.toContain('- Texto padrão');
+  });
+});
+
+describe('extractConceptsFromSection', () => {
+  const base = {
+    id: 's',
+    heading: 'h',
+    essence: 'O **Delta Lake** guarda versões. **Ler menos dados** e **Bronze / raw** são só ênfase.',
+    microCheck: { question: 'q', answer: 'a' },
+  };
+
+  it('uses only the declared concepts when the section has them', () => {
+    expect(extractConceptsFromSection({ ...base, concepts: ['Delta Lake', 'Time Travel'] } as never)).toEqual(['Delta Lake', 'Time Travel']);
+  });
+
+  it('falls back to bold terms only for sections without declared concepts', () => {
+    expect(extractConceptsFromSection(base as never)).toContain('Delta Lake');
   });
 });

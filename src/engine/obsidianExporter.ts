@@ -142,7 +142,10 @@ function normalizeConceptName(raw: string, source: 'tag' | 'bold' = 'tag'): stri
 }
 
 /**
- * Extracts atomic concepts from explicit tags and bold highlights inside a section.
+ * Extracts the atomic concepts of a section. When the section declares `concepts`, only
+ * those become notes: bold text is emphasis, and turning it into notes flooded the graph
+ * with phrases like "Ler menos dados". Bold highlights are only a fallback for older
+ * sections written before the `concepts` field existed.
  */
 export function extractConceptsFromSection(section: BookSection): string[] {
   const concepts = new Set<string>();
@@ -151,6 +154,7 @@ export function extractConceptsFromSection(section: BookSection): string[] {
     const normalized = normalizeConceptName(tag);
     if (normalized) concepts.add(normalized);
   }
+  if (section.concepts?.length) return Array.from(concepts);
 
   const boldMatches = section.essence.matchAll(/\*\*([^*]+)\*\*/g);
   for (const match of boldMatches) {
